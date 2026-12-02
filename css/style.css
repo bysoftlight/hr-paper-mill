@@ -75,7 +75,7 @@
 /* --- Base --- */
 * { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; touch-action: manipulation; } /* แตะซ้ำเร็วๆ ไม่ซูมหน้าจอ (มือถือ/iPad) — ยังเลื่อนและซูมสองนิ้วได้ (ไม่ใช้ maximum-scale: ทำให้ Android ซูมไม่ได้) */
+html { -webkit-text-size-adjust: 100%; touch-action: manipulation; scrollbar-gutter: stable; } /* แตะซ้ำเร็วๆ ไม่ซูมหน้าจอ (มือถือ/iPad) — ยังเลื่อนและซูมสองนิ้วได้ (ไม่ใช้ maximum-scale: ทำให้ Android ซูมไม่ได้) */
 /* กดค้างที่รูป/ไอคอนของแอป (รูปโปรไฟล์ เมนู โลโก้): ไม่เปิดเมนูบันทึกรูป/ลากรูป และไม่เลือกข้อความบนเมนู */
 img, svg { -webkit-user-drag: none; }
 /* มือถือ/แท็บเล็ต: ช่องกรอกทุกช่องอย่างน้อย 16px — iPhone ซูมหน้าเองเมื่อแตะช่องที่ตัวอักษรเล็กกว่านี้ (ยังซูมสองนิ้วได้) */
@@ -2048,3 +2048,6 @@ button.mc-half:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .acc-group .menu { padding: 0; }
 .acc-group .menu button, .acc-group .menu a { min-height: 56px; padding: 0 16px; gap: 14px; }
 @media (hover: hover) { .acc-group .menu button:hover, .acc-group .menu a:hover { background: var(--hover); } }
+
+/* เว้นที่แถบเลื่อนไว้ตลอด: เนื้อหายาวขึ้นจนต้องเลื่อน (เช่น กางติดต่อเจ้าหน้าที่) แล้วหน้าไม่ขยับซ้าย · ช่องเลื่อนภายในก็เช่นกัน */
+.sheet-body { scrollbar-gutter: stable; }
