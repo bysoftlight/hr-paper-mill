@@ -1929,3 +1929,21 @@ dd .org-line, dd[data-org-line] { margin: 0; padding: 0; background: none; font-
 .inbox-ack .btn { width: auto; min-height: 40px; padding: 0 16px; font-size: 14px; }
 .inbox-acked { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--ok); }
 
+
+/* ---------- หน้าบัญชี: ข้อมูลผู้ใช้สิทธิ์ (v3.46) ----------
+   แถวแบบหน้าตั้งค่า: ไอคอนสี + ป้ายชื่อเล็กด้านบน + ค่าตัวใหญ่ด้านล่าง อ่านง่ายกว่าตารางชิดขวา และข้อความยาวขึ้นบรรทัดใหม่ได้ */
+.profile-sub { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; color: var(--muted); font-size: 14px; }
+.profile-sub [data-info="seqLine"]::before { content: '·'; margin-right: 10px; }
+.info-group .set-title { margin-top: 2px; }
+.info-row { min-height: 68px; flex-wrap: nowrap; align-items: flex-start; }
+.info-row .set-icon { margin-top: 2px; }
+.info-row .set-text { gap: 2px; }
+.info-row .set-text small { font-size: 13px; color: var(--muted); }
+.info-val { font-size: 16px; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; line-height: 1.45; }
+.info-val.mono, [data-info="seq"], [data-info="id"] { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.info-val.is-empty, .info-row .is-empty { color: var(--muted); font-weight: 400; font-family: var(--font); letter-spacing: 0; }
+.info-val .chip { font-size: 13px; font-weight: 500; }
+.info-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--accent); text-decoration: none; min-height: 32px; }
+.info-link:hover { text-decoration: underline; }
+.info-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.info-chip { white-space: normal; overflow-wrap: anywhere; font-size: 14px; padding: 4px 12px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); }

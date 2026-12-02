@@ -368,10 +368,13 @@
       </div>
       <div class="sheet-body form-grid-2">
         <label class="field"><span class="label">รหัสผู้ใช้สิทธิ์</span><input class="input mono" id="pfId" maxlength="6" autocapitalize="characters" required placeholder="XXXXXX" aria-describedby="pfIdHint"><small class="hint" id="pfIdHint" hidden></small></label>
-        <label class="field"><span class="label">ชื่อ-สกุล</span><input class="input" id="pfName" maxlength="120" required></label>
+        <label class="field"><span class="label">ชื่อผู้พิการ (ชื่อ-สกุล)</span><input class="input" id="pfName" maxlength="120" required></label>
+        <label class="field"><span class="label">ลำดับที่</span><input class="input mono" id="pfSeq" maxlength="20" inputmode="numeric" placeholder="เช่น 12"></label>
+        <label class="field"><span class="label">ชื่อผู้ดูแล</span><input class="input" id="pfCaretaker" maxlength="120" placeholder="เว้นว่างถ้าไม่มี"></label>
         <label class="field"><span class="label">การใช้สิทธิ์</span><input class="input" id="pfStatus" maxlength="120" placeholder="เช่น ใช้สิทธิ์ปี 2569"></label>
         <label class="field"><span class="label">เบอร์โทร</span><input class="input" id="pfPhone" inputmode="tel" maxlength="40"></label>
         <label class="field span-2"><span class="label">จุดขาย</span><input class="input" id="pfSite" maxlength="120" list="siteList" placeholder="เช่น ตลาดนัดจตุจักร ล็อค A12"><datalist id="siteList"></datalist></label>
+        <label class="field span-2"><span class="label">สินค้าที่ขาย</span><input class="input" id="pfProducts" maxlength="500" placeholder="เช่น ลอตเตอรี่, น้ำดื่ม, ขนมไทย"><small class="hint">คั่นแต่ละรายการด้วยเครื่องหมายจุลภาค ( , )</small></label>
         <label class="field"><span class="label">ละติจูดจุดขาย</span><input type="number" step="any" class="input" id="pfLat"></label>
         <label class="field"><span class="label">ลองจิจูดจุดขาย</span><input type="number" step="any" class="input" id="pfLng"></label>
         <div class="field span-2 row-actions"><button type="button" class="btn-chip" id="pfUseLast"><svg class="ic ic-16" aria-hidden="true"><use href="#i-pin"/></svg> ใช้พิกัดจากรายงานล่าสุด</button><small class="muted-text">ใช้ตรวจ "ตำแหน่งผิดปกติ"</small></div>

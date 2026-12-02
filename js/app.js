@@ -334,7 +334,43 @@ function renderUser() {
     document.querySelectorAll('[data-user="id"]').forEach(el => el.textContent = CURRENT_USER.id || '-');
     document.querySelectorAll('[data-user="status"]').forEach(el => el.textContent = CURRENT_USER.status || '-');
     document.querySelectorAll('[data-user="avatar"]').forEach(renderAvatar);
+    renderProfileInfo();
     loadStampAvatar();
+}
+
+// หน้าบัญชี: ข้อมูลผู้ใช้สิทธิ์ (ลำดับ · รหัส · ชื่อ · ผู้ดูแล · สถานะ · การใช้สิทธิ์ · สถานที่ขาย · สินค้า)
+// ข้อมูลที่เจ้าหน้าที่กรอกไม่แปลภาษา (data-no-i18n) · ช่องที่ยังว่างแสดงข้อความสีจาง
+function renderProfileInfo() {
+    const u = CURRENT_USER || {};
+    const set = (key, value, empty) => document.querySelectorAll(`[data-info="${key}"]`).forEach(el => {
+        const has = value !== undefined && value !== null && String(value).trim() !== '';
+        el.textContent = has ? String(value) : empty;
+        el.classList.toggle('is-empty', !has);
+        if (has) el.setAttribute('data-no-i18n', ''); else el.removeAttribute('data-no-i18n');
+    });
+    set('seq', u.seq, 'ยังไม่ได้กำหนด');
+    set('id', u.id, '-');
+    set('name', u.name, '-');
+    set('caretaker', u.caretaker, 'ไม่มีผู้ดูแล');
+    set('status', u.status, 'ยังไม่ได้ระบุ');
+    set('site', u.site, 'ยังไม่ได้ระบุ');
+    document.querySelectorAll('[data-info="seqLine"]').forEach(el => {
+        el.textContent = ''; el.hidden = !u.seq;
+        if (!u.seq) return;
+        const l = document.createElement('span'); l.textContent = 'ลำดับที่';
+        const n = document.createElement('span'); n.className = 'mono'; n.setAttribute('data-no-i18n', ''); n.textContent = ' ' + u.seq;
+        el.append(l, n);
+    });
+    const active = u.active !== false;
+    document.querySelectorAll('[data-info="state"]').forEach(el => { el.textContent = active ? 'ใช้งานอยู่' : 'ปิดใช้งาน'; el.className = 'chip ' + (active ? 'is-ok' : 'is-warn'); });
+    const hasMap = typeof u.siteLat === 'number' && typeof u.siteLng === 'number';
+    document.querySelectorAll('[data-info="map"]').forEach(a => { a.hidden = !hasMap; if (hasMap) a.href = `https://maps.google.com/maps?q=${u.siteLat},${u.siteLng}`; });
+    const list = Array.isArray(u.products) ? u.products : [];
+    document.querySelectorAll('[data-info="products"]').forEach(box => {
+        box.textContent = '';
+        if (!list.length) { const e = document.createElement('b'); e.className = 'info-val is-empty'; e.textContent = 'ยังไม่ได้ระบุ'; box.appendChild(e); return; }
+        list.forEach(p => { const c = document.createElement('span'); c.className = 'chip info-chip'; c.setAttribute('data-no-i18n', ''); c.textContent = p; box.appendChild(c); });
+    });
 }
 
 // รูปโปรไฟล์สำหรับแถบโปรไฟล์บนรูปหลักฐาน: ต้องโหลดแบบ CORS (ไม่งั้นวาดลง canvas แล้วส่งออกไม่ได้)

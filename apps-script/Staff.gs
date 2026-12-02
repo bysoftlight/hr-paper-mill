@@ -200,7 +200,8 @@ function readParticipants_(unscoped, withDeleted) {
       note: String(r[UCOL.NOTE] || ''), updatedAt: toDate_(r[UCOL.UPDATED_AT]), updatedBy: String(r[UCOL.UPDATED_BY] || ''),
       org: String(r[UCOL.ORG] || '').trim(),
       deletedAt: toDate_(r[UCOL.DELETED_AT]), deletedBy: String(r[UCOL.DELETED_BY] || ''), deleteReason: String(r[UCOL.DELETE_REASON] || ''),
-      prevActive: String(r[UCOL.PREV_ACTIVE] || '').toUpperCase() !== 'FALSE'
+      prevActive: String(r[UCOL.PREV_ACTIVE] || '').toUpperCase() !== 'FALSE',
+      seq: plain_(r[UCOL.SEQ] === undefined ? '' : r[UCOL.SEQ]).trim(), caretaker: plain_(r[UCOL.CARETAKER] || '').trim(), products: productsList_(r[UCOL.PRODUCTS])
     };
   }).filter(p => p && (withDeleted || !p.deletedAt));
   return unscoped || !SCOPE_ORG_ ? list : list.filter(p => p.org === SCOPE_ORG_);
@@ -669,13 +670,21 @@ function staffParticipantSave_(req, staff, ua) {
       clean_(p.note, 500), new Date(), staff.email || staff.name];
     if (isNew) sh.appendRow(values.concat([SCOPE_ORG_ || '']));
     else sh.getRange(existing.row, 1, 1, values.length).setValues([values]);
+    // ลำดับที่ · ผู้ดูแล · สินค้า (คอลัมน์ R–T) — เติมหัวคอลัมน์ให้แผ่นงานเดิมที่ยังไม่มี
+    if (sh.getLastColumn() < U_HEADERS.length) [UCOL.SEQ, UCOL.CARETAKER, UCOL.PRODUCTS].forEach(c => ensureHeader_(sh, c, U_HEADERS[c]));
+    // หน้าเว็บรุ่นเก่าที่ยังไม่ส่งช่องเหล่านี้มา → คงค่าเดิมไว้ ไม่ล้างทิ้ง
+    const keep = (k, fresh) => (p[k] === undefined ? (existing ? (k === 'products' ? (existing.products || []).join(', ') : existing[k] || '') : '') : fresh());
+    const extra = [keep('seq', () => clean_(p.seq, 20)), keep('caretaker', () => clean_(p.caretaker, 120)),
+      keep('products', () => productsList_(clean_(Array.isArray(p.products) ? p.products.join(', ') : p.products, 500)).join(', '))];
+    sh.getRange(isNew ? sh.getLastRow() : existing.row, UCOL.SEQ + 1, 1, 3).setValues([extra]);
     // เปลี่ยนรหัส: ย้ายประวัติรายงานทั้งหมดไปรหัสใหม่
     const moved = renaming ? renameRecordsUser_(oldId, id) : 0;
 
     const changes = {};
     if (existing) {
-      [['name', 'name'], ['status', 'status'], ['site', 'site'], ['phone', 'phone'], ['active', 'active'], ['siteLat', 'siteLat'], ['siteLng', 'siteLng']].forEach(([k]) => {
-        const nv = k === 'active' ? values[UCOL.ACTIVE] : k === 'siteLat' ? siteLat : k === 'siteLng' ? siteLng : String(p[k] || '');
+      [['name', 'name'], ['status', 'status'], ['site', 'site'], ['phone', 'phone'], ['active', 'active'], ['siteLat', 'siteLat'], ['siteLng', 'siteLng'], ['seq'], ['caretaker'], ['products']].forEach(([k]) => {
+        const nv = k === 'active' ? values[UCOL.ACTIVE] : k === 'siteLat' ? siteLat : k === 'siteLng' ? siteLng : k === 'seq' ? extra[0] : k === 'caretaker' ? extra[1] : k === 'products' ? extra[2] : String(p[k] || '');
+        if (k === 'products') { if ((existing.products || []).join(', ') !== nv) changes.products = [(existing.products || []).join(', '), nv]; return; }
         if (String(existing[k] === null ? '' : existing[k]) !== String(nv === null ? '' : nv)) changes[k] = [existing[k], nv];
       });
     }
