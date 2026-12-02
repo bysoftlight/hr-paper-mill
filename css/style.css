@@ -14,6 +14,7 @@
     --accent: #0850D1;
     --accent-hover: #0640AA;
     --accent-soft: #D8E6FC;
+    --band: #0850D1; --on-band: #FFFFFF; --on-band-soft: rgba(255, 255, 255, .78); /* หัวบัตรผู้ใช้สิทธิ์ (v3.46) */
     --ok: #146C2E;   --ok-soft: #C4EED0;
     --warn: #7A5900; --warn-soft: #FFEFC2;
     --bad: #B3261E;  --bad-soft: #F9DEDC;
@@ -48,7 +49,7 @@
     --ground: #131314; --surface: #1B1C1D; --field: #1F2022; --container: #2A2B2E;
     --line: #44474A; --line-soft: #303134; --outline: #80868B; --hover: #2D2F31;
     --ink: #F1F3F4; --ink-2: #DADCE0; --muted: #BDC1C6;
-    --accent: #AECBFA; --accent-hover: #D3E3FD; --accent-soft: #1A4A9E; --on-accent: #062E6F; --on-accent-soft: #FFFFFF;
+    --accent: #AECBFA; --accent-hover: #D3E3FD; --accent-soft: #1A4A9E; --on-accent: #062E6F; --on-accent-soft: #FFFFFF; --band: #1A4A9E; --on-band: #FFFFFF; --on-band-soft: rgba(255, 255, 255, .72);
     --ok: #6DD58C; --ok-soft: #0F3D1E; --on-ok: #0A3818;
     --warn: #F5C451; --warn-soft: #3D2E00; --on-warn: #3D2E00;
     --bad: #F2B8B5; --bad-soft: #5C1B17; --bad-line: #8C1D18; --on-bad: #601410;
@@ -61,7 +62,7 @@
         --ground: #131314; --surface: #1B1C1D; --field: #1F2022; --container: #2A2B2E;
         --line: #44474A; --line-soft: #303134; --outline: #80868B; --hover: #2D2F31;
         --ink: #F1F3F4; --ink-2: #DADCE0; --muted: #BDC1C6;
-        --accent: #AECBFA; --accent-hover: #D3E3FD; --accent-soft: #1A4A9E; --on-accent: #062E6F; --on-accent-soft: #FFFFFF;
+        --accent: #AECBFA; --accent-hover: #D3E3FD; --accent-soft: #1A4A9E; --on-accent: #062E6F; --on-accent-soft: #FFFFFF; --band: #1A4A9E; --on-band: #FFFFFF; --on-band-soft: rgba(255, 255, 255, .72);
         --ok: #6DD58C; --ok-soft: #0F3D1E; --on-ok: #0A3818;
         --warn: #F5C451; --warn-soft: #3D2E00; --on-warn: #3D2E00;
         --bad: #F2B8B5; --bad-soft: #5C1B17; --bad-line: #8C1D18; --on-bad: #601410;
@@ -1948,46 +1949,76 @@ dd .org-line, dd[data-org-line] { margin: 0; padding: 0; background: none; font-
 .info-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .info-chip { white-space: normal; overflow-wrap: anywhere; font-size: 14px; padding: 4px 12px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
 
-/* สรุปเดือนนี้ (หน้าบัญชี): 2 ไทล์ ส่งรายงานแล้ว / ขายโดยตัวแทน · สีแถบตามเกณฑ์ ok / warn / bad */
-.month-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.month-tile { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 16px; border-radius: var(--r-lg); background: var(--field); color: var(--ink); font: inherit; text-align: left; }
-button.month-tile { cursor: pointer; }
-button.month-tile:hover { background: var(--hover); }
-button.month-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.month-tile small { font-size: 13px; color: var(--muted); }
-.month-tile b { font-size: 26px; font-weight: 500; line-height: 1.1; }
-.month-tile b .of { font-size: 14px; color: var(--muted); font-weight: 400; margin-left: 2px; }
-.month-tile .meter-bar { background: var(--ok); }
-.month-tile[data-level="warn"] .meter-bar { background: var(--warn); }
-.month-tile[data-level="bad"] .meter-bar { background: var(--bad); }
-.month-tile[data-month="agent"][data-level="ok"] .meter-bar { background: var(--accent); }
-.month-note { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
-.month-tile[data-level="warn"] .month-note { color: var(--warn); }
-.month-tile[data-level="bad"] .month-note { color: var(--bad); }
-@media (max-width: 340px) { .month-tile { padding: 12px; } .month-tile b { font-size: 22px; } }
-.month-tile .meter, .month-tile .meter-bar { display: block; }
 
-/* การ์ดโปรไฟล์ (v3.46): ข้อมูลเบื้องต้นเรียงแนวนอน 2 แถว · กดทั้งการ์ดเพื่อดูรายละเอียด (#profileModal) */
-.profile-tap { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; gap: 14px; width: 100%; padding: 18px; border-radius: var(--r-lg); background: var(--field); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: background .15s; }
-.profile-tap:hover { background: var(--hover); }
-.profile-tap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.profile-tap .ptop { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.profile-tap .avatar { flex: none; }
-.profile-tap .pname { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.profile-tap .profile-name { font-size: 18px; font-weight: 500; overflow-wrap: anywhere; }
-.profile-tap .profile-sub { justify-content: flex-start; font-size: 13px; }
-.profile-tap .ptop > .chip { flex: none; align-self: flex-start; }
-.profile-tap .org-line { align-self: flex-start; margin: 0; }
-.pfacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line-soft); padding-top: 12px; }
-.pfacts + .pfacts { padding-top: 12px; }
-.pfact { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 0 10px; }
-.pfact:first-child { padding-left: 0; }
-.pfact + .pfact { border-left: 1px solid var(--line-soft); }
-.pfact small { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pfact .info-val { font-size: 15px; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
-.profile-tap .pname small { font-size: 12px; color: var(--muted); }
-.pfact.is-mono .info-val:not(.is-empty) { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.pfact .info-val.is-empty { font-size: 14px; }
-.pmore { display: inline-flex; align-items: center; gap: 4px; align-self: flex-end; margin-top: -2px; font-size: 14px; font-weight: 500; color: var(--accent); }
-.profile-detail { display: flex; flex-direction: column; gap: 18px; }
-@media (max-width: 360px) { .pfact { padding: 0 7px; } .pfact .info-val { font-size: 14px; } .profile-tap { padding: 16px 14px; } }
+
+/* ---------- บัตรผู้ใช้สิทธิ์ (v3.46) ----------
+   หน้าตาเหมือนบัตรประจำร้านค้าที่ผู้ใช้สิทธิ์ถือจริง: หัวบัตรสีน้ำเงิน + เลขลำดับใหญ่มุมขวา · รูปวงกลมคร่อมขอบหัวบัตร
+   ข้อมูลเป็นป้ายมีไอคอน · ท้ายบัตรเป็นรหัสตัวใหญ่ · ใช้แบบเดียวกันกับ "สรุปเดือนนี้" และ "ขายโดยตัวแทน เดือนนี้" */
+.pcard, .mcard, .am-card { display: flex; flex-direction: column; border-radius: var(--r-lg); overflow: hidden; background: var(--field); border: 1px solid var(--line); color: var(--ink); }
+.pcard { all: unset; box-sizing: border-box; display: flex; flex-direction: column; width: 100%; border-radius: var(--r-lg); overflow: hidden; background: var(--field); border: 1px solid var(--line); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.pcard:hover { border-color: var(--outline); }
+.pcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pc-band { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 18px; background: var(--band); color: var(--on-band); }
+.pc-title { display: flex; flex-direction: column; min-width: 0; }
+.pc-title small { font-size: 12px; color: var(--on-band-soft); }
+.pc-title b { font-size: 16px; font-weight: 500; line-height: 1.3; }
+.pc-no { display: flex; flex-direction: column; align-items: flex-end; flex: none; line-height: 1; }
+.pc-no small { font-size: 12px; color: var(--on-band-soft); margin-bottom: 4px; }
+.pc-no b { font-family: var(--mono); font-size: 34px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pc-no b.is-empty { font-family: var(--font); font-size: 14px; font-weight: 400; color: var(--on-band-soft); margin-top: 6px; }
+.pc-body { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 0 18px 16px; }
+.pc-who { display: flex; align-items: flex-end; gap: 12px; min-width: 0; width: 100%; }
+.pc-ava { flex: none; width: 64px; height: 64px; font-size: 26px; margin-top: -26px; border: 4px solid var(--field); box-sizing: content-box; position: relative; }
+.pc-who .pc-name { flex: 1; min-width: 0; padding-bottom: 4px; }
+.pc-name { font-size: 21px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.pcard .org-line { margin: -4px 0 0; }
+.pc-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.pc-tags .chip.pc-state { font-size: 14px; padding: 6px 14px; }
+.pc-tag { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--ground); font-size: 14px; color: var(--ink); }
+.pc-tag .ic { color: var(--muted); flex: none; }
+.pc-tag [data-info] { overflow-wrap: anywhere; }
+.pc-tag .is-empty { color: var(--muted); }
+.pc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px 14px; border-top: 1px dashed var(--line); }
+.pc-id { font-size: 22px; font-weight: 600; letter-spacing: .12em; }
+.pc-more { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 500; color: var(--accent); white-space: nowrap; }
+
+/* สรุปเดือนนี้: หัวบัตร + 2 ช่องคั่นเส้นประ */
+.mc-band { padding-block: 12px; }
+.mc-body { display: grid; grid-template-columns: 1fr 1fr; }
+.mc-half { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 18px 16px; font: inherit; color: var(--ink); text-align: left; }
+.mc-half + .mc-half { border-left: 1px dashed var(--line); }
+button.mc-half { cursor: pointer; }
+button.mc-half:hover { background: var(--hover); }
+button.mc-half:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.mc-half small { font-size: 13px; color: var(--muted); }
+.mc-half b { font-size: 28px; font-weight: 500; line-height: 1.1; }
+.mc-half b .of { font-size: 14px; color: var(--muted); font-weight: 400; margin-left: 2px; }
+.mc-half .meter, .mc-half .meter-bar { display: block; }
+.mc-half .meter-bar { background: var(--ok); }
+.mc-half[data-level="warn"] .meter-bar { background: var(--warn); }
+.mc-half[data-level="bad"] .meter-bar { background: var(--bad); }
+.mc-half[data-month="agent"][data-level="ok"] .meter-bar { background: var(--accent); }
+.mc-half[data-level="warn"] .month-note { color: var(--warn); }
+.mc-half[data-level="bad"] .month-note { color: var(--bad); }
+
+/* ขายโดยตัวแทน เดือนนี้ (หน้าประวัติ) */
+.agent-meter.am-card { gap: 0; padding: 0; border-top: 1px solid var(--line); margin-top: 4px; }
+.agent-meter.am-card .agent-meter-top { font-size: inherit; color: var(--on-band); }
+.agent-meter.am-card .agent-meter-top b { color: var(--on-band); }
+.agent-meter.am-card .am-count { flex-direction: row; align-items: baseline; gap: 2px; font-size: 30px; font-family: var(--mono); font-weight: 600; color: var(--on-band); }
+.agent-meter.am-card .am-count small { font-family: var(--font); font-size: 13px; font-weight: 400; margin: 0; }
+.agent-meter.am-card[data-level="warn"] .agent-meter-top b, .agent-meter.am-card[data-level="bad"] .agent-meter-top b { color: var(--on-band); }
+.agent-meter.am-card .quota-dots { padding: 14px 18px 8px; }
+.agent-meter.am-card > small { padding: 0 18px 14px; font-size: 12px; }
+.agent-meter.am-card[data-level="warn"] .pc-band { background: var(--warn); color: var(--on-warn); }
+.agent-meter.am-card[data-level="bad"] .pc-band { background: var(--bad); color: var(--on-bad); }
+.agent-meter.am-card[data-level="warn"] .pc-title small, .agent-meter.am-card[data-level="bad"] .pc-title small { color: inherit; opacity: .8; }
+.agent-meter.am-card[data-level="warn"] .agent-meter-top b, .agent-meter.am-card[data-level="warn"] .am-count { color: var(--on-warn); }
+.agent-meter.am-card[data-level="bad"] .agent-meter-top b, .agent-meter.am-card[data-level="bad"] .am-count { color: var(--on-bad); }
+
+@media (max-width: 360px) {
+  .pc-band, .pc-body, .pc-foot { padding-left: 14px; padding-right: 14px; }
+  .pc-id { font-size: 19px; letter-spacing: .08em; }
+  .mc-half { padding: 12px 14px 14px; } .mc-half b { font-size: 24px; }
+  .pc-tag, .pc-tags .chip.pc-state { padding: 5px 11px; font-size: 13px; }
+}

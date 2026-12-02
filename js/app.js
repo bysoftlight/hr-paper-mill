@@ -1028,6 +1028,8 @@ function renderMonthSummary() {
     });
     const sent = days.size, sentToday = days.has(today), missed = Math.max(0, (today - 1) - [...days].filter(d => d < today).length);
     const q = sel => document.querySelectorAll(`[data-month="${sel}"]`);
+    const TH_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+    q('name').forEach(el => { el.textContent = TH_MONTHS[m] + ' ' + (y + 543); });
     q('sent').forEach(el => { el.textContent = sent; });
     q('total').forEach(el => { el.textContent = today; });
     q('daysBar').forEach(el => { el.style.width = Math.min(100, sent / today * 100) + '%'; });

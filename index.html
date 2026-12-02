@@ -599,8 +599,8 @@
             </div>
             <div class="bars" id="sumBars"></div>
             <div class="bars-axis" id="sumAxis" aria-hidden="true"></div>
-            <div class="agent-meter" id="agentMeter" data-level="ok">
-              <div class="agent-meter-top"><span>ขายโดยตัวแทน เดือนนี้</span><b><span class="mono" data-agent-used>0</span> / 10 ครั้ง</b></div>
+            <div class="agent-meter am-card" id="agentMeter" data-level="ok">
+              <div class="agent-meter-top pc-band"><span class="pc-title"><small>ข้อ 1.3</small><b>ขายโดยตัวแทน เดือนนี้</b></span><b class="pc-no am-count"><span class="mono" data-agent-used>0</span><small>/10 ครั้ง</small></b></div>
               <div class="meter" role="meter" aria-label="ขายโดยตัวแทน เดือนนี้" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div class="meter-bar"></div></div>
               <div class="quota-dots" id="agentDots" aria-hidden="true"></div>
               <small><b id="agentLeft"></b> · เกิน 10 ครั้งต่อเดือน อาจไม่ได้รับสิทธิ์ในปีถัดไป (ข้อ 1.3)</small>
@@ -656,35 +656,31 @@
             <div><b data-survey-title>มีแบบสอบถามรอคุณอยู่</b><span>ช่วยบอกความเห็นการใช้งานแอป ใช้เวลาไม่ถึง 1 นาที</span></div>
             <span class="survey-go">ทำเลย <svg class="ic ic-16" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
           </button>
-          <button type="button" class="card profile-card profile-tap" data-open="profileModal">
-            <span class="ptop">
-              <span class="avatar avatar-lg" data-user="avatar"></span>
-              <span class="pname"><small>ผู้ใช้สิทธิ์</small><b class="profile-name" data-user="name">&nbsp;</b></span>
-              <span class="chip" data-info="state">&nbsp;</span>
+          <button type="button" class="pcard" data-open="profileModal">
+            <span class="pc-band"><span class="pc-title"><small>มาตรา 35</small><b>บัตรผู้ใช้สิทธิ์</b></span><span class="pc-no"><small>ลำดับที่</small><b data-info="seq">&nbsp;</b></span></span>
+            <span class="pc-body">
+              <span class="pc-who"><span class="avatar pc-ava" data-user="avatar"></span><b class="pc-name" data-user="name">&nbsp;</b></span>
+              <span class="org-line" data-org-line hidden></span>
+              <span class="pc-tags">
+                <span class="chip pc-state" data-info="state">&nbsp;</span>
+                <span class="pc-tag"><svg class="ic ic-16" aria-hidden="true"><use href="#i-tag"/></svg><span data-info="status">&nbsp;</span></span>
+                <span class="pc-tag"><svg class="ic ic-16" aria-hidden="true"><use href="#i-pin"/></svg><span data-info="site">&nbsp;</span></span>
+                <span class="pc-tag"><svg class="ic ic-16" aria-hidden="true"><use href="#i-heart"/></svg><span data-info="caretaker">&nbsp;</span></span>
+                <span class="pc-tag"><svg class="ic ic-16" aria-hidden="true"><use href="#i-box"/></svg><span data-info="productsShort">&nbsp;</span></span>
+              </span>
             </span>
-            <span class="org-line" data-org-line hidden></span>
-            <span class="pfacts">
-              <span class="pfact is-mono"><small>ลำดับที่</small><b class="info-val" data-info="seq">&nbsp;</b></span>
-              <span class="pfact is-mono"><small>รหัส</small><b class="info-val" data-info="id">&nbsp;</b></span>
-              <span class="pfact"><small>ผู้ดูแล</small><b class="info-val" data-info="caretaker">&nbsp;</b></span>
-            </span>
-            <span class="pfacts">
-              <span class="pfact"><small>การใช้สิทธิ์</small><b class="info-val" data-info="status">&nbsp;</b></span>
-              <span class="pfact"><small>สถานที่ขาย</small><b class="info-val" data-info="site">&nbsp;</b></span>
-              <span class="pfact"><small>สินค้า</small><b class="info-val" data-info="productsShort">&nbsp;</b></span>
-            </span>
-            <span class="pmore">ดูรายละเอียด <svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+            <span class="pc-foot"><span class="pc-id mono" data-user="id">&nbsp;</span><span class="pc-more">ดูรายละเอียด <svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></span>
           </button>
-          <section class="set-group info-group" aria-labelledby="infoMonthTitle">
-            <h3 class="set-title" id="infoMonthTitle">สรุปเดือนนี้</h3>
-            <div class="month-tiles">
-              <button type="button" class="month-tile" data-month="days" data-goto-history>
+          <section class="mcard" aria-labelledby="infoMonthTitle">
+            <div class="pc-band mc-band"><span class="pc-title"><small data-month="name">&nbsp;</small><b id="infoMonthTitle">สรุปเดือนนี้</b></span></div>
+            <div class="mc-body">
+              <button type="button" class="mc-half" data-month="days" data-goto-history>
                 <small>ส่งรายงานแล้ว</small>
                 <b><span class="mono" data-month="sent">0</span><span class="of">/<span class="mono" data-month="total">0</span> วัน</span></b>
                 <span class="meter"><span class="meter-bar" data-month="daysBar"></span></span>
                 <span class="month-note" data-month="daysNote">&nbsp;</span>
               </button>
-              <div class="month-tile" data-month="agent">
+              <div class="mc-half" data-month="agent">
                 <small>ขายโดยตัวแทน</small>
                 <b><span class="mono" data-month="agentUsed">0</span><span class="of">/<span class="mono" data-month="agentLimit">10</span> ครั้ง</span></b>
                 <span class="meter"><span class="meter-bar" data-month="agentBar"></span></span>
