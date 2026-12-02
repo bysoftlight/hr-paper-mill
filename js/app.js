@@ -355,6 +355,14 @@ function renderProfileInfo() {
     set('caretaker', u.caretaker, 'ไม่มีผู้ดูแล');
     set('status', u.status, 'ยังไม่ได้ระบุ');
     set('site', u.site, 'ยังไม่ได้ระบุ');
+    // บัตรผู้ใช้สิทธิ์: "ผู้ดูแล <ชื่อ>" หรือ "ไม่มีผู้ดูแล"
+    document.querySelectorAll('[data-info="careLine"]').forEach(el => {
+        el.textContent = '';
+        const care = String(u.caretaker || '').trim();
+        const l = document.createElement('span'); l.textContent = care ? 'ผู้ดูแล ' : 'ไม่มีผู้ดูแล';
+        el.appendChild(l);
+        if (care) { const v = document.createElement('span'); v.className = 'pc-care-name'; v.setAttribute('data-no-i18n', ''); v.textContent = care; el.appendChild(v); }
+    });
     document.querySelectorAll('[data-info="seqLine"]').forEach(el => {
         el.textContent = ''; el.hidden = !u.seq;
         if (!u.seq) return;
