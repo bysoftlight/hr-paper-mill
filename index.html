@@ -175,6 +175,35 @@
     <div class="sheet-foot"><button type="button" class="btn btn-primary" data-close>เสร็จสิ้น</button></div>
   </dialog>
 
+  <!-- ===== ข้อมูลผู้ใช้สิทธิ์ (กดการ์ดโปรไฟล์ในหน้าบัญชี) ===== -->
+  <dialog id="profileModal" class="sheet" aria-labelledby="profileTitle">
+    <div class="sheet-head">
+      <div><h2 id="profileTitle">ข้อมูลผู้ใช้สิทธิ์</h2><p>ข้อมูลไม่ถูกต้อง โปรดติดต่อเจ้าหน้าที่ก่อนส่งรายงาน</p></div>
+      <button type="button" class="icon-btn" data-close aria-label="ปิด"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheet-body profile-detail">
+          <section class="set-group info-group" aria-labelledby="infoMeTitle">
+            <h3 class="set-title" id="infoMeTitle">ข้อมูลส่วนตัว</h3>
+            <ul class="set-list">
+              <li class="set-row info-row"><span class="set-icon tone-gray" aria-hidden="true"><svg class="ic"><use href="#i-hash"/></svg></span><span class="set-text"><small>ลำดับที่</small><b class="info-val" data-info="seq">&nbsp;</b></span></li>
+              <li class="set-row info-row"><span class="set-icon tone-indigo" aria-hidden="true"><svg class="ic"><use href="#i-id"/></svg></span><span class="set-text"><small>รหัสผู้ใช้สิทธิ์</small><b class="info-val" data-info="id">&nbsp;</b></span></li>
+              <li class="set-row info-row"><span class="set-icon tone-blue" aria-hidden="true"><svg class="ic"><use href="#i-user"/></svg></span><span class="set-text"><small>ชื่อผู้พิการ</small><b class="info-val" data-info="name">&nbsp;</b></span></li>
+              <li class="set-row info-row"><span class="set-icon tone-red" aria-hidden="true"><svg class="ic"><use href="#i-heart"/></svg></span><span class="set-text"><small>ชื่อผู้ดูแล</small><b class="info-val" data-info="caretaker">&nbsp;</b></span></li>
+            </ul>
+          </section>
+          <section class="set-group info-group" aria-labelledby="infoUseTitle">
+            <h3 class="set-title" id="infoUseTitle">การใช้สิทธิ์</h3>
+            <ul class="set-list">
+              <li class="set-row info-row"><span class="set-icon tone-green" aria-hidden="true"><svg class="ic"><use href="#i-check-circle"/></svg></span><span class="set-text"><small>สถานะ</small><b class="info-val"><span class="chip" data-info="state">&nbsp;</span></b></span></li>
+              <li class="set-row info-row"><span class="set-icon tone-purple" aria-hidden="true"><svg class="ic"><use href="#i-tag"/></svg></span><span class="set-text"><small>การใช้สิทธิ์</small><b class="info-val" data-info="status">&nbsp;</b></span></li>
+              <li class="set-row info-row"><span class="set-icon tone-amber" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="set-text"><small>สถานที่ขาย</small><b class="info-val" data-info="site">&nbsp;</b><a class="info-link" data-info="map" href="#" target="_blank" rel="noopener" hidden>ดูแผนที่ <svg class="ic ic-16" aria-hidden="true"><use href="#i-external"/></svg></a></span></li>
+              <li class="set-row info-row"><span class="set-icon tone-teal" aria-hidden="true"><svg class="ic"><use href="#i-box"/></svg></span><span class="set-text"><small>สินค้า</small><span class="info-chips" data-info="products"></span></span></li>
+            </ul>
+          </section>
+    </div>
+    <div class="sheet-foot"><button type="button" class="btn btn-outline" data-close>ปิด</button></div>
+  </dialog>
+
   <dialog id="aboutModal" class="sheet" aria-labelledby="aboutTitle">
     <div class="sheet-head">
       <div><h2 id="aboutTitle">เกี่ยวกับระบบ</h2><p class="mono">Version 3.1 (2026)</p></div>
@@ -627,12 +656,25 @@
             <div><b data-survey-title>มีแบบสอบถามรอคุณอยู่</b><span>ช่วยบอกความเห็นการใช้งานแอป ใช้เวลาไม่ถึง 1 นาที</span></div>
             <span class="survey-go">ทำเลย <svg class="ic ic-16" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
           </button>
-          <section class="card profile-card">
-            <div class="avatar avatar-xl" data-user="avatar"></div>
-            <b class="profile-name" data-user="name">&nbsp;</b>
-            <span class="profile-sub"><span class="mono" data-user="id">&nbsp;</span><span data-info="seqLine"></span></span>
+          <button type="button" class="card profile-card profile-tap" data-open="profileModal">
+            <span class="ptop">
+              <span class="avatar avatar-lg" data-user="avatar"></span>
+              <span class="pname"><small>ผู้ใช้สิทธิ์</small><b class="profile-name" data-user="name">&nbsp;</b></span>
+              <span class="chip" data-info="state">&nbsp;</span>
+            </span>
             <span class="org-line" data-org-line hidden></span>
-          </section>
+            <span class="pfacts">
+              <span class="pfact is-mono"><small>ลำดับที่</small><b class="info-val" data-info="seq">&nbsp;</b></span>
+              <span class="pfact is-mono"><small>รหัส</small><b class="info-val" data-info="id">&nbsp;</b></span>
+              <span class="pfact"><small>ผู้ดูแล</small><b class="info-val" data-info="caretaker">&nbsp;</b></span>
+            </span>
+            <span class="pfacts">
+              <span class="pfact"><small>การใช้สิทธิ์</small><b class="info-val" data-info="status">&nbsp;</b></span>
+              <span class="pfact"><small>สถานที่ขาย</small><b class="info-val" data-info="site">&nbsp;</b></span>
+              <span class="pfact"><small>สินค้า</small><b class="info-val" data-info="productsShort">&nbsp;</b></span>
+            </span>
+            <span class="pmore">ดูรายละเอียด <svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+          </button>
           <section class="set-group info-group" aria-labelledby="infoMonthTitle">
             <h3 class="set-title" id="infoMonthTitle">สรุปเดือนนี้</h3>
             <div class="month-tiles">
@@ -649,24 +691,6 @@
                 <span class="month-note" data-month="agentNote">&nbsp;</span>
               </div>
             </div>
-          </section>
-          <section class="set-group info-group" aria-labelledby="infoMeTitle">
-            <h3 class="set-title" id="infoMeTitle">ข้อมูลส่วนตัว</h3>
-            <ul class="set-list">
-              <li class="set-row info-row"><span class="set-icon tone-gray" aria-hidden="true"><svg class="ic"><use href="#i-hash"/></svg></span><span class="set-text"><small>ลำดับที่</small><b class="info-val" data-info="seq">&nbsp;</b></span></li>
-              <li class="set-row info-row"><span class="set-icon tone-indigo" aria-hidden="true"><svg class="ic"><use href="#i-id"/></svg></span><span class="set-text"><small>รหัสผู้ใช้สิทธิ์</small><b class="info-val" data-info="id">&nbsp;</b></span></li>
-              <li class="set-row info-row"><span class="set-icon tone-blue" aria-hidden="true"><svg class="ic"><use href="#i-user"/></svg></span><span class="set-text"><small>ชื่อผู้พิการ</small><b class="info-val" data-info="name">&nbsp;</b></span></li>
-              <li class="set-row info-row"><span class="set-icon tone-red" aria-hidden="true"><svg class="ic"><use href="#i-heart"/></svg></span><span class="set-text"><small>ชื่อผู้ดูแล</small><b class="info-val" data-info="caretaker">&nbsp;</b></span></li>
-            </ul>
-          </section>
-          <section class="set-group info-group" aria-labelledby="infoUseTitle">
-            <h3 class="set-title" id="infoUseTitle">การใช้สิทธิ์</h3>
-            <ul class="set-list">
-              <li class="set-row info-row"><span class="set-icon tone-green" aria-hidden="true"><svg class="ic"><use href="#i-check-circle"/></svg></span><span class="set-text"><small>สถานะ</small><b class="info-val"><span class="chip" data-info="state">&nbsp;</span></b></span></li>
-              <li class="set-row info-row"><span class="set-icon tone-purple" aria-hidden="true"><svg class="ic"><use href="#i-tag"/></svg></span><span class="set-text"><small>การใช้สิทธิ์</small><b class="info-val" data-info="status">&nbsp;</b></span></li>
-              <li class="set-row info-row"><span class="set-icon tone-amber" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="set-text"><small>สถานที่ขาย</small><b class="info-val" data-info="site">&nbsp;</b><a class="info-link" data-info="map" href="#" target="_blank" rel="noopener" hidden>ดูแผนที่ <svg class="ic ic-16" aria-hidden="true"><use href="#i-external"/></svg></a></span></li>
-              <li class="set-row info-row"><span class="set-icon tone-teal" aria-hidden="true"><svg class="ic"><use href="#i-box"/></svg></span><span class="set-text"><small>สินค้า</small><span class="info-chips" data-info="products"></span></span></li>
-            </ul>
           </section>
           <div class="banner banner-warn">
             <svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>

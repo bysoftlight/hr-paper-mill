@@ -367,6 +367,8 @@ function renderProfileInfo() {
     const hasMap = typeof u.siteLat === 'number' && typeof u.siteLng === 'number';
     document.querySelectorAll('[data-info="map"]').forEach(a => { a.hidden = !hasMap; if (hasMap) a.href = `https://maps.google.com/maps?q=${u.siteLat},${u.siteLng}`; });
     const list = Array.isArray(u.products) ? u.products : [];
+    // การ์ดหน้าบัญชี: แสดงสินค้าแรก + จำนวนที่เหลือ (รายการเต็มอยู่ในหน้ารายละเอียด)
+    set('productsShort', list.length ? list[0] + (list.length > 1 ? ` +${list.length - 1}` : '') : '', 'ยังไม่ได้ระบุ');
     document.querySelectorAll('[data-info="products"]').forEach(box => {
         box.textContent = '';
         if (!list.length) { const e = document.createElement('b'); e.className = 'info-val is-empty'; e.textContent = 'ยังไม่ได้ระบุ'; box.appendChild(e); return; }

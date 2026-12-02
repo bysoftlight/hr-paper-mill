@@ -1966,3 +1966,28 @@ button.month-tile:focus-visible { outline: 2px solid var(--accent); outline-offs
 .month-tile[data-level="bad"] .month-note { color: var(--bad); }
 @media (max-width: 340px) { .month-tile { padding: 12px; } .month-tile b { font-size: 22px; } }
 .month-tile .meter, .month-tile .meter-bar { display: block; }
+
+/* การ์ดโปรไฟล์ (v3.46): ข้อมูลเบื้องต้นเรียงแนวนอน 2 แถว · กดทั้งการ์ดเพื่อดูรายละเอียด (#profileModal) */
+.profile-tap { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; gap: 14px; width: 100%; padding: 18px; border-radius: var(--r-lg); background: var(--field); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: background .15s; }
+.profile-tap:hover { background: var(--hover); }
+.profile-tap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.profile-tap .ptop { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.profile-tap .avatar { flex: none; }
+.profile-tap .pname { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.profile-tap .profile-name { font-size: 18px; font-weight: 500; overflow-wrap: anywhere; }
+.profile-tap .profile-sub { justify-content: flex-start; font-size: 13px; }
+.profile-tap .ptop > .chip { flex: none; align-self: flex-start; }
+.profile-tap .org-line { align-self: flex-start; margin: 0; }
+.pfacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line-soft); padding-top: 12px; }
+.pfacts + .pfacts { padding-top: 12px; }
+.pfact { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 0 10px; }
+.pfact:first-child { padding-left: 0; }
+.pfact + .pfact { border-left: 1px solid var(--line-soft); }
+.pfact small { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pfact .info-val { font-size: 15px; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
+.profile-tap .pname small { font-size: 12px; color: var(--muted); }
+.pfact.is-mono .info-val:not(.is-empty) { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.pfact .info-val.is-empty { font-size: 14px; }
+.pmore { display: inline-flex; align-items: center; gap: 4px; align-self: flex-end; margin-top: -2px; font-size: 14px; font-weight: 500; color: var(--accent); }
+.profile-detail { display: flex; flex-direction: column; gap: 18px; }
+@media (max-width: 360px) { .pfact { padding: 0 7px; } .pfact .info-val { font-size: 14px; } .profile-tap { padding: 16px 14px; } }
