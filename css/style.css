@@ -2013,3 +2013,17 @@ button.mc-half:focus-visible { outline: 2px solid var(--accent); outline-offset:
   .mcard { padding: 16px; gap: 14px; } .mc-half b { font-size: 24px; }
   .pc-tag, .pc-tags .chip.pc-state { padding: 5px 11px; font-size: 13px; }
 }
+
+/* ติดต่อเจ้าหน้าที่ (หน้าบัญชี): ย่อเป็นแถวเดียว กดเพื่อกางรายชื่อ */
+.contact-drop { padding: 0; overflow: hidden; }
+.contact-drop summary { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 16px; cursor: pointer; list-style: none; border-radius: inherit; }
+.contact-drop summary::-webkit-details-marker { display: none; }
+.contact-drop summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.contact-drop summary .icon-box { background: var(--accent-soft); color: var(--accent); flex: none; }
+.contact-drop .cd-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.contact-drop .cd-text b { font-size: 16px; font-weight: 500; }
+.contact-drop .cd-text small { font-size: 13px; color: var(--muted); }
+.contact-drop .cd-chev { flex: none; color: var(--muted); transition: transform .2s; }
+.contact-drop[open] .cd-chev { transform: rotate(180deg); }
+.contact-drop .contacts { margin: 0; padding: 0 16px 16px; }
+@media (prefers-reduced-motion: reduce) { .contact-drop .cd-chev { transition: none; } }
