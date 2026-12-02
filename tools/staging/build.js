@@ -31,7 +31,7 @@ function copy(src, rel) {
         if (/<meta charset[^>]*>/i.test(html)) html = html.replace(/(<meta charset[^>]*>)/i, '$1\n  ' + tag);
         else html = html.replace(/<head[^>]*>/i, m => m + '\n  ' + tag);
         // ไม่ให้เบราว์เซอร์ใช้ CSS/JS เก่าที่จำไว้: ต่อท้ายเลขเวอร์ชันด้วยรหัส build ทุกครั้ง (เว็บจริงใช้ ?v= เดิม)
-        html = html.replace(/(\.(?:css|js|png|svg))\?v=([\w.-]+)/g, '$1?v=$2-' + BUILD_ID);
+        html = html.replace(/(\.(?:css|js|png|svg))\?v=([\w.-]+)/g, (m, ext, v) => (v === BUILD_ID ? m : ext + '?v=' + v + '-' + BUILD_ID));
         // ลิงก์ service worker / manifest ไม่ใช้ใน Artifact
         html = html.replace(/\s*<link rel="manifest"[^>]*>/gi, '');
         fs.writeFileSync(dst, html);
