@@ -1,0 +1,362 @@
+<title>HR Paper Mill Staging</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Code:wght@400;500&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+/* ใช้ระบบดีไซน์เดียวกับเว็บหลัก (DESIGN.md): พื้นขาว การ์ด #F8FAFD ปุ่มแคปซูล สีเน้น #0850D1 เส้นขอบแทนเงา
+   เพิ่มแถบสีเหลือง "STAGING" ให้รู้ทันทีว่าไม่ใช่ระบบจริง · โครง: แถบบน + เวที (iframe จำลองอุปกรณ์) + แผงเครื่องมือด้านขวา (มือถือ: แผ่นล่าง) */
+:root {
+  --ground: #FFFFFF; --surface: #FFFFFF; --field: #F8FAFD; --container: #F0F4F9; --stage: #E9EEF6;
+  --line: #DDE3EA; --line-soft: #E9EEF6; --outline: #C4C7C5;
+  --ink: #1F1F1F; --ink-2: #3C4043; --muted: #5F6368;
+  --accent: #0850D1; --accent-hover: #0640AA; --accent-soft: #D8E6FC; --on-accent: #FFFFFF; --on-accent-soft: #041E49;
+  --ok: #146C2E; --ok-soft: #C4EED0; --warn: #7A5900; --warn-soft: #FFEFC2; --bad: #B3261E; --bad-soft: #F9DEDC;
+  --tape: #F6C343; --on-tape: #3B2A00; --scrim: rgba(31, 31, 31, .45);
+  --font: 'Google Sans', 'Noto Sans Thai', system-ui, sans-serif;
+  --mono: 'Google Sans Code', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --top-h: 60px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --ground: #131314; --surface: #1E1F20; --field: #1E1F20; --container: #282A2C; --stage: #0E0E0F;
+  --line: #3C4043; --line-soft: #2D2F31; --outline: #5F6368;
+  --ink: #E3E3E3; --ink-2: #C4C7C5; --muted: #9AA0A6;
+  --accent: #A8C7FA; --accent-hover: #C2D7FB; --accent-soft: #0842A0; --on-accent: #062E6F; --on-accent-soft: #D3E3FD;
+  --ok: #6DD58C; --ok-soft: #0F5223; --warn: #FFD666; --warn-soft: #4A3800; --bad: #F2B8B5; --bad-soft: #601410;
+  --tape: #E0B23A; --on-tape: #2A1E00; --scrim: rgba(0, 0, 0, .6); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --ground: #131314; --surface: #1E1F20; --field: #1E1F20; --container: #282A2C; --stage: #0E0E0F;
+  --line: #3C4043; --line-soft: #2D2F31; --outline: #5F6368;
+  --ink: #E3E3E3; --ink-2: #C4C7C5; --muted: #9AA0A6;
+  --accent: #A8C7FA; --accent-hover: #C2D7FB; --accent-soft: #0842A0; --on-accent: #062E6F; --on-accent-soft: #D3E3FD;
+  --ok: #6DD58C; --ok-soft: #0F5223; --warn: #FFD666; --warn-soft: #4A3800; --bad: #F2B8B5; --bad-soft: #601410;
+  --tape: #E0B23A; --on-tape: #2A1E00; --scrim: rgba(0, 0, 0, .6); color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.5 var(--font); display: flex; flex-direction: column; overflow: hidden; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* ---------- แถบบน ---------- */
+.top { flex: none; position: relative; z-index: 5; display: flex; align-items: center; gap: 12px; min-height: var(--top-h); background: var(--surface); border-bottom: 1px solid var(--line);
+  padding-block: 8px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; margin-right: auto; flex: 1 1 0; }
+.brand img { width: 32px; height: 32px; border-radius: 50%; flex: none; }
+.brand b { font-weight: 500; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tape { flex: none; font: 700 11px/1 var(--mono); letter-spacing: .12em; padding: 6px 9px; border-radius: 999px; background: var(--tape); color: var(--on-tape); }
+.seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--container); }
+.seg button { border: 0; background: transparent; padding: 7px 14px; border-radius: 999px; cursor: pointer; color: var(--ink-2); white-space: nowrap; min-height: 36px; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--on-accent-soft); font-weight: 500; }
+.seg button:hover:not([aria-pressed="true"]) { background: var(--line-soft); }
+.pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; white-space: nowrap; background: var(--field); cursor: pointer; min-height: 36px; }
+.pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.pill[data-s="saved"] i { background: var(--ok); } .pill[data-s="saving"] i, .pill[data-s="pending"] i { background: var(--warn); animation: blink 1s infinite; }
+.pill[data-s="error"] { border-color: var(--bad); color: var(--bad); } .pill[data-s="error"] i { background: var(--bad); }
+.pill[data-s="memory"] i { background: var(--warn); }
+@keyframes blink { 50% { opacity: .3; } }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 8px 18px; border-radius: 999px; border: 1px solid var(--outline); background: transparent; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--container); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.danger { color: var(--bad); border-color: var(--bad); }
+.btn.sm { min-height: 32px; padding: 4px 12px; font-size: 13px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.icon-btn { width: 40px; height: 40px; padding: 0; border-radius: 50%; }
+
+/* ---------- โครงหลัก ---------- */
+.main { flex: 1; min-height: 0; display: flex; }
+.stage { flex: 1; min-width: 0; background: var(--stage); display: flex; flex-direction: column; }
+.stage-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-block: 8px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 16px; border-bottom: 1px solid var(--line); background: var(--field); font-size: 13px; color: var(--muted); }
+.stage-bar .path { font-family: var(--mono); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.stage-bar select { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; min-height: 32px; }
+.viewport { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: stretch; overflow: auto; padding: 16px; }
+.device { position: relative; width: 100%; max-width: 100%; height: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; transition: width .2s ease, border-radius .2s ease; }
+.device[data-size="phone"] { width: 390px; border-radius: 36px; border-width: 8px; border-color: var(--ink); max-height: 860px; }
+.device[data-size="tablet"] { width: 820px; border-radius: 24px; border-width: 8px; border-color: var(--ink); }
+.device iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+.device .boot { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; background: var(--surface); color: var(--muted); }
+.device .boot b { display: block; color: var(--ink); font-weight: 500; font-size: 17px; margin-bottom: 4px; }
+.spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: spin .9s linear infinite; margin: 0 auto 14px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- แผงเครื่องมือ ---------- */
+.panel { flex: none; width: 400px; max-width: 100%; display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--line); min-height: 0; }
+.panel[hidden] { display: none !important; }
+.tabs { display: flex; gap: 4px; padding: 10px 12px 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; flex: none; }
+.tabs button { flex: none; border: 0; background: transparent; padding: 8px 12px 10px; cursor: pointer; color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 500; }
+.tabs .n { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 999px; background: var(--accent-soft); color: var(--on-accent-soft); font-size: 11px; line-height: 18px; text-align: center; }
+.pane { flex: 1; overflow: auto; padding: 16px; padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.card { border: 1px solid var(--line); border-radius: 16px; padding: 14px; background: var(--field); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card h3 { margin: 0; font-size: 14px; font-weight: 500; }
+.card p { margin: 0; color: var(--muted); font-size: 13px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; margin: 0; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.note { padding: 10px 12px; border-radius: 12px; font-size: 13px; }
+.note.warn { background: var(--warn-soft); color: var(--warn); } .note.bad { background: var(--bad-soft); color: var(--bad); } .note.ok { background: var(--ok-soft); color: var(--ok); }
+table.list { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.list td, table.list th { padding: 7px 6px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: top; }
+table.list th { color: var(--muted); font-weight: 500; font-size: 12px; }
+table.list td.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; background: var(--container); color: var(--ink-2); white-space: nowrap; }
+.chip.ok { background: var(--ok-soft); color: var(--ok); } .chip.bad { background: var(--bad-soft); color: var(--bad); } .chip.warn { background: var(--warn-soft); color: var(--warn); }
+.feed { display: flex; flex-direction: column; gap: 0; font-size: 13px; }
+.feed .it { padding: 8px 0; border-bottom: 1px solid var(--line-soft); display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: baseline; min-width: 0; }
+.feed .it .t { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+.feed .it .a { font-family: var(--mono); overflow-wrap: anywhere; min-width: 0; }
+.feed .it .m { grid-column: 2 / 4; color: var(--bad); overflow-wrap: anywhere; }
+.feed .it pre { grid-column: 1 / 4; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 var(--mono); color: var(--ink-2); }
+.mail { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.mail summary { padding: 10px 12px; cursor: pointer; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.mail summary::-webkit-details-marker { display: none; }
+.mail summary b { font-weight: 500; overflow-wrap: anywhere; }
+.mail summary span { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.mail .body { padding: 0 12px 12px; font-size: 13px; }
+.mail .body pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 var(--font); margin: 0; }
+.mail iframe { width: 100%; height: 360px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.ids { display: flex; flex-wrap: wrap; gap: 6px; }
+.ids button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 10px; cursor: pointer; font-size: 13px; }
+.ids button:hover { border-color: var(--accent); }
+.ids button s { color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; min-width: 0; }
+.field input, .field select { border: 1px solid var(--outline); background: var(--surface); border-radius: 12px; padding: 8px 12px; min-height: 40px; min-width: 0; width: 100%; }
+.confirm { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--bad-soft); color: var(--bad); font-size: 13px; }
+.empty { color: var(--muted); font-size: 13px; text-align: center; padding: 18px 8px; }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--ground); padding: 10px 18px; border-radius: 999px; font-size: 14px; z-index: 50; max-width: calc(100vw - 32px); }
+.scrim { display: none; }
+
+/* ---------- จอแคบ ---------- */
+@media (max-width: 1100px) {
+  .panel { position: fixed; z-index: 20; right: 0; top: 0; bottom: 0; width: min(420px, 100vw); padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); border-left: 1px solid var(--line); }
+  .scrim.on { display: block; position: fixed; inset: 0; background: var(--scrim); z-index: 15; }
+}
+@media (max-width: 720px) {
+  :root { --top-h: 56px; }
+  .brand b .long { display: none; }
+  .size-seg { display: none; }
+  .viewport { padding: 0; }
+  .device, .device[data-size] { width: 100%; max-height: none; border-radius: 0; border: 0; }
+  .top { gap: 8px; }
+  .top .seg { order: 3; width: 100%; } .top .seg button { flex: 1; padding: 7px 8px; }
+  .pill { padding: 6px 10px; } .pill span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pill i { width: 10px; height: 10px; }
+  .panel { top: auto; height: min(78vh, 680px); width: 100%; border-left: 0; border-top: 1px solid var(--line); border-radius: 24px 24px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .device { transition: none; } .spinner, .pill i { animation: none; } }
+</style>
+
+<header class="top">
+  <div class="brand"><img src="site/img/logo.png" alt=""><b>HR Paper Mill<span class="long"> · ทดลองพัฒนา</span></b><span class="tape" title="ระบบทดลอง — ข้อมูลแยกจากระบบจริง">STAGING</span></div>
+  <div class="seg" role="group" aria-label="เลือกหน้าเว็บ">
+    <button type="button" id="vUser" data-page="index.html" aria-pressed="true">ผู้ใช้สิทธิ์</button>
+    <button type="button" id="vStaff" data-page="staff.html" aria-pressed="false">เจ้าหน้าที่</button>
+    <button type="button" id="vMore" data-page="packages.html" aria-pressed="false">หน้าอื่น</button>
+  </div>
+  <button type="button" class="pill" id="syncPill" data-s="starting" title="สถานะการบันทึกข้อมูล"><i></i><span id="syncText">กำลังเริ่ม…</span></button>
+  <button type="button" class="btn icon-btn" id="panelBtn" aria-label="เปิดแผงเครื่องมือ" aria-expanded="true" title="เครื่องมือ staging">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+  </button>
+</header>
+
+<div class="main">
+  <section class="stage" aria-label="หน้าเว็บที่กำลังทดสอบ">
+    <div class="stage-bar">
+      <div class="seg size-seg" role="group" aria-label="ขนาดจอ">
+        <button type="button" data-size="phone" aria-pressed="true">มือถือ</button>
+        <button type="button" data-size="tablet" aria-pressed="false">แท็บเล็ต</button>
+        <button type="button" data-size="full" aria-pressed="false">เต็มจอ</button>
+      </div>
+      <select id="morePages" aria-label="หน้าอื่น" hidden>
+        <option value="packages.html">แพ็กเกจ</option><option value="faq.html">คำถามที่พบบ่อย</option><option value="privacy.html">นโยบายความเป็นส่วนตัว</option><option value="terms.html">ข้อกำหนดการใช้งาน</option>
+      </select>
+      <span class="path" id="pagePath">index.html</span>
+      <button type="button" class="btn sm" id="reloadPage">โหลดหน้าใหม่</button>
+    </div>
+    <div class="viewport">
+      <div class="device" id="device" data-size="phone">
+        <div class="boot" id="boot"><div><div class="spinner"></div><b>กำลังเตรียมระบบหลังบ้านจำลอง</b><span id="bootText">โหลดโค้ด Apps Script และข้อมูลจาก Google Sheets</span></div></div>
+        <iframe id="frame" title="หน้าเว็บ HR Paper Mill (staging)"></iframe>
+      </div>
+    </div>
+  </section>
+  <div class="scrim" id="scrim"></div>
+  <aside class="panel" id="panel" aria-label="เครื่องมือ staging">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="data" aria-selected="true">ข้อมูล</button>
+      <button type="button" role="tab" data-tab="req" aria-selected="false">คำขอ<span class="n" id="nReq" hidden></span></button>
+      <button type="button" role="tab" data-tab="mail" aria-selected="false">อีเมล<span class="n" id="nMail" hidden></span></button>
+      <button type="button" role="tab" data-tab="jobs" aria-selected="false">งานตั้งเวลา</button>
+      <button type="button" role="tab" data-tab="log" aria-selected="false">Log<span class="n" id="nLog" hidden></span></button>
+    </div>
+    <div class="pane" id="pane"></div>
+  </aside>
+</div>
+
+<script src="staging/gas-runtime.js"></script>
+<script src="staging/gas-src.js"></script>
+<script>window.STAGING_CONFIG = /*STAGING_CONFIG*/{ "spreadsheetId": "" }/*END*/;</script>
+<script src="staging/host.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const S = STG.S;
+  const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const hhmmss = d => { const x = new Date(d); return [x.getHours(), x.getMinutes(), x.getSeconds()].map(n => String(n).padStart(2, '0')).join(':'); };
+  let tab = LS.get('STG_TAB') || 'data', confirmReset = false, seen = { req: 0, mail: 0, log: 0 };
+  function toast(t) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2600); }
+  async function copy(t) { try { await navigator.clipboard.writeText(t); toast('คัดลอก ' + t + ' แล้ว'); } catch (e) { toast('รหัส: ' + t); } }
+
+  // ---------- เลือกหน้า / ขนาดจอ ----------
+  const frame = $('frame'), device = $('device');
+  let page = LS.get('STG_PAGE') || 'index.html';
+  function setPage(p, keep) {
+    page = p; LS.set('STG_PAGE', p);
+    const group = /^staff/.test(p) ? 'vStaff' : /^index/.test(p) ? 'vUser' : 'vMore';
+    ['vUser', 'vStaff', 'vMore'].forEach(id => $(id).setAttribute('aria-pressed', String(id === group)));
+    $('morePages').hidden = group !== 'vMore';
+    if (group === 'vMore') $('morePages').value = p.split(/[?#]/)[0];
+    $('pagePath').textContent = p;
+    S.ready.then(() => { $('boot').hidden = true; if (!keep || frame.getAttribute('src') !== 'site/' + p) frame.setAttribute('src', 'site/' + p); });
+  }
+  ['vUser', 'vStaff', 'vMore'].forEach(id => $(id).addEventListener('click', () => setPage(id === 'vMore' ? $('morePages').value : $(id).dataset.page)));
+  $('morePages').addEventListener('change', e => setPage(e.target.value));
+  $('reloadPage').addEventListener('click', () => { try { frame.contentWindow.location.reload(); } catch (e) { frame.setAttribute('src', 'site/' + page); } });
+  window.addEventListener('message', e => { if (e.source === frame.contentWindow && e.data && e.data.stg === 'page') $('pagePath').textContent = e.data.path || page; });
+  let size = LS.get('STG_SIZE') || 'phone';
+  function setSize(s) { size = s; LS.set('STG_SIZE', s); device.dataset.size = s; document.querySelectorAll('.size-seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.size === s))); }
+  document.querySelectorAll('.size-seg button').forEach(b => b.addEventListener('click', () => setSize(b.dataset.size)));
+
+  // ---------- แผงเครื่องมือ ----------
+  const panel = $('panel'), scrim = $('scrim');
+  const narrow = () => window.matchMedia('(max-width: 1100px)').matches;
+  function setPanel(open) { panel.hidden = !open; scrim.classList.toggle('on', open && narrow()); $('panelBtn').setAttribute('aria-expanded', String(open)); if (!narrow()) LS.set('STG_PANEL', open ? '1' : '0'); }
+  $('panelBtn').addEventListener('click', () => setPanel(panel.hidden));
+  scrim.addEventListener('click', () => setPanel(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && narrow() && !panel.hidden) setPanel(false); });
+  $('syncPill').addEventListener('click', () => { setTab('data'); setPanel(true); });
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+  function setTab(t) { tab = t; LS.set('STG_TAB', t); document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t))); render(); }
+
+  function syncLabel() {
+    const pill = $('syncPill'), st = S.mode === 'memory' ? 'memory' : S.mode === 'sheets' ? S.sync.state : 'starting';
+    pill.dataset.s = st;
+    pill.title = 'สถานะการบันทึก: ' + ($('syncText').textContent = S.mode === 'loading' || S.mode === 'starting' ? 'กำลังโหลด…' : S.mode === 'memory' ? 'ข้อมูลชั่วคราว' :
+      st === 'saving' || st === 'pending' ? 'กำลังบันทึก…' : st === 'error' ? 'บันทึกไม่สำเร็จ' : 'บันทึกใน Sheets แล้ว');
+  }
+  function badge(id, n) { const el = $(id); el.hidden = !n; el.textContent = n > 99 ? '99+' : n; }
+
+  // ---------- เนื้อหาแต่ละแท็บ ----------
+  const pane = $('pane');
+  function render() {
+    syncLabel();
+    if (tab === 'req') seen.req = S.requests.length; if (tab === 'mail') seen.mail = S.outbox.length; if (tab === 'log') seen.log = S.logs.length;
+    badge('nReq', S.requests.length - seen.req); badge('nMail', S.outbox.length - seen.mail); badge('nLog', S.logs.filter(l => l.level === 'error' || l.level === 'warn').length && S.logs.length - seen.log);
+    pane.innerHTML = ({ data: viewData, req: viewReq, mail: viewMail, jobs: viewJobs, log: viewLog }[tab] || viewData)();
+    bind();
+  }
+  function viewData() {
+    const url = S.ssId ? 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(S.ssId) + '/edit' : '';
+    const mode = S.mode === 'sheets'
+      ? `<div class="note ok">เชื่อมกับสเปรดชีต staging แล้ว — ทุกการเปลี่ยนแปลงบันทึกลง Google Sheets อัตโนมัติ</div>`
+      : S.mode === 'memory' ? `<div class="note warn"><b>ใช้ข้อมูลชั่วคราวในหน่วยความจำ</b> — รีเฟรชแล้วข้อมูลกลับเป็นตัวอย่างเดิม<br>${esc(S.modeReason)}</div>`
+      : `<div class="note">กำลังโหลด…</div>`;
+    const err = S.mode === 'sheets' && S.sync.state === 'error' ? `<div class="note bad">${esc(S.sync.error)}<div class="row" style="margin-top:8px"><button class="btn sm" data-act="flush">ลองบันทึกอีกครั้ง</button></div></div>` : '';
+    const sheets = STG.sheetSummary().map(s => `<tr><td>${esc(s.name)}</td><td class="num">${s.rows.toLocaleString('th-TH')}</td></tr>`).join('');
+    const loc = STG.getLocation() || { lat: 13.7999, lng: 100.55, acc: 12 };
+    const ppl = (S.participants || []);
+    return `
+    <div class="card"><h3>ฐานข้อมูล</h3>${mode}${err}
+      <dl class="kv"><dt>สเปรดชีต</dt><dd>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">เปิดใน Google Sheets ↗</a>` : '—'}</dd>
+      <dt>บันทึกล่าสุด</dt><dd class="mono">${S.sync.at ? hhmmss(S.sync.at) : '—'}</dd></dl>
+      <div class="row"><button class="btn sm" data-act="flush" ${S.mode !== 'sheets' ? 'disabled' : ''}>บันทึกตอนนี้</button><button class="btn sm" data-act="reload">โหลดจาก Sheets ใหม่</button><button class="btn sm danger" data-act="reset">ล้างและใส่ข้อมูลตัวอย่าง</button></div>
+      ${confirmReset ? `<div class="confirm">ลบข้อมูลทั้งหมดในสเปรดชีต staging แล้วใส่ข้อมูลตัวอย่างใหม่? (ระบบจริงไม่ถูกแตะ)<button class="btn sm danger" data-act="reset-yes">ล้างข้อมูล</button><button class="btn sm" data-act="reset-no">ยกเลิก</button></div>` : ''}
+      <table class="list"><thead><tr><th>แผ่นงาน</th><th style="text-align:right">แถว</th></tr></thead><tbody>${sheets || '<tr><td colspan="2" class="empty">ยังไม่มีข้อมูล</td></tr>'}</tbody></table>
+    </div>
+    <div class="card"><h3>เข้าสู่ระบบเพื่อทดสอบ</h3>
+      <p>หน้าผู้ใช้สิทธิ์: กดรหัสเพื่อคัดลอกแล้ววางในช่องรหัส (ขีดฆ่า = ปิดใช้งาน)</p>
+      <div class="ids">${ppl.map(p => `<button type="button" data-copy="${esc(p.id)}" title="${esc(p.name)}">${p.active ? '' : '<s>'}<span class="mono">${esc(p.id)}</span>${p.active ? '' : '</s>'} · ${esc(p.name.split(' ')[0])}</button>`).join('') || '<span class="empty">ยังไม่มีผู้ใช้สิทธิ์</span>'}</div>
+      <p>หน้าเจ้าหน้าที่: กด "เข้าสู่ระบบด้วย Google" แล้วเลือกบัญชีทดสอบตามบทบาท (Dev · Admin · Editor · Viewer · Billing · บัญชีใหม่รออนุมัติ)</p>
+    </div>
+    <div class="card"><h3>ตำแหน่ง GPS จำลอง</h3>
+      <p>หน้าเว็บจะได้ตำแหน่งนี้แทน GPS จริง — ใช้ทดสอบการแจ้งเตือน "ตำแหน่งผิดปกติ"</p>
+      <div class="row">
+        <button class="btn sm" data-loc="13.7999,100.5500">ตลาดนัดจตุจักร (STG001)</button>
+        <button class="btn sm" data-loc="13.8090,100.5500">ห่างจุดขาย ~1 กม.</button>
+        <button class="btn sm" data-loc="deny">ไม่อนุญาตตำแหน่ง</button>
+      </div>
+      <div class="row"><label class="field" style="flex:1"><span>ละติจูด</span><input id="locLat" inputmode="decimal" value="${esc(loc.lat)}"></label><label class="field" style="flex:1"><span>ลองจิจูด</span><input id="locLng" inputmode="decimal" value="${esc(loc.lng)}"></label><label class="field" style="width:90px"><span>แม่นยำ (ม.)</span><input id="locAcc" inputmode="numeric" value="${esc(loc.acc || 12)}"></label></div>
+      <div class="row"><button class="btn sm primary" data-act="loc">ใช้ตำแหน่งนี้</button>${loc.denied ? '<span class="chip warn">ตอนนี้: ไม่อนุญาตตำแหน่ง</span>' : ''}</div>
+    </div>
+    <div class="card"><h3>ตั้งค่า</h3>
+      <label class="field"><span>สเปรดชีต staging (ลิงก์หรือรหัส)</span><input id="ssId" value="${esc(S.ssId)}" placeholder="https://docs.google.com/spreadsheets/d/…"></label>
+      <div class="row"><button class="btn sm" data-act="ss">เชื่อมสเปรดชีตนี้</button></div>
+      <p>ใช้สเปรดชีตแยกจากระบบจริงเสมอ สเปรดชีตว่างจะได้ข้อมูลตัวอย่างอัตโนมัติ</p>
+      <details><summary>Script Properties (${Object.keys(S.props).length})</summary><table class="list"><tbody>${Object.keys(S.props).sort().map(k => `<tr><td class="mono">${esc(k)}</td><td class="mono" style="overflow-wrap:anywhere">${esc(/SECRET|KEY|PRIVATE/i.test(k) ? '••••••' : S.props[k])}</td></tr>`).join('')}</tbody></table></details>
+    </div>`;
+  }
+  function viewReq() {
+    if (!S.requests.length) return '<div class="empty">ยังไม่มีคำขอ — ลองกดใช้งานหน้าเว็บด้านซ้าย</div>';
+    return `<div class="row"><span class="chip">${S.requests.length} คำขอล่าสุด</span><button class="btn sm" data-act="clear-req">ล้าง</button></div><div class="feed">` + S.requests.map(r =>
+      `<div class="it"><span class="t">${hhmmss(r.at)}</span><span class="a">${esc(r.action)}${r.events ? ' ×' + r.events : ''} <span class="chip">${esc(r.app)}</span></span><span>${r.ok ? '<span class="chip ok">สำเร็จ</span>' : '<span class="chip bad">' + esc(r.code || 'ไม่สำเร็จ') + '</span>'} <span class="mono" style="color:var(--muted)">${r.ms} ms</span></span>${r.message ? `<span class="m">${esc(r.message)}</span>` : ''}</div>`).join('') + '</div>';
+  }
+  function viewMail() {
+    if (!S.outbox.length) return '<div class="empty">ยังไม่มีอีเมลหรือการแจ้งเตือน<br>staging เก็บไว้ที่นี่แทนการส่งจริง</div>';
+    return S.outbox.map((m, i) => `<details class="mail"><summary><b>${m.kind === 'push' ? '🔔 ' : '✉️ '}${esc(m.subject || '(ไม่มีหัวเรื่อง)')}</b><span>${hhmmss(m.at)} · ถึง ${esc(m.to)}${m.attachments && m.attachments.length ? ' · แนบ ' + m.attachments.length + ' ไฟล์' : ''}</span></summary>
+      <div class="body">${m.html ? `<iframe sandbox="" data-mail="${i}" title="เนื้อหาอีเมล"></iframe>` : `<pre>${esc(m.body)}</pre>`}</div></details>`).join('');
+  }
+  const HANDLERS = [['sendDailyReminders', 'เตือนผู้ใช้สิทธิ์ที่ยังไม่ส่งรายงาน'], ['sendDailySummary', 'สรุปประจำวัน (18:00)'], ['sendMonthlyReport', 'รายงานประจำเดือน'], ['morningHealthCheck', 'ตรวจระบบตอนเช้า'], ['newsTick', 'ส่งประกาศที่ตั้งเวลาไว้'], ['surveyTick', 'เปิด/ปิดแบบสอบถามตามเวลา']];
+  function viewJobs() {
+    const tr = S.triggers.length ? S.triggers.map(t => `<tr><td class="mono">${esc(t.fn)}</td><td>${esc(t.desc)}</td></tr>`).join('') : '<tr><td colspan="2" class="empty">ยังไม่มีทริกเกอร์ — ตั้งได้จากหน้าเจ้าหน้าที่ (เช่น ตั้งค่าการแจ้งเตือน)</td></tr>';
+    return `<div class="card"><h3>รันงานตั้งเวลาทันที</h3><p>staging ไม่มีตัวจับเวลา กดปุ่มเพื่อรันฟังก์ชันเหมือนถึงเวลาจริง แล้วดูผลที่แท็บอีเมล/แจ้งเตือนและ Log</p>
+      <table class="list"><tbody>${HANDLERS.map(([fn, d]) => `<tr><td><span class="mono">${fn}</span><br><span style="color:var(--muted)">${d}</span></td><td style="text-align:right"><button class="btn sm" data-run="${fn}">รัน</button></td></tr>`).join('')}</tbody></table></div>
+      <div class="card"><h3>ทริกเกอร์ที่โค้ดสร้างไว้</h3><table class="list"><tbody>${tr}</tbody></table></div>`;
+  }
+  function viewLog() {
+    if (!S.logs.length) return '<div class="empty">ยังไม่มี Log จาก Apps Script</div>';
+    return `<div class="row"><button class="btn sm" data-act="clear-log">ล้าง</button></div><div class="feed">` + S.logs.slice(0, 200).map(l => `<div class="it"><span class="t">${hhmmss(l.at)}</span><span class="a">${l.level === 'error' ? '<span class="chip bad">error</span>' : l.level === 'warn' ? '<span class="chip warn">warn</span>' : '<span class="chip">' + esc(l.level) + '</span>'}</span><span></span><pre>${esc(l.text)}</pre></div>`).join('') + '</div>';
+  }
+  function bind() {
+    pane.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copy(b.dataset.copy)));
+    pane.querySelectorAll('[data-run]').forEach(b => b.addEventListener('click', async () => { b.disabled = true; await STG.runTrigger(b.dataset.run); toast('รัน ' + b.dataset.run + ' แล้ว'); b.disabled = false; }));
+    pane.querySelectorAll('[data-loc]').forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.loc === 'deny') STG.setLocation({ denied: true, lat: 13.7999, lng: 100.55, acc: 12 });
+      else { const [lat, lng] = b.dataset.loc.split(',').map(Number); STG.setLocation({ lat, lng, acc: 12 }); }
+      toast('เปลี่ยนตำแหน่งจำลองแล้ว'); render();
+    }));
+    pane.querySelectorAll('iframe[data-mail]').forEach(f => { f.srcdoc = S.outbox[+f.dataset.mail].html; });
+    pane.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', async () => {
+      const a = b.dataset.act;
+      if (a === 'flush') { await STG.flush(); toast(S.sync.state === 'error' ? 'บันทึกไม่สำเร็จ' : 'บันทึกแล้ว'); }
+      else if (a === 'reload') { b.disabled = true; showBoot('กำลังโหลดข้อมูลจาก Google Sheets'); await STG.reload(); setPage(page); toast('โหลดข้อมูลใหม่แล้ว'); }
+      else if (a === 'reset') { confirmReset = true; render(); }
+      else if (a === 'reset-no') { confirmReset = false; render(); }
+      else if (a === 'reset-yes') { confirmReset = false; showBoot('กำลังล้างข้อมูลและใส่ข้อมูลตัวอย่าง'); await STG.resetData(); clearAppStorage(); setPage(page); toast('ใส่ข้อมูลตัวอย่างใหม่แล้ว'); }
+      else if (a === 'loc') { const lat = Number($('locLat').value), lng = Number($('locLng').value), acc = Number($('locAcc').value) || 12; if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return toast('กรอกพิกัดให้ถูกต้อง'); STG.setLocation({ lat, lng, acc }); toast('เปลี่ยนตำแหน่งจำลองแล้ว'); render(); }
+      else if (a === 'ss') { const v = $('ssId').value.trim(); if (!v) return toast('กรอกลิงก์หรือรหัสสเปรดชีต'); showBoot('กำลังเชื่อมสเปรดชีต'); await STG.setSpreadsheet(v); clearAppStorage(); setPage(page); }
+      else if (a === 'clear-req') { S.requests.length = 0; seen.req = 0; render(); }
+      else if (a === 'clear-log') { S.logs.length = 0; seen.log = 0; render(); }
+    }));
+  }
+  // ข้อมูลที่หน้าเว็บจำไว้ (token ของเจ้าหน้าที่ รหัสที่จำไว้) ใช้กับข้อมูลชุดเก่าไม่ได้แล้ว
+  function clearAppStorage() { try { Object.keys(localStorage).filter(k => /^HRPM_/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {} }
+  function showBoot(text) { $('boot').hidden = false; $('bootText').textContent = text; }
+
+  let pending = false;
+  STG.on(what => {
+    if (what === 'mode') { syncLabel(); if (S.mode === 'memory') $('bootText').textContent = 'ใช้ข้อมูลชั่วคราว (ไม่ได้เชื่อม Google Sheets)'; }
+    if (pending) return; pending = true;
+    requestAnimationFrame(() => { pending = false; if (document.activeElement && pane.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) { syncLabel(); return; } render(); });
+  });
+
+  setSize(size);
+  setTab(tab);
+  setPanel(narrow() ? false : LS.get('STG_PANEL') !== '0');
+  window.matchMedia('(max-width: 1100px)').addEventListener('change', () => setPanel(!narrow() && LS.get('STG_PANEL') !== '0'));
+  S.ready.then(() => { render(); setPage(page); }).catch(e => { $('bootText').textContent = 'เริ่มระบบไม่สำเร็จ: ' + (e && e.message || e); });
+})();
+</script>
