@@ -650,14 +650,16 @@
     <main id="accountView" class="view" hidden aria-labelledby="accTitle">
       <div class="view-head"><h2 id="accTitle">บัญชีของฉัน</h2><p>ข้อมูลผู้ใช้สิทธิ์และความช่วยเหลือ</p></div>
       <div class="acc-grid">
-        <div class="stack">
+        <div class="stack acc-col">
           <button type="button" class="banner banner-info survey-banner" data-survey-banner hidden>
             <svg class="ic" aria-hidden="true"><use href="#i-help"/></svg>
             <div><b data-survey-title>มีแบบสอบถามรอคุณอยู่</b><span>ช่วยบอกความเห็นการใช้งานแอป ใช้เวลาไม่ถึง 1 นาที</span></div>
             <span class="survey-go">ทำเลย <svg class="ic ic-16" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
           </button>
-          <button type="button" class="pcard" data-open="profileModal">
-            <span class="pc-band"><span class="pc-title"><small>บัตรผู้ใช้สิทธิ์ มาตรา 35</small><b data-info="status">&nbsp;</b></span><span class="pc-no"><small>ลำดับที่</small><b data-info="seq">&nbsp;</b></span></span>
+          <section class="set-group acc-group" aria-labelledby="accMeTitle">
+            <h3 class="set-title" id="accMeTitle">ข้อมูลของฉัน</h3>
+            <button type="button" class="pcard" data-open="profileModal">
+            <span class="pc-band"><span class="pc-title"><small>บัตรผู้ใช้สิทธิ์</small><b data-info="status">&nbsp;</b></span><span class="pc-no"><small>ลำดับที่</small><b data-info="seq">&nbsp;</b></span></span>
             <span class="pc-body">
               <span class="pc-who"><span class="avatar pc-ava" data-user="avatar"></span><span class="pc-whotext"><b class="pc-name" data-user="name">&nbsp;</b><span class="pc-care" data-info="careLine">&nbsp;</span></span></span>
               <span class="org-line" data-org-line hidden></span>
@@ -669,7 +671,8 @@
             </span>
             <span class="pc-foot"><span class="pc-id mono" data-user="id">&nbsp;</span><span class="pc-more">ดูรายละเอียด <svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></span>
           </button>
-          <section class="set-group info-group" aria-labelledby="infoMonthTitle">
+          </section>
+          <section class="set-group acc-group" aria-labelledby="infoMonthTitle">
             <h3 class="set-title" id="infoMonthTitle">สรุปเดือนนี้ <span data-month="name"></span></h3>
             <div class="mcard mc-body">
               <button type="button" class="mc-half" data-month="days" data-goto-history>
@@ -684,6 +687,11 @@
               </div>
             </div>
           </section>
+        </div>
+
+        <div class="stack acc-col">
+          <section class="set-group acc-group" aria-labelledby="accHelpTitle">
+            <h3 class="set-title" id="accHelpTitle">ช่วยเหลือ</h3>
           <details class="card contact-drop">
             <summary><span class="icon-box"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span><span class="cd-text"><b>ติดต่อเจ้าหน้าที่</b><small>โทรหาเจ้าหน้าที่ 2 คน</small></span><svg class="ic cd-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
             <div class="contacts">
@@ -691,20 +699,23 @@
               <a class="contact" href="tel:0858353663"><span class="icon-box"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span><span><span data-no-i18n>คุณศักดิพัฒน์ (อู๋)</span><small class="mono">085-835-3663</small></span></a>
             </div>
           </details>
-        </div>
-
-        <div class="stack">
-          <ul class="card menu" aria-label="ข้อมูลและช่วยเหลือ">
+            <ul class="card menu" aria-label="ช่วยเหลือ">
+            <li><button type="button" data-open="howtoModal"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span>วิธีการใช้งาน</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
+            <li><button type="button" data-onboard><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span>แนะนำการใช้งาน (3 ขั้นตอน)</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
+            <li><a href="faq.html"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span>คำถามที่พบบ่อย</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+            <li><button type="button" data-problem><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>แจ้งปัญหาการใช้งาน</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
+            </ul>
+          </section>
+          <section class="set-group acc-group" aria-labelledby="accSysTitle">
+            <h3 class="set-title" id="accSysTitle">ตั้งค่าและข้อตกลง</h3>
+            <ul class="card menu" aria-label="ตั้งค่าและข้อตกลง">
             <li><button type="button" data-settings><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg><span>ตั้งค่า</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
             <li><button type="button" data-open="rulesModal"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span>ข้อปฏิบัติการใช้สิทธิ์</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
-            <li><button type="button" data-onboard><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span>แนะนำการใช้งาน (3 ขั้นตอน)</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
-            <li><button type="button" data-open="howtoModal"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span>วิธีการใช้งาน</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
-            <li><button type="button" data-problem><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>แจ้งปัญหาการใช้งาน</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
-            <li><a href="faq.html"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span>คำถามที่พบบ่อย</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
             <li><a href="terms.html"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span>ข้อกำหนดการใช้งาน</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
             <li><a href="privacy.html"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>นโยบายความเป็นส่วนตัวและคุกกี้</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
             <li><button type="button" data-open="aboutModal"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>เกี่ยวกับระบบ</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
-          </ul>
+            </ul>
+          </section>
           <button type="button" class="btn btn-danger" data-action="logout"><svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg> ออกจากระบบ</button>
           <p class="footnote">HR Paper Mill v3.1<br>Copyright © 2026 <a class="credit" href="https://www.instagram.com/softlight.labs/" target="_blank" rel="noopener">softlight.labs</a>. All rights reserved.</p>
         </div>

@@ -1955,8 +1955,8 @@ dd .org-line, dd[data-org-line] { margin: 0; padding: 0; background: none; font-
    หน้าตาเหมือนบัตรประจำร้านค้าที่ผู้ใช้สิทธิ์ถือจริง: หัวบัตรสีน้ำเงิน + เลขลำดับใหญ่มุมขวา · รูปวงกลมคร่อมขอบหัวบัตร
    ข้อมูลเป็นป้ายมีไอคอน · ท้ายบัตรเป็นรหัสตัวใหญ่ · ใช้แบบเดียวกันกับ "สรุปเดือนนี้" และ "ขายโดยตัวแทน เดือนนี้" */
 
-.pcard { all: unset; box-sizing: border-box; display: flex; flex-direction: column; width: 100%; border-radius: var(--r-lg); overflow: hidden; background: var(--field); border: 1px solid var(--line); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.pcard:hover { border-color: var(--outline); }
+.pcard { all: unset; box-sizing: border-box; display: flex; flex-direction: column; width: 100%; border-radius: var(--r-lg); overflow: hidden; background: var(--field); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: background .15s; }
+.pcard:hover { background: var(--hover); }
 .pcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pc-band { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 18px; background: var(--band); color: var(--on-band); }
 .pc-title { display: flex; flex-direction: column; min-width: 0; }
@@ -2027,3 +2027,24 @@ button.mc-half:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .contact-drop[open] .cd-chev { transform: rotate(180deg); }
 .contact-drop .contacts { margin: 0; padding: 0 16px 16px; }
 @media (prefers-reduced-motion: reduce) { .contact-drop .cd-chev { transition: none; } }
+
+/* หน้าบัญชี: จัดกลุ่มตามลำดับการใช้งาน (ข้อมูลของฉัน → สรุปเดือนนี้ → ช่วยเหลือ → ตั้งค่าและข้อตกลง)
+   ระยะห่างคงที่: ระหว่างกลุ่ม 28px · หัวข้อกลุ่มถึงเนื้อหา 10px · การ์ดในกลุ่มเดียวกัน 10px */
+.acc-col { gap: 28px; }
+.acc-group { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.acc-group > .set-title { margin: 0 4px; }
+.acc-col > .btn-danger { margin-top: -6px; }
+.acc-col > .footnote { margin-top: -14px; }
+.contact-drop { background: var(--field); border: 0; }
+.contact-drop summary:hover { background: var(--hover); }
+@media (min-width: 1024px) { .acc-grid { column-gap: 32px; } }
+@media (max-width: 400px) {
+  .acc-col { gap: 24px; }
+  .pc-ava { width: 56px; height: 68px; font-size: 24px; border-radius: 14px; }
+  .pc-name { font-size: 19px; }
+  .pc-body { padding: 14px 16px; gap: 12px; }
+  .pc-band, .pc-foot { padding-left: 16px; padding-right: 16px; }
+}
+.acc-group .menu { padding: 0; }
+.acc-group .menu button, .acc-group .menu a { min-height: 56px; padding: 0 16px; gap: 14px; }
+@media (hover: hover) { .acc-group .menu button:hover, .acc-group .menu a:hover { background: var(--hover); } }
