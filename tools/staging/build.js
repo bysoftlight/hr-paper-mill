@@ -9,6 +9,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
 const OUT = path.resolve(process.argv[2] || path.join(require('os').tmpdir(), 'hrpm-staging'));
 const SSID = process.argv[3] || process.env.STG_SSID || '';
+const BUILD_ID = Date.now().toString(36);
 
 // ลำดับไฟล์เหมือนโปรเจกต์ Apps Script (Code.gs ก่อน เพราะประกาศค่าคงที่ที่ไฟล์อื่นใช้)
 const GS_ORDER = ['Code', 'Schema', 'Auth', 'Staff', 'Admin', 'Export', 'Notify', 'Analytics', 'Threats', 'Feedback', 'Inbox', 'Billing'];
@@ -25,10 +26,12 @@ function copy(src, rel) {
     fs.mkdirSync(path.dirname(dst), { recursive: true });
     if (/\.html$/.test(src) && rel.startsWith('site/')) {
         let html = fs.readFileSync(src, 'utf8');
-        const tag = '<script src="' + '../'.repeat(rel.split('/').length - 2) + '../staging/bridge.js"></script>';
+        const tag = '<script src="' + '../'.repeat(rel.split('/').length - 2) + '../staging/bridge.js?v=' + BUILD_ID + '"></script>';
         // ไว้หลัง <meta charset> (หรือหลัง <head>) ให้ทำงานก่อนสคริปต์ของหน้า
         if (/<meta charset[^>]*>/i.test(html)) html = html.replace(/(<meta charset[^>]*>)/i, '$1\n  ' + tag);
         else html = html.replace(/<head[^>]*>/i, m => m + '\n  ' + tag);
+        // ไม่ให้เบราว์เซอร์ใช้ CSS/JS เก่าที่จำไว้: ต่อท้ายเลขเวอร์ชันด้วยรหัส build ทุกครั้ง (เว็บจริงใช้ ?v= เดิม)
+        html = html.replace(/(\.(?:css|js|png|svg))\?v=([\w.-]+)/g, '$1?v=$2-' + BUILD_ID);
         // ลิงก์ service worker / manifest ไม่ใช้ใน Artifact
         html = html.replace(/\s*<link rel="manifest"[^>]*>/gi, '');
         fs.writeFileSync(dst, html);
@@ -66,6 +69,7 @@ files.push('staging/gas-src.js');
 // หน้าหลัก
 let shell = fs.readFileSync(path.join(__dirname, 'shell.html'), 'utf8');
 shell = shell.replace(/\/\*STAGING_CONFIG\*\/[\s\S]*?\/\*END\*\//, '/*STAGING_CONFIG*/' + JSON.stringify({ spreadsheetId: SSID, version: ver, builtAt: new Date().toISOString() }) + '/*END*/');
+shell = shell.replace(/src="staging\/([\w-]+\.js)"/g, 'src="staging/$1?v=' + BUILD_ID + '"');
 fs.writeFileSync(path.join(OUT, 'index.html'), shell);
 
 fs.writeFileSync(path.join(OUT, 'files.json'), JSON.stringify(Object.fromEntries(files.map(f => [f, f])), null, 1));
