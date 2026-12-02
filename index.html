@@ -633,6 +633,23 @@
             <span class="profile-sub"><span class="mono" data-user="id">&nbsp;</span><span data-info="seqLine"></span></span>
             <span class="org-line" data-org-line hidden></span>
           </section>
+          <section class="set-group info-group" aria-labelledby="infoMonthTitle">
+            <h3 class="set-title" id="infoMonthTitle">สรุปเดือนนี้</h3>
+            <div class="month-tiles">
+              <button type="button" class="month-tile" data-month="days" data-goto-history>
+                <small>ส่งรายงานแล้ว</small>
+                <b><span class="mono" data-month="sent">0</span><span class="of">/<span class="mono" data-month="total">0</span> วัน</span></b>
+                <span class="meter"><span class="meter-bar" data-month="daysBar"></span></span>
+                <span class="month-note" data-month="daysNote">&nbsp;</span>
+              </button>
+              <div class="month-tile" data-month="agent">
+                <small>ขายโดยตัวแทน</small>
+                <b><span class="mono" data-month="agentUsed">0</span><span class="of">/<span class="mono" data-month="agentLimit">10</span> ครั้ง</span></b>
+                <span class="meter"><span class="meter-bar" data-month="agentBar"></span></span>
+                <span class="month-note" data-month="agentNote">&nbsp;</span>
+              </div>
+            </div>
+          </section>
           <section class="set-group info-group" aria-labelledby="infoMeTitle">
             <h3 class="set-title" id="infoMeTitle">ข้อมูลส่วนตัว</h3>
             <ul class="set-list">

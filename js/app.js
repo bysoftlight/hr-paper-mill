@@ -335,6 +335,7 @@ function renderUser() {
     document.querySelectorAll('[data-user="status"]').forEach(el => el.textContent = CURRENT_USER.status || '-');
     document.querySelectorAll('[data-user="avatar"]').forEach(renderAvatar);
     renderProfileInfo();
+    renderMonthSummary();
     loadStampAvatar();
 }
 
@@ -1008,6 +1009,34 @@ function updateAgentMeter() {
     $('agentDots').innerHTML = Array.from({ length: AGENT_LIMIT }, (_, i) => `<span class="${i < used ? 'is-used' : ''}">${i < used ? icon('check', 'ic-16') : i + 1}</span>`).join('');
     $('agentLeft').textContent = used >= AGENT_LIMIT ? 'ใช้ครบโควตาเดือนนี้แล้ว' : `เหลืออีก ${AGENT_LIMIT - used} ครั้งในเดือนนี้`;
     renderCalendar();
+    renderMonthSummary();
+}
+
+// หน้าบัญชี › สรุปเดือนนี้: วันที่ส่งรายงานแล้ว (นับวันละครั้ง) และโควตาขายโดยตัวแทน (ข้อ 1.3)
+// ตัวหาร = วันที่ของวันนี้ · วันนี้ยังไม่ส่ง ไม่นับเป็นวันที่ขาด (ยังส่งได้จนจบวัน)
+function renderMonthSummary() {
+    const now = new Date(), y = now.getFullYear(), m = now.getMonth(), today = now.getDate();
+    const days = new Set();
+    let agent = 0;
+    ALL_HISTORY.forEach(h => {
+        const d = new Date(h.timestamp);
+        if (isNaN(d) || d.getFullYear() !== y || d.getMonth() !== m) return;
+        days.add(d.getDate());
+        if (h.type === AGENT_TYPE) agent++;
+    });
+    const sent = days.size, sentToday = days.has(today), missed = Math.max(0, (today - 1) - [...days].filter(d => d < today).length);
+    const q = sel => document.querySelectorAll(`[data-month="${sel}"]`);
+    q('sent').forEach(el => { el.textContent = sent; });
+    q('total').forEach(el => { el.textContent = today; });
+    q('daysBar').forEach(el => { el.style.width = Math.min(100, sent / today * 100) + '%'; });
+    q('days').forEach(el => { el.dataset.level = missed >= 3 ? 'bad' : missed ? 'warn' : 'ok'; el.setAttribute('aria-label', `ส่งรายงานแล้ว ${sent} จาก ${today} วัน · ดูประวัติ`); });
+    q('daysNote').forEach(el => { el.textContent = (missed ? `ขาด ${missed} วัน` : 'ไม่ขาดเลย') + (sentToday ? '' : ' · วันนี้ยังไม่ส่ง'); });
+    const ratio = agent / AGENT_LIMIT;
+    q('agentUsed').forEach(el => { el.textContent = agent; });
+    q('agentLimit').forEach(el => { el.textContent = AGENT_LIMIT; });
+    q('agentBar').forEach(el => { el.style.width = Math.min(100, ratio * 100) + '%'; });
+    q('agent').forEach(el => { el.dataset.level = ratio >= 0.8 ? 'bad' : ratio >= 0.5 ? 'warn' : 'ok'; });
+    q('agentNote').forEach(el => { el.textContent = agent > AGENT_LIMIT ? `เกินโควตา ${agent - AGENT_LIMIT} ครั้ง` : agent === AGENT_LIMIT ? 'ใช้ครบโควตาแล้ว' : `เหลืออีก ${AGENT_LIMIT - agent} ครั้ง`; });
 }
 
 // ---------- ปฏิทินของฉัน: วันที่ส่ง (ขายเอง/ตัวแทน) / ขาด ----------
@@ -1473,6 +1502,7 @@ const todayKey = () => new Date().toLocaleDateString('en-CA');
 
 // แตะโปรไฟล์ของตัวเอง (การ์ดในหน้าส่งรายงาน / ชื่อในเมนูด้านข้าง) = เปิดหน้าบัญชี
 document.addEventListener('click', e => { if (e.target.closest('[data-goto-account]') && !e.target.closest('a, button')) { haptic(); switchTab('account'); } });
+document.addEventListener('click', e => { if (e.target.closest('[data-goto-history]')) { haptic(); switchTab('history'); } });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-goto-account]')) { e.preventDefault(); switchTab('account'); } });
 
 function initFeedback() {

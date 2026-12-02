@@ -1947,3 +1947,22 @@ dd .org-line, dd[data-org-line] { margin: 0; padding: 0; background: none; font-
 .info-link:hover { text-decoration: underline; }
 .info-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .info-chip { white-space: normal; overflow-wrap: anywhere; font-size: 14px; padding: 4px 12px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
+
+/* สรุปเดือนนี้ (หน้าบัญชี): 2 ไทล์ ส่งรายงานแล้ว / ขายโดยตัวแทน · สีแถบตามเกณฑ์ ok / warn / bad */
+.month-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.month-tile { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 16px; border-radius: var(--r-lg); background: var(--field); color: var(--ink); font: inherit; text-align: left; }
+button.month-tile { cursor: pointer; }
+button.month-tile:hover { background: var(--hover); }
+button.month-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.month-tile small { font-size: 13px; color: var(--muted); }
+.month-tile b { font-size: 26px; font-weight: 500; line-height: 1.1; }
+.month-tile b .of { font-size: 14px; color: var(--muted); font-weight: 400; margin-left: 2px; }
+.month-tile .meter-bar { background: var(--ok); }
+.month-tile[data-level="warn"] .meter-bar { background: var(--warn); }
+.month-tile[data-level="bad"] .meter-bar { background: var(--bad); }
+.month-tile[data-month="agent"][data-level="ok"] .meter-bar { background: var(--accent); }
+.month-note { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.month-tile[data-level="warn"] .month-note { color: var(--warn); }
+.month-tile[data-level="bad"] .month-note { color: var(--bad); }
+@media (max-width: 340px) { .month-tile { padding: 12px; } .month-tile b { font-size: 22px; } }
+.month-tile .meter, .month-tile .meter-bar { display: block; }
