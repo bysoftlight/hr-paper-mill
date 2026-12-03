@@ -279,8 +279,7 @@
         const rt = S.rt, P = rt.env.PropertiesService.getScriptProperties();
         rt.call('setup');
         P.setProperties({ GOOGLE_CLIENT_ID: CLIENT_ID, DEV_EMAILS: 'dev@staging.test', ADMIN_EMAILS: 'admin@staging.test', ALERT_EMAILS: 'dev@staging.test', STAGING: '1' });
-        const secret = 'MY_SUPER_SECRET_KEY_2026';
-        const post = o => JSON.parse(rt.doPost(JSON.stringify(Object.assign({ secret, device: 'staging-seed', ua: 'staging-seed' }, o))));
+        const post = o => JSON.parse(rt.doPost(JSON.stringify(Object.assign({ device: 'staging-seed', ua: 'staging-seed' }, o))));
         // บัญชีเจ้าหน้าที่: เข้าสู่ระบบครั้งแรกด้วยโค้ดจริง แล้วตั้งบทบาท
         const tokens = {};
         ACCOUNTS.forEach(a => { const r = post({ action: 'staff.auth.google', accessToken: tokenFor(a) }); if (r.token) tokens[a.email] = r.token; });

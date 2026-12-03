@@ -38,12 +38,18 @@ const Outbox = (() => {
             for (const item of await all()) {
                 let res;
                 try {
-                    const r = await fetch(CONFIG.API_URL, {
+                    const send = pow => fetch(CONFIG.API_URL, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({ action: 'submit', secret: CONFIG.API_SECRET, userId: item.userId, formData: item.formData, device: item.device, trust: item.trust })
-                    });
-                    res = await r.json();
+                        body: JSON.stringify({ action: 'submit', userId: item.userId, formData: item.formData, device: item.device, trust: item.trust, pow: pow })
+                    }).then(r => r.json());
+                    res = await send();
+                    // ระบบขอ "ตรวจความปลอดภัย" (เครื่องที่ยังไม่มีบัตร trust): คำนวณแล้วส่งใหม่ครั้งเดียว
+                    // ทำได้เฉพาะในหน้าเว็บ (มี Guard จาก api.js) — ใน service worker เก็บไว้ส่งตอนเปิดแอป
+                    if (res && res.code === 'CHALLENGE' && res.challenge && typeof Guard !== 'undefined') {
+                        const pow = await Guard.solve(res.challenge).catch(() => null);
+                        if (pow) res = await send(pow);
+                    }
                 } catch (e) {
                     item.tries = (item.tries || 0) + 1;
                     item.lastError = 'ยังไม่มีสัญญาณ';

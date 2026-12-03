@@ -1,6 +1,6 @@
 // HR Paper Mill — Google Apps Script (ผูกกับ Google Sheets)
 // รองรับ 2 ทาง:
-//   1) เว็บบน GitHub Pages  → เรียกผ่าน doPost (fetch POST JSON: { action, secret, ... })
+//   1) เว็บบน GitHub Pages  → เรียกผ่าน doPost (fetch POST JSON: { action, ... })
 //      - หน้าผู้ใช้สิทธิ์ (index.html): login / history / submit / image / problem.report / survey.* / inbox.list
 //      - หน้าเจ้าหน้าที่ (staff.html): staff.* และ admin.* (ดู Staff.gs, Admin.gs)
 //   2) หน้าเว็บของ Apps Script เอง (Index.html) → เรียกผ่าน google.script.run
@@ -14,14 +14,15 @@ const TZ = 'Asia/Bangkok';
 const SALES_TYPES = ['ทำการขายด้วยตัวเอง', 'ทำการขายโดยตัวแทน'];
 const HISTORY_LIMIT = 400; // พอสำหรับตัวกรอง "ปีนี้" (วันละ 1 รายการ)
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // หลังย่อไฟล์แล้วควรเหลือไม่ถึง 1 MB
-const API_SECRET = 'MY_SUPER_SECRET_KEY_2026'; // ต้องตรงกับ API_SECRET ใน js/config.js ของเว็บ
+// ไม่มี API_SECRET แล้ว: ค่าที่ฝังในหน้าเว็บสาธารณะใครก็อ่านได้ จึงไม่ได้ป้องกันอะไร (คำขอเก่าที่ยังส่ง secret มาก็รับได้ตามปกติ)
+// การป้องกันจริงอยู่ที่รหัสผู้ใช้สิทธิ์ + การตรวจความปลอดภัย (guard) ด้านล่าง และ session ที่ลงลายเซ็นของเจ้าหน้าที่
 
 function doGet(e) {
   // ตรวจสุขภาพระบบ: เปิด <URL ของ Web app>?health=1 ในเบราว์เซอร์
   if (e && e.parameter && e.parameter.health) return json_(healthCheck_());
   return HtmlService.createHtmlOutputFromFile('Index')
       .setTitle('HR Paper Mill - Sales System')
-      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+      // ไม่ตั้ง XFrameOptionsMode.ALLOWALL: ห้ามเว็บอื่นเอาหน้านี้ไปซ้อนใน iframe (กัน clickjacking)
       .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover');
 }
 
@@ -35,7 +36,6 @@ function doPost(e) {
   } catch (err) {
     return json_({ success: false, message: 'รูปแบบคำขอไม่ถูกต้อง' });
   }
-  if (req.secret !== API_SECRET) return json_({ success: false, message: 'ไม่มีสิทธิ์เข้าถึงระบบ' });
 
   // ข้อผิดพลาดที่เกิดบนเครื่องผู้ใช้ (หน้าเว็บส่งมาเอง) → Logs เป็น client.error
   if (req.action === 'log.error') {
@@ -173,20 +173,20 @@ function logClientError_(req) {
 // ป้องกันการสุ่มรหัสผู้ใช้สิทธิ์ (brute force / enumeration)
 // รหัสผู้ใช้สิทธิ์คือสิ่งเดียวที่ใช้เข้าระบบ จึงต้องกันคนไล่เดารหัส (เช่น 69BB01, 69BB02, ...)
 //   1) นับครั้งที่ "ไม่พบรหัส" ต่อเครื่อง (device = รหัสสุ่มที่หน้าเว็บส่งมา; ไม่ส่ง = กลุ่ม anon ร่วมกัน)
-//      ผิด 3 ครั้งใน 15 นาที → ต้องผ่าน "ตรวจความปลอดภัย" (proof-of-work: เครื่องคำนวณ ~1–2 วินาที)
+//      ทุกคำขอจากเครื่องที่ยังไม่มีบัตร trust ต้องผ่าน "ตรวจความปลอดภัย" (proof-of-work 16 บิต: มือถือคำนวณไม่ถึง 1 วินาที)
 //      ผิด 8 ครั้ง → ล็อกเครื่องนั้น 30 นาที
 //   2) ทั้งระบบผิดเกิน 15 ครั้งใน 10 นาที (ต่อให้เปลี่ยนเครื่อง/รหัสเครื่องไปเรื่อยๆ) → เปิด "โหมดป้องกัน" 60 นาที
 //      ระหว่างนี้ทุกคำขอที่ใช้รหัสที่ยังไม่เคยเข้าสำเร็จ ต้องผ่านการตรวจความปลอดภัย (ยากขึ้น) และผิด 3 ครั้งล็อกทันที
 //      + ส่งอีเมลแจ้ง ADMIN_EMAILS (ไม่เกินชั่วโมงละครั้ง)
 //   3) เครื่องที่เคยเข้าระบบสำเร็จได้ "บัตรเครื่องที่เชื่อถือได้" (trust: ลายเซ็นของ เครื่อง+รหัส อายุ 60 วัน)
 //      ส่งมาด้วยทุกครั้ง → ผ่านได้ตามปกติแม้อยู่ในโหมดป้องกัน (ผู้ใช้จริงแทบไม่รู้สึกอะไร)
-//      ถูกโจมตีหนัก (ผิดเกิน 40 ครั้งใน 10 นาที) → พักการเข้าระบบจากเครื่องใหม่ชั่วคราว (เดารหัสถูกก็ไม่รู้ผล)
+//      ถูกโจมตีหนัก (ผิดเกิน 40 ครั้งใน 10 นาที) → เพิ่มความยากเป็น 20 บิต (หลายวินาทีต่อครั้ง) — ไม่พักระบบ เพื่อไม่ให้คนร้ายใช้กันผู้ใช้จริงออก
 //   4) Log: บันทึกความล้มเหลวทีละรายการไม่เกิน 3 ครั้งต่อเครื่อง และไม่เกิน 30 รายการ/10 นาที ที่เหลือสรุปเป็นเหตุการณ์ security.*
 // ปรับค่าได้ที่ GUARD ด้านล่าง · ผู้ดูแลระบบดูสถานะ/ปิดโหมดป้องกันได้ที่หน้า Staff › ผู้ดูแลระบบ
 // =====================================================================
 const GUARDED_ACTIONS_ = ['login', 'history', 'submit', 'image'];
 const GUARD = { WINDOW_MIN: 15, CHALLENGE_AT: 3, LOCK_AT: 8, LOCK_MIN: 30, SHIELD_FAILS: 15, SHIELD_WINDOW_MIN: 10, SHIELD_MIN: 60, SHIELD_LOCK_AT: 3,
-  HARD_FAILS: 40, POW_BITS: 14, POW_BITS_SHIELD: 18, TRUST_DAYS: 60, LOG_PER_DEVICE: 3, LOG_PER_10MIN: 30 };
+  HARD_FAILS: 40, POW_BITS: 16, POW_BITS_SHIELD: 18, POW_BITS_HARD: 20, TRUST_DAYS: 60, LOG_PER_DEVICE: 3, LOG_PER_10MIN: 30 };
 
 function guardCache_() { return CacheService.getScriptCache(); }
 function guardDevice_(req) {
@@ -215,12 +215,11 @@ function guardBefore_(req) {
   }
   const id = String(req.userId || '').trim().toUpperCase();
   if (id && guardTrusted_(req.trust, dev, id)) return null; // เครื่องนี้เคยเข้าด้วยรหัสนี้สำเร็จ
-  const shield = guardShieldOn_(), fails = Number(c.get('g:f:' + dev) || 0);
-  if (shield && guardFails10_() >= GUARD.HARD_FAILS) {
-    return { success: false, code: 'PAUSED', retryAfter: 15 * 60000, message: 'ระบบพักการเข้าสู่ระบบจากเครื่องใหม่ชั่วคราว เพื่อความปลอดภัย กรุณาลองใหม่ภายหลัง หรือติดต่อเจ้าหน้าที่' };
-  }
-  if (!shield && fails < GUARD.CHALLENGE_AT) return null;
-  const bits = shield ? GUARD.POW_BITS_SHIELD : GUARD.POW_BITS;
+  // ทุกคำขอจากเครื่องที่ยังไม่มีบัตร trust ต้องผ่าน "ตรวจความปลอดภัย" (proof-of-work) ตั้งแต่ครั้งแรก
+  // เพราะรหัสเครื่องมาจากหน้าเว็บ คนเดารหัสเปลี่ยนรหัสเครื่องได้ทุกครั้ง การนับรายเครื่องจึงกันไม่ได้
+  // ถูกโจมตีหนัก: เพิ่มความยากแทนการพักระบบ (เดิมพักการเข้าจากเครื่องใหม่ของทุกคน ซึ่งคนร้ายใช้ทำให้ผู้ใช้จริงเข้าไม่ได้)
+  const shield = guardShieldOn_();
+  const bits = shield && guardFails10_() >= GUARD.HARD_FAILS ? GUARD.POW_BITS_HARD : shield ? GUARD.POW_BITS_SHIELD : GUARD.POW_BITS;
   if (req.pow && guardPowValid_(req.pow, bits)) return null;
   return { success: false, code: 'CHALLENGE', challenge: guardChallenge_(bits), message: 'กำลังตรวจความปลอดภัย กรุณารอสักครู่' };
 }
