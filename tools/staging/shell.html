@@ -149,6 +149,15 @@ table.list td.num { text-align: right; font-family: var(--mono); font-variant-nu
   .scrim.on { display: block; position: fixed; inset: 0; background: var(--scrim); z-index: 15; }
 }
 @media (max-width: 720px) {
+  /* มือถือ: ให้หน้าเว็บได้พื้นที่มากที่สุด — แถบชื่อไฟล์/โหลดหน้าใหม่ซ่อน (โหลดใหม่อยู่ในแผงเครื่องมือ) แสดงเฉพาะตัวเลือก "หน้าอื่น" */
+  body:not([data-group="vMore"]) .stage-bar { display: none; }
+  .stage-bar .path, #reloadPage { display: none; }
+  .stage-bar { padding-block: 6px; }
+  .top { padding-block: 6px; min-height: 0; row-gap: 6px; }
+  .top .seg button { min-height: 34px; padding: 5px 8px; }
+  .brand img { width: 28px; height: 28px; }
+  .pill, .icon-btn { min-height: 34px; }
+  .icon-btn { width: 36px; height: 36px; }
   :root { --top-h: 56px; }
   .brand b .long { display: none; }
   .device-tools { display: none !important; }
@@ -168,7 +177,7 @@ table.list td.num { text-align: right; font-family: var(--mono); font-variant-nu
   <div class="seg" role="group" aria-label="เลือกหน้าเว็บ">
     <button type="button" id="vUser" data-page="index.html" aria-pressed="true">ผู้ใช้สิทธิ์</button>
     <button type="button" id="vStaff" data-page="staff.html" aria-pressed="false">เจ้าหน้าที่</button>
-    <button type="button" id="vMore" data-page="packages.html" aria-pressed="false">หน้าอื่น</button>
+    <button type="button" id="vMore" data-page="faq.html" aria-pressed="false">หน้าอื่น</button>
   </div>
   <button type="button" class="pill" id="syncPill" data-s="starting" title="สถานะการบันทึกข้อมูล"><i></i><span id="syncText">กำลังเริ่ม…</span></button>
   <button type="button" class="btn icon-btn" id="panelBtn" aria-label="เปิดแผงเครื่องมือ" aria-expanded="true" title="เครื่องมือ staging">
@@ -190,7 +199,7 @@ table.list td.num { text-align: right; font-family: var(--mono); font-variant-nu
         <select id="devZoom" aria-label="ซูม"><option value="fit">พอดีหน้าต่าง</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select>
       </div>
       <select id="morePages" aria-label="หน้าอื่น" hidden>
-        <option value="packages.html">แพ็กเกจ</option><option value="faq.html">คำถามที่พบบ่อย</option><option value="privacy.html">นโยบายความเป็นส่วนตัว</option><option value="terms.html">ข้อกำหนดการใช้งาน</option>
+        <option value="faq.html">คำถามที่พบบ่อย</option><option value="privacy.html">นโยบายความเป็นส่วนตัว</option><option value="terms.html">ข้อกำหนดการใช้งาน</option>
       </select>
       <span class="path" id="pagePath">index.html</span>
       <button type="button" class="btn sm" id="reloadPage">โหลดหน้าใหม่</button>
@@ -240,6 +249,7 @@ table.list td.num { text-align: right; font-family: var(--mono); font-variant-nu
     const group = /^staff/.test(p) ? 'vStaff' : /^index/.test(p) ? 'vUser' : 'vMore';
     ['vUser', 'vStaff', 'vMore'].forEach(id => $(id).setAttribute('aria-pressed', String(id === group)));
     $('morePages').hidden = group !== 'vMore';
+    document.body.dataset.group = group;
     if (group === 'vMore') $('morePages').value = p.split(/[?#]/)[0];
     $('pagePath').textContent = p;
     S.ready.then(() => { $('boot').hidden = true; if (!keep || frame.getAttribute('src') !== 'site/' + p) frame.setAttribute('src', 'site/' + p); });
@@ -351,6 +361,7 @@ table.list td.num { text-align: right; font-family: var(--mono); font-variant-nu
     const loc = STG.getLocation() || { lat: 13.7999, lng: 100.55, acc: 12 };
     const ppl = (S.participants || []);
     return `
+    <div class="card"><h3>หน้าที่เปิดอยู่</h3><div class="row"><span class="mono" style="flex:1;min-width:0;overflow-wrap:anywhere">${esc($('pagePath').textContent)}</span><button class="btn sm" data-act="reload-page">โหลดหน้าใหม่</button></div></div>
     <div class="card"><h3>ฐานข้อมูล</h3>${mode}${err}
       <dl class="kv"><dt>สเปรดชีต</dt><dd>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">เปิดใน Google Sheets ↗</a>` : '—'}</dd>
       <dt>บันทึกล่าสุด</dt><dd class="mono">${S.sync.at ? hhmmss(S.sync.at) : '—'}</dd></dl>
@@ -419,6 +430,7 @@ table.list td.num { text-align: right; font-family: var(--mono); font-variant-nu
       else if (a === 'reset-yes') { confirmReset = false; showBoot('กำลังล้างข้อมูลและใส่ข้อมูลตัวอย่าง'); await STG.resetData(); clearAppStorage(); setPage(page); toast('ใส่ข้อมูลตัวอย่างใหม่แล้ว'); }
       else if (a === 'loc') { const lat = Number($('locLat').value), lng = Number($('locLng').value), acc = Number($('locAcc').value) || 12; if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return toast('กรอกพิกัดให้ถูกต้อง'); STG.setLocation({ lat, lng, acc }); toast('เปลี่ยนตำแหน่งจำลองแล้ว'); render(); }
       else if (a === 'ss') { const v = $('ssId').value.trim(); if (!v) return toast('กรอกลิงก์หรือรหัสสเปรดชีต'); showBoot('กำลังเชื่อมสเปรดชีต'); await STG.setSpreadsheet(v); clearAppStorage(); setPage(page); }
+      else if (a === 'reload-page') { try { frame.contentWindow.location.reload(); } catch (e) { frame.setAttribute('src', 'site/' + page); } if (narrow()) setPanel(false); }
       else if (a === 'clear-req') { S.requests.length = 0; seen.req = 0; render(); }
       else if (a === 'clear-log') { S.logs.length = 0; seen.log = 0; render(); }
     }));

@@ -21,6 +21,10 @@ fs.mkdirSync(path.join(OUT, 'site'), { recursive: true });
 fs.mkdirSync(path.join(OUT, 'staging'), { recursive: true });
 
 const files = [];
+// ระยะหลบรอยบาก/แถบล่างของจอ (env(safe-area-inset-*)): หน้าเว็บอยู่ใน iframe กลางจอ ไม่ได้ชิดขอบจอ
+// แต่ Safari บน iPhone (เช่นในแอป Claude) ส่งค่าของทั้งหน้าจอให้ iframe ด้วย → หัวแอปถูกดันลง แถบเมนูล่างลอยกลางจอ
+// ใน staging แทนด้วยตัวแปร CSS ค่าเริ่มต้น 0 (หน้า staging ตั้งค่าได้เมื่อจำลอง iPhone)
+const noSafeArea = t => t.replace(/env\(\s*safe-area-inset-(top|right|bottom|left)\s*(?:,\s*([^()]*(?:\([^()]*\))?[^()]*))?\)/g, (m, side, fb) => 'var(--stg-safe-' + side + ', ' + (fb ? fb.trim() : '0px') + ')');
 function copy(src, rel) {
     const dst = path.join(OUT, rel);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
@@ -34,11 +38,13 @@ function copy(src, rel) {
         html = html.replace(/(\.(?:css|js|png|svg))\?v=([\w.-]+)/g, (m, ext, v) => (v === BUILD_ID ? m : ext + '?v=' + v + '-' + BUILD_ID));
         // ลิงก์ service worker / manifest ไม่ใช้ใน Artifact
         html = html.replace(/\s*<link rel="manifest"[^>]*>/gi, '');
-        fs.writeFileSync(dst, html);
+        fs.writeFileSync(dst, noSafeArea(html));
+    } else if (/\.css$/.test(src)) {
+        fs.writeFileSync(dst, noSafeArea(fs.readFileSync(src, 'utf8')));
     } else if (/\.js$/.test(src)) {
         // อักขระควบคุม (เช่น ESC ในตารางโค้ดเพจของ xlsx) อยู่ในสตริงเท่านั้น — เขียนเป็น \xNN แทน เพราะ Artifact ไม่รับไฟล์ที่มีอักขระเหล่านี้
         const js = fs.readFileSync(src, 'utf8').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, c => '\\x' + c.charCodeAt(0).toString(16).padStart(2, '0')).replace(/\ufffd/g, '\\ufffd');
-        fs.writeFileSync(dst, js);
+        fs.writeFileSync(dst, rel.startsWith('site/') ? noSafeArea(js) : js);
     } else fs.copyFileSync(src, dst);
     files.push(rel);
 }
