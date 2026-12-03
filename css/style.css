@@ -2203,3 +2203,9 @@ button.mc2-stat { cursor: pointer; }
 .mc2-tag.tone-seq span { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .mc2-tag.tone-ok { background: var(--ok-soft); color: var(--ok); }
 .mc2-tag.tone-off { background: var(--container); color: var(--muted); }
+
+/* สรุปเดือนนี้: ทั้งสามช่องชิดบนเท่ากัน · "วันนี้" อยู่บรรทัดเดียวกับเวลา (ปุ่มเคยจัดกึ่งกลางแนวตั้งทำให้ช่องแรกต่ำกว่า) */
+.mc2-panel { align-items: start; }
+button.mc2-stat { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; text-align: left; }
+.mc2-panel [data-month="lastDay"] { display: inline; margin-top: 0; }
+.mc2-panel .of { white-space: nowrap; }
