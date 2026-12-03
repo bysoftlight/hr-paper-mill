@@ -2182,9 +2182,11 @@ button.mc2-stat { cursor: pointer; }
   .mcard2 > .mc2-panel { padding: 12px; } .mc2-panel { padding: 12px; gap: 10px; }
   .mc2-btn { padding: 0 10px; gap: 6px; }
 }
-/* ป้าย Quick Action แสดงเมื่อพอที่ ซ่อนเฉพาะบัตรที่แคบมาก */
-.mc2-foot > span { white-space: nowrap; }
-@container mcard (max-width: 309px) { .mc2-foot > span { display: none; } }
+/* ป้าย Quick Action อยู่เหนือปุ่ม แสดงทุกขนาด · ปุ่มแบ่งความกว้างเท่ากัน */
+.mc2-foot { flex-direction: column; align-items: stretch; gap: 8px; }
+.mc2-foot > span { font-size: 13px; font-weight: 500; }
+.mc2-actions { margin-left: 0; flex-wrap: nowrap; }
+.mc2-actions > .mc2-btn { flex: 1 1 0; min-width: 0; justify-content: center; white-space: nowrap; }
 @media (max-width: 380px) { .mcard2 { padding: 16px 14px; }
   .mc2-state { padding: 4px 10px; font-size: 13px; }
 }
