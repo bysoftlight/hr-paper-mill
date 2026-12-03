@@ -32,7 +32,8 @@ let TODAY_RECORD = null;    // รายการที่ส่งแล้ว�
 let SESSION = 0;            // เพิ่มทุกครั้งที่ออกจากระบบ: ผลของคำขอที่ค้างจาก session เก่าจะถูกทิ้ง
 const MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
 const MONTHS_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
-const DAYS_SHORT = ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"];
+// ชื่อวันย่อ: ภาษาอังกฤษใช้ชุดของตัวเอง (ตัวแปลไม่แปลอักษรเดี่ยว เพราะชนกับอักษรย่อชื่อในรูปโปรไฟล์)
+const DAYS_SHORT = (typeof LANG_NOW !== 'undefined' && LANG_NOW === 'en') ? ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] : ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"];
 const $ = (id) => document.getElementById(id);
 
 // --- INIT ---
@@ -394,7 +395,7 @@ function renderProfileInfo() {
         };
         add(active ? 'ใช้งานอยู่' : 'ปิดใช้งาน', active ? 'ok' : 'off', active ? 'check-circle' : 'x-circle', false);
         if (u.seq) { const n = String(u.seq).trim(); add(/^\d$/.test(n) ? '0' + n : n, 'seq', 'hash', true).setAttribute('aria-label', 'ลำดับที่ ' + n); }
-        if (u.status) add(String(u.status).replace(/\s*\(มาตรา\s*35\)\s*$/, ''), 'right', 'tag', true);
+        if (u.status) add(String(u.status).replace(/\s*\(มาตรา\s*35\)\s*$/, ''), 'right', 'tag', false); // ให้ตัวแปลแปล "ใช้สิทธิ์ปี 2569" → "Entitled year 2026"
         list.slice(0, 3).forEach(p => add(p, 'goods', 'box', true));
         if (list.length > 3) add('+' + (list.length - 3), 'goods', '', true);
     });
@@ -1204,7 +1205,7 @@ function updateDashboard(data, weekStart) {
         xLabels: CURRENT_FILTER === 'month' ? [0, Math.floor(buckets / 2) - 1, buckets - 1] : CURRENT_FILTER === 'year' ? [0, 3, 6, 9, 11] : undefined,
         series: [{ label: 'ขายเอง', values: counts.map((c, i) => c - agentCounts[i]), color: Charts.color('--accent') }, { label: 'โดยตัวแทน', values: agentCounts, color: Charts.color('--warn') }],
         ariaLabel: 'กราฟจำนวนรายงานในช่วงที่เลือก',
-        tooltip: i => `<small>${CURRENT_FILTER === 'week' ? 'วัน' + ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'][i] : CURRENT_FILTER === 'year' ? MONTHS[i] : 'วันที่ ' + (i + 1)}</small><b>${counts[i]} รายการ</b>${agentCounts[i] ? `<small>โดยตัวแทน ${agentCounts[i]}</small>` : ''}`
+        tooltip: i => `<small>${CURRENT_FILTER === 'week' ? ((typeof LANG_NOW !== 'undefined' && LANG_NOW === 'en') ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] : ['วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์'])[i] : CURRENT_FILTER === 'year' ? MONTHS[i] : 'วันที่ ' + (i + 1)}</small><b>${counts[i]} รายการ</b>${agentCounts[i] ? `<small>โดยตัวแทน ${agentCounts[i]}</small>` : ''}`
     });
     $('sumLabel').textContent = label;
     Counting.to($('sumCount'), data.length);

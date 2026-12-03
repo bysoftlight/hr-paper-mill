@@ -279,7 +279,7 @@ VIEWS.participants = {
         $('calTitle').textContent = `${MONTHS[m]} ${y + 543}`;
         const nowP = bkkParts();
         $('calNext').disabled = y * 12 + m >= nowP.y * 12 + nowP.m;
-        const dow = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'].map(d => `<span class="cal-dow">${d}</span>`).join('');
+        const dow = ((typeof LANG_NOW !== 'undefined' && LANG_NOW === 'en') ? ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] : ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส']).map(d => `<span class="cal-dow">${d}</span>`).join('');
         const lead = new Date(y, m, 1).getDay();
         $('calGrid').innerHTML = dow + '<span></span>'.repeat(lead) + Array.from({ length: days }, (_, i) => `<span class="cal-day skel">${i + 1}</span>`).join('');
         if (!can('records.view')) return;

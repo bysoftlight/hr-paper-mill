@@ -355,7 +355,7 @@ const SideNav = (() => {
         if (root.dataset.sidestate === 'full') root.classList.remove('side-peek');
         const collapsed = root.dataset.sidestate === 'rail' && !root.classList.contains('side-peek');
         document.querySelectorAll('.sidenav [data-side-toggle]').forEach(b => {
-            const t = collapsed ? 'ขยายแถบเมนู' : 'ย่อแถบเมนู';
+            const t = LANG_NOW === 'en' ? (collapsed ? 'Expand sidebar' : 'Collapse sidebar') : (collapsed ? 'ขยายแถบเมนู' : 'ย่อแถบเมนู');
             b.setAttribute('aria-label', t); b.title = t + ' (Ctrl/⌘ + B)'; b.setAttribute('aria-expanded', String(!collapsed));
         });
         // แถบไอคอน: ชี้ไอคอนเพื่อดูชื่อเมนู
