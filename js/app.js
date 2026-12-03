@@ -385,11 +385,18 @@ function renderProfileInfo() {
     // ป้ายบนบัตร: ลำดับที่ (#01) · การใช้สิทธิ์ · สินค้า (สูงสุด 3 รายการ แล้วต่อด้วย +n)
     document.querySelectorAll('[data-info="tags"]').forEach(box => {
         box.textContent = '';
-        const add = (text, tone, raw) => { const t = document.createElement('span'); t.className = 'mc2-tag tone-' + tone; if (raw) t.setAttribute('data-no-i18n', ''); t.textContent = text; box.appendChild(t); };
-        if (u.seq) { const n = String(u.seq).trim(); add('#' + (/^\d$/.test(n) ? '0' + n : n), 'seq', true); }
-        if (u.status) add(String(u.status).replace(/\s*\(มาตรา\s*35\)\s*$/, ''), 'right', true);
-        list.slice(0, 3).forEach(p => add(p, 'goods', true));
-        if (list.length > 3) add('+' + (list.length - 3), 'goods', true);
+        // ป้ายมีไอคอนเล็กนำหน้า: สถานะ · ลำดับที่ (#) · การใช้สิทธิ์ · สินค้า
+        const add = (text, tone, icon, raw) => {
+            const t = document.createElement('span'); t.className = 'mc2-tag tone-' + tone;
+            if (icon) { const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'ic'); sv.setAttribute('aria-hidden', 'true'); const us = document.createElementNS('http://www.w3.org/2000/svg', 'use'); us.setAttribute('href', '#i-' + icon); sv.appendChild(us); t.appendChild(sv); }
+            const tx = document.createElement('span'); tx.textContent = text; if (raw) tx.setAttribute('data-no-i18n', ''); t.appendChild(tx);
+            box.appendChild(t); return t;
+        };
+        add(active ? 'ใช้งานอยู่' : 'ปิดใช้งาน', active ? 'ok' : 'off', active ? 'check-circle' : 'x-circle', false);
+        if (u.seq) { const n = String(u.seq).trim(); add(/^\d$/.test(n) ? '0' + n : n, 'seq', 'hash', true).setAttribute('aria-label', 'ลำดับที่ ' + n); }
+        if (u.status) add(String(u.status).replace(/\s*\(มาตรา\s*35\)\s*$/, ''), 'right', 'tag', true);
+        list.slice(0, 3).forEach(p => add(p, 'goods', 'box', true));
+        if (list.length > 3) add('+' + (list.length - 3), 'goods', '', true);
     });
     // การ์ดหน้าบัญชี: แสดงสินค้าแรก + จำนวนที่เหลือ (รายการเต็มอยู่ในหน้ารายละเอียด)
     set('productsShort', list.length ? list[0] + (list.length > 1 ? ` +${list.length - 1}` : '') : '', 'ยังไม่ได้ระบุ');

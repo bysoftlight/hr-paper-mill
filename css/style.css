@@ -2180,18 +2180,24 @@ button.mc2-stat { cursor: pointer; }
 .mc2-badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--bad); color: var(--on-bad); font-size: 12px; display: inline-grid; place-items: center; }
 @container mcard (max-width: 360px) {
   .mcard2 > .mc2-panel { padding: 12px; } .mc2-panel { padding: 12px; gap: 10px; }
-  .mc2-foot > span { display: none; } .mc2-btn { padding: 0 12px; }
+  .mc2-btn { padding: 0 10px; gap: 6px; }
 }
+/* ป้าย Quick Action แสดงเมื่อพอที่ ซ่อนเฉพาะบัตรที่แคบมาก */
+.mc2-foot > span { white-space: nowrap; }
+@container mcard (max-width: 309px) { .mc2-foot > span { display: none; } }
 @media (max-width: 380px) { .mcard2 { padding: 16px 14px; }
   .mc2-state { padding: 4px 10px; font-size: 13px; }
 }
 /* จอแคบ: ป้ายสถานะลงไปอยู่ใต้ชื่อ (ชื่อไม่ถูกบีบ) · ปุ่ม ⋯ คงอยู่มุมขวาบน · วันของ "ส่งล่าสุด" ขึ้นบรรทัดใหม่ */
 .mc2-panel [data-month="lastDay"] { display: block; margin-top: 1px; }
 @container mcard (max-width: 440px) {
-  .mc2-head { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; column-gap: 12px; row-gap: 6px; align-items: start; }
-  .mc2-ava { grid-column: 1; grid-row: 1 / 3; }
-  .mc2-name { grid-column: 2; grid-row: 1; }
-  .mc2-right { display: contents; }
-  .mc2-state { grid-column: 2; grid-row: 2; justify-self: start; }
-  .mc2-more { grid-column: 3; grid-row: 1; }
+  .mc2-head { gap: 12px; }
 }
+
+/* ป้ายบนบัตร: ไอคอนเล็กนำหน้าข้อความ (ตามไฟล์ Claude Design) · ป้ายสถานะย้ายจากหัวบัตรมาเป็นป้ายแรก */
+.mc2-tag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 10px; }
+.mc2-tag .ic { width: 15px; height: 15px; flex: none; }
+.mc2-tag.tone-seq { font-family: var(--font); }
+.mc2-tag.tone-seq span { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.mc2-tag.tone-ok { background: var(--ok-soft); color: var(--ok); }
+.mc2-tag.tone-off { background: var(--container); color: var(--muted); }
