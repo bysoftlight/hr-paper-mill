@@ -412,10 +412,20 @@ function findUser_(userId, includeInactive) {
       const flag = data[i][8];
       const active = !(flag === false || String(flag).toUpperCase() === 'FALSE' || String(flag) === '0');
       if (!active && !includeInactive) return null;
-      return { id: String(data[i][0]).trim(), name: String(data[i][1]), status: String(data[i][2]), pic: toImageUrl_(data[i][3]), active: active, org: String(data[i][UCOL.ORG] || '').trim(), site: String(data[i][UCOL.SITE] || '').trim() };
+      const r = data[i], lat = num_(r[UCOL.SITE_LAT]), lng = num_(r[UCOL.SITE_LNG]);
+      return { id: String(r[0]).trim(), name: String(r[1]), status: String(r[2]), pic: toImageUrl_(r[3]), active: active, org: String(r[UCOL.ORG] || '').trim(), site: String(r[UCOL.SITE] || '').trim(),
+        // หน้าบัญชีของผู้ใช้สิทธิ์ (v3.46)
+        seq: plain_(r[UCOL.SEQ] === undefined ? '' : r[UCOL.SEQ]).trim(), caretaker: plain_(r[UCOL.CARETAKER] || '').trim(), products: productsList_(r[UCOL.PRODUCTS]),
+        siteLat: lat !== null && lng !== null ? lat : null, siteLng: lat !== null && lng !== null ? lng : null };
     }
   }
   return null;
+}
+
+// สินค้าที่ขาย: เก็บเป็นข้อความคั่นด้วย , (หรือขึ้นบรรทัดใหม่) → รายการ ไม่ซ้ำ ไม่เกิน 20 รายการ
+function productsList_(v) {
+  const seen = {};
+  return plain_(v || '').split(/[,\n、]+/).map(s => s.trim()).filter(s => s && !seen[s.toLowerCase()] && (seen[s.toLowerCase()] = true)).slice(0, 20);
 }
 
 // ดึง file ID จากลิงก์ Google Drive

@@ -24,9 +24,9 @@
   <link rel="preconnect" href="https://script.google.com" crossorigin>
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <!-- เปลี่ยนเลข ?v= ทุกครั้งที่แก้ CSS/JS -->
-  <script src="js/settings.js?v=3.45.3"></script>
-  <link rel="stylesheet" href="css/style.css?v=3.45.3">
-  <link rel="stylesheet" href="css/staff.css?v=3.45.3">
+  <script src="js/settings.js?v=3.46.0"></script>
+  <link rel="stylesheet" href="css/style.css?v=3.46.0">
+  <link rel="stylesheet" href="css/staff.css?v=3.46.0">
 </head>
 <body class="staff">
 
@@ -368,10 +368,13 @@
       </div>
       <div class="sheet-body form-grid-2">
         <label class="field"><span class="label">รหัสผู้ใช้สิทธิ์</span><input class="input mono" id="pfId" maxlength="6" autocapitalize="characters" required placeholder="XXXXXX" aria-describedby="pfIdHint"><small class="hint" id="pfIdHint" hidden></small></label>
-        <label class="field"><span class="label">ชื่อ-สกุล</span><input class="input" id="pfName" maxlength="120" required></label>
+        <label class="field"><span class="label">ชื่อผู้พิการ (ชื่อ-สกุล)</span><input class="input" id="pfName" maxlength="120" required></label>
+        <label class="field"><span class="label">ลำดับที่</span><input class="input mono" id="pfSeq" maxlength="20" inputmode="numeric" placeholder="เช่น 12"></label>
+        <label class="field"><span class="label">ชื่อผู้ดูแล</span><input class="input" id="pfCaretaker" maxlength="120" placeholder="เว้นว่างถ้าไม่มี"></label>
         <label class="field"><span class="label">การใช้สิทธิ์</span><input class="input" id="pfStatus" maxlength="120" placeholder="เช่น ใช้สิทธิ์ปี 2569"></label>
         <label class="field"><span class="label">เบอร์โทร</span><input class="input" id="pfPhone" inputmode="tel" maxlength="40"></label>
         <label class="field span-2"><span class="label">จุดขาย</span><input class="input" id="pfSite" maxlength="120" list="siteList" placeholder="เช่น ตลาดนัดจตุจักร ล็อค A12"><datalist id="siteList"></datalist></label>
+        <label class="field span-2"><span class="label">สินค้าที่ขาย</span><input class="input" id="pfProducts" maxlength="500" placeholder="เช่น ลอตเตอรี่, น้ำดื่ม, ขนมไทย"><small class="hint">คั่นแต่ละรายการด้วยเครื่องหมายจุลภาค ( , )</small></label>
         <label class="field"><span class="label">ละติจูดจุดขาย</span><input type="number" step="any" class="input" id="pfLat"></label>
         <label class="field"><span class="label">ลองจิจูดจุดขาย</span><input type="number" step="any" class="input" id="pfLng"></label>
         <div class="field span-2 row-actions"><button type="button" class="btn-chip" id="pfUseLast"><svg class="ic ic-16" aria-hidden="true"><use href="#i-pin"/></svg> ใช้พิกัดจากรายงานล่าสุด</button><small class="muted-text">ใช้ตรวจ "ตำแหน่งผิดปกติ"</small></div>
@@ -605,7 +608,7 @@
   <!-- ===== Sign in ===== -->
   <div id="authView" class="login" hidden>
     <section class="login-intro" aria-labelledby="authTitle">
-      <div class="brand"><img class="logo" src="img/logo.png?v=3.45.3" alt="" width="36" height="36"><span>HR Paper Mill</span></div>
+      <div class="brand"><img class="logo" src="img/logo.png?v=3.46.0" alt="" width="36" height="36"><span>HR Paper Mill</span></div>
       <p class="eyebrow">สำหรับเจ้าหน้าที่ HR และผู้ดูแลระบบ</p>
       <h1 id="authTitle">ติดตามรายงานการขาย<br>ของผู้ใช้สิทธิ์ทุกคนในที่เดียว</h1>
       <ol class="intro-steps">
@@ -633,7 +636,7 @@
         </div>
       </div>
       <footer class="login-footer site-foot">
-        <img class="foot-logo" src="img/logo.png?v=3.45.3" alt="" width="28" height="28" aria-hidden="true">
+        <img class="foot-logo" src="img/logo.png?v=3.46.0" alt="" width="28" height="28" aria-hidden="true">
         <nav class="foot-links" aria-label="ลิงก์">
           <a href="./">หน้าผู้ใช้สิทธิ์</a>
           <button type="button" data-problem>แจ้งปัญหา</button>
@@ -666,12 +669,12 @@
   <!-- ===== App ===== -->
   <div id="appContainer" class="app" hidden>
     <header class="topbar">
-      <a class="brand" href="#overview" data-home aria-label="HR Staff — หน้าแรก"><img class="logo" src="img/logo.png?v=3.45.3" alt="" width="36" height="36"><span>HR Staff</span></a>
+      <a class="brand" href="#overview" data-home aria-label="HR Staff — หน้าแรก"><img class="logo" src="img/logo.png?v=3.46.0" alt="" width="36" height="36"><span>HR Staff</span></a>
       <div class="topbar-actions"><span class="live" data-live><span class="live-dot"></span><span data-live-text>อัปเดตสด</span></span></div>
     </header>
 
     <nav class="sidenav" id="sideNav" aria-label="เมนูหลัก">
-      <div class="side-head"><a class="brand" href="#overview" data-home aria-label="HR Staff — หน้าแรก"><img class="logo" src="img/logo.png?v=3.45.3" alt="" width="36" height="36"><span class="brand-text">HR Staff</span></a><button type="button" class="icon-btn side-toggle" data-side-toggle aria-label="ย่อแถบเมนู" title="ย่อแถบเมนู (Ctrl/⌘ + B)"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button></div>
+      <div class="side-head"><a class="brand" href="#overview" data-home aria-label="HR Staff — หน้าแรก"><img class="logo" src="img/logo.png?v=3.46.0" alt="" width="36" height="36"><span class="brand-text">HR Staff</span></a><button type="button" class="icon-btn side-toggle" data-side-toggle aria-label="ย่อแถบเมนู" title="ย่อแถบเมนู (Ctrl/⌘ + B)"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button></div>
       <div class="nav-items">
         <button type="button" class="nav-item" data-tab="overview" data-perm="records.view"><svg class="ic ic-22" aria-hidden="true"><use href="#i-grid"/></svg><span>ภาพรวม</span></button>
         <button type="button" class="nav-item" data-tab="records" data-perm="records.view"><svg class="ic ic-22" aria-hidden="true"><use href="#i-list"/></svg><span>รายงาน</span></button>
@@ -1167,29 +1170,29 @@
 
   <div id="pdfStage" class="pdf-stage" aria-hidden="true"></div>
 
-  <script src="js/consent.js?v=3.45.3"></script>
-  <script src="js/config.js?v=3.45.3"></script>
-  <script src="js/utils.js?v=3.45.3"></script>
-  <script src="js/glass.js?v=3.45.3"></script>
-  <script src="js/analytics.js?v=3.45.3"></script>
-  <script src="js/api.js?v=3.45.3"></script>
-  <script src="js/charts.js?v=3.45.3"></script>
-  <script src="js/notify.js?v=3.45.3"></script>
-  <script src="js/staff/core.js?v=3.45.3"></script>
-  <script src="js/staff/mapkit.js?v=3.45.3"></script>
-  <script src="js/staff/overview.js?v=3.45.3"></script>
-  <script src="js/staff/records.js?v=3.45.3"></script>
-  <script src="js/staff/participants.js?v=3.45.3"></script>
-  <script src="js/staff/admin.js?v=3.45.3"></script>
-  <script src="js/staff/export.js?v=3.45.3"></script>
-  <script src="js/staff/reports.js?v=3.45.3"></script>
-  <script src="js/staff/analytics.js?v=3.45.3"></script>
-  <script src="js/staff/invoice.js?v=3.45.3"></script>
-  <script src="js/staff/dev.js?v=3.45.3"></script>
-  <script src="js/feedback.js?v=3.45.3"></script>
-  <script src="js/staff/feedback.js?v=3.45.3"></script>
-  <script src="js/inbox.js?v=3.45.3"></script>
-  <script src="js/staff/inbox.js?v=3.45.3"></script>
-  <script src="js/reveal.js?v=3.45.3"></script>
+  <script src="js/consent.js?v=3.46.0"></script>
+  <script src="js/config.js?v=3.46.0"></script>
+  <script src="js/utils.js?v=3.46.0"></script>
+  <script src="js/glass.js?v=3.46.0"></script>
+  <script src="js/analytics.js?v=3.46.0"></script>
+  <script src="js/api.js?v=3.46.0"></script>
+  <script src="js/charts.js?v=3.46.0"></script>
+  <script src="js/notify.js?v=3.46.0"></script>
+  <script src="js/staff/core.js?v=3.46.0"></script>
+  <script src="js/staff/mapkit.js?v=3.46.0"></script>
+  <script src="js/staff/overview.js?v=3.46.0"></script>
+  <script src="js/staff/records.js?v=3.46.0"></script>
+  <script src="js/staff/participants.js?v=3.46.0"></script>
+  <script src="js/staff/admin.js?v=3.46.0"></script>
+  <script src="js/staff/export.js?v=3.46.0"></script>
+  <script src="js/staff/reports.js?v=3.46.0"></script>
+  <script src="js/staff/analytics.js?v=3.46.0"></script>
+  <script src="js/staff/invoice.js?v=3.46.0"></script>
+  <script src="js/staff/dev.js?v=3.46.0"></script>
+  <script src="js/feedback.js?v=3.46.0"></script>
+  <script src="js/staff/feedback.js?v=3.46.0"></script>
+  <script src="js/inbox.js?v=3.46.0"></script>
+  <script src="js/staff/inbox.js?v=3.46.0"></script>
+  <script src="js/reveal.js?v=3.46.0"></script>
 </body>
 </html>

@@ -27,7 +27,7 @@ const PREF_DEFAULTS = {
 // เจ้าหน้าที่ = ภาษาอังกฤษ · ซ่อนแถบเมนูด้านข้าง
 const PREF_APP = /staff(\.html)?$/.test(location.pathname.replace(/\/$/, '')) || /staff\.html/.test(location.pathname) ? 'staff' : 'user';
 const PREF_APP_DEFAULTS = {
-    user: { lang: 'th', header: 'classic', navLabels: true },
+    user: { lang: 'th', header: 'classic', navLabels: true, sidebar: 'pinned' },
     staff: { lang: 'en', sidebar: 'hidden' }
 };
 // จำการตั้งค่าแยกตามบัญชี (และแยกตามเครื่องโดยธรรมชาติ เพราะเก็บในเครื่อง)
@@ -72,6 +72,13 @@ const Prefs = {
     }
 };
 
+// แถบเมนูด้านข้าง (จอ ≥ 768px ทั้งหน้าผู้ใช้สิทธิ์และเจ้าหน้าที่): rail = แถบไอคอน 64px · full = แถบเต็ม 248px ดันเนื้อหา
+// แถบเต็มใช้ได้เมื่อจอกว้าง ≥ 1100px และเลือก "ขยาย" ไว้ · จอแคบกว่า (iPad แนวตั้ง ฯลฯ) เป็นแถบไอคอนเสมอ กดขยายแล้วลอยทับชั่วคราว
+function sideState(root) {
+    root = root || document.documentElement;
+    const wide = window.matchMedia && matchMedia('(min-width: 1100px)').matches;
+    root.dataset.sidestate = wide && root.dataset.side === 'pinned' ? 'full' : 'rail';
+}
 function applyPrefs() {
     const p = Prefs.all(), root = document.documentElement;
     root.dataset.theme = p.theme;
@@ -81,6 +88,7 @@ function applyPrefs() {
     root.dataset.header = p.header === 'glass' ? 'glass' : 'classic';
     root.dataset.navlabels = p.navLabels ? 'on' : 'off';
     root.dataset.side = p.sidebar === 'pinned' ? 'pinned' : 'hidden';
+    sideState(root);
     const en = p.lang === 'en' && !root.hasAttribute('data-i18n-off');
     root.lang = en ? 'en' : 'th';
     root.dataset.lang = en ? 'en' : 'th';
@@ -328,3 +336,48 @@ function installSettingsRow() {
         ? '<span>เปิดเร็วขึ้น ใช้ได้แม้ออฟไลน์ และ Safari จะไม่ลบข้อมูลในเครื่องหลังไม่ได้ใช้ 7 วัน</span><ol class="set-steps"><li>เปิดหน้านี้ใน <b>Safari</b></li><li>แตะปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรขึ้น)</li><li>เลือก <b>เพิ่มไปยังหน้าจอโฮม</b> แล้วเปิดจากไอคอน</li></ol>'
         : '<span>เปิดเร็วขึ้นและใช้ได้แม้ออฟไลน์ — เปิดเมนูของเบราว์เซอร์ (⋮) แล้วเลือก <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงในหน้าจอหลัก</b></span>' } };
 }
+
+// ---------- แถบเมนูด้านข้าง: ย่อ/ขยาย (ใช้ร่วมกันทั้งสองหน้า) ----------
+// ย่อ: แถบไอคอน — ชี้ที่โลโก้ = ปุ่มขยายแทนที่โลโก้ · ขยาย: ปุ่มย่ออยู่มุมขวาบนของแถบ · Ctrl(⌘)+B = สลับ
+// จอ ≥ 1100px: จำสถานะไว้ (ขยาย = ดันเนื้อหา) · จอแคบกว่า: ขยายแบบลอยทับชั่วคราว แตะนอกแถบ/เลือกเมนู/Esc = ย่อ
+const SideNav = (() => {
+    const root = document.documentElement;
+    const wide = () => window.matchMedia('(min-width: 1100px)').matches;
+    const peek = on => { root.classList.toggle('side-peek', !!on && root.dataset.sidestate === 'rail'); };
+    function toggle() {
+        haptic();
+        if (root.classList.contains('side-peek')) { peek(false); return sync(); }
+        if (wide()) { Prefs.set('sidebar', root.dataset.side === 'pinned' ? 'hidden' : 'pinned'); return sync(); }
+        peek(true); sync();
+    }
+    function sync() {
+        sideState(root);
+        if (root.dataset.sidestate === 'full') root.classList.remove('side-peek');
+        const collapsed = root.dataset.sidestate === 'rail' && !root.classList.contains('side-peek');
+        document.querySelectorAll('.sidenav [data-side-toggle]').forEach(b => {
+            const t = collapsed ? 'ขยายแถบเมนู' : 'ย่อแถบเมนู';
+            b.setAttribute('aria-label', t); b.title = t + ' (Ctrl/⌘ + B)'; b.setAttribute('aria-expanded', String(!collapsed));
+        });
+        // แถบไอคอน: ชี้ไอคอนเพื่อดูชื่อเมนู
+        document.querySelectorAll('.sidenav .nav-item').forEach(n => {
+            const label = [...n.children].filter(x => x.tagName === 'SPAN' && !/nav-(bell-ic|ava-wrap|badge)/.test(x.className)).map(x => x.textContent.trim()).join(' ');
+            if (collapsed && label) n.title = label; else n.removeAttribute('title');
+        });
+    }
+    function init() {
+        const nav = document.getElementById('sideNav');
+        if (!nav) return;
+        if (!nav.parentElement.querySelector('.side-scrim')) { const sc = document.createElement('div'); sc.className = 'side-scrim'; sc.addEventListener('click', () => { peek(false); sync(); }); nav.after(sc); }
+        nav.querySelectorAll('[data-side-toggle]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); toggle(); }));
+        nav.addEventListener('click', e => { if (e.target.closest('[data-tab], [data-goto], [data-goto-account]') && root.classList.contains('side-peek')) setTimeout(() => { peek(false); sync(); }, 120); });
+        document.addEventListener('keydown', e => {
+            if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && (e.key === 'b' || e.key === 'B') && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') && window.matchMedia('(min-width: 768px)').matches) { e.preventDefault(); toggle(); }
+            if (e.key === 'Escape' && root.classList.contains('side-peek')) { peek(false); sync(); }
+        });
+        window.addEventListener('resize', sync);
+        document.addEventListener('prefchange', sync);
+        sync();
+    }
+    return { init, toggle, sync };
+})();
+document.addEventListener('DOMContentLoaded', () => SideNav.init());

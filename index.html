@@ -38,8 +38,8 @@
     /* กันไอคอนขยายเต็มจอ ถ้า stylesheet ยังโหลดไม่เสร็จหรือเป็นเวอร์ชันเก่า (:where = ไม่ทับขนาดใน style.css) */
     :where(svg.ic) { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
   </style>
-  <script src="js/settings.js?v=3.45.3"></script>
-  <link rel="stylesheet" href="css/style.css?v=3.45.3">
+  <script src="js/settings.js?v=3.46.0"></script>
+  <link rel="stylesheet" href="css/style.css?v=3.46.0">
 </head>
 <body>
 
@@ -48,6 +48,13 @@
     <defs>
       <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></symbol>
       <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+      <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></symbol>
+      <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+      <symbol id="i-id" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.5"/><path d="M14 10h5M14 14h3"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+      <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></symbol>
+      <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></symbol>
       <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
       <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
       <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
@@ -168,6 +175,35 @@
     </div>
     <div class="sheet-body"><div class="set-groups"><div class="set-groups" id="settingsBody"></div><div class="set-groups" id="notifyBody"></div><div class="set-groups" id="settingsMore"></div></div></div>
     <div class="sheet-foot"><button type="button" class="btn btn-primary" data-close>เสร็จสิ้น</button></div>
+  </dialog>
+
+  <!-- ===== ข้อมูลผู้ใช้สิทธิ์ (กดการ์ดโปรไฟล์ในหน้าบัญชี) ===== -->
+  <dialog id="profileModal" class="sheet" aria-labelledby="profileTitle">
+    <div class="sheet-head">
+      <div><h2 id="profileTitle">ข้อมูลผู้ใช้สิทธิ์</h2><p>ข้อมูลไม่ถูกต้อง โปรดติดต่อเจ้าหน้าที่ก่อนส่งรายงาน</p></div>
+      <button type="button" class="icon-btn" data-close aria-label="ปิด"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheet-body profile-detail">
+          <section class="set-group info-group" aria-labelledby="infoMeTitle">
+            <h3 class="set-title" id="infoMeTitle">ข้อมูลส่วนตัว</h3>
+            <ul class="set-list">
+              <li class="set-row info-row"><span class="set-icon tone-gray" aria-hidden="true"><svg class="ic"><use href="#i-hash"/></svg></span><span class="set-text"><small>ลำดับที่</small><b class="info-val" data-info="seq">&nbsp;</b></span></li>
+              <li class="set-row info-row"><span class="set-icon tone-indigo" aria-hidden="true"><svg class="ic"><use href="#i-id"/></svg></span><span class="set-text"><small>รหัสผู้ใช้สิทธิ์</small><b class="info-val" data-info="id">&nbsp;</b></span></li>
+              <li class="set-row info-row"><span class="set-icon tone-blue" aria-hidden="true"><svg class="ic"><use href="#i-user"/></svg></span><span class="set-text"><small>ชื่อผู้พิการ</small><b class="info-val" data-info="name">&nbsp;</b></span></li>
+              <li class="set-row info-row"><span class="set-icon tone-red" aria-hidden="true"><svg class="ic"><use href="#i-heart"/></svg></span><span class="set-text"><small>ชื่อผู้ดูแล</small><b class="info-val" data-info="caretaker">&nbsp;</b></span></li>
+            </ul>
+          </section>
+          <section class="set-group info-group" aria-labelledby="infoUseTitle">
+            <h3 class="set-title" id="infoUseTitle">การใช้สิทธิ์</h3>
+            <ul class="set-list">
+              <li class="set-row info-row"><span class="set-icon tone-green" aria-hidden="true"><svg class="ic"><use href="#i-check-circle"/></svg></span><span class="set-text"><small>สถานะ</small><b class="info-val"><span class="chip" data-info="state">&nbsp;</span></b></span></li>
+              <li class="set-row info-row"><span class="set-icon tone-purple" aria-hidden="true"><svg class="ic"><use href="#i-tag"/></svg></span><span class="set-text"><small>การใช้สิทธิ์</small><b class="info-val" data-info="status">&nbsp;</b></span></li>
+              <li class="set-row info-row"><span class="set-icon tone-amber" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="set-text"><small>สถานที่ขาย</small><b class="info-val" data-info="site">&nbsp;</b><a class="info-link" data-info="map" href="#" target="_blank" rel="noopener" hidden>ดูแผนที่ <svg class="ic ic-16" aria-hidden="true"><use href="#i-external"/></svg></a></span></li>
+              <li class="set-row info-row"><span class="set-icon tone-teal" aria-hidden="true"><svg class="ic"><use href="#i-box"/></svg></span><span class="set-text"><small>สินค้า</small><span class="info-chips" data-info="products"></span></span></li>
+            </ul>
+          </section>
+    </div>
+    <div class="sheet-foot"><button type="button" class="btn btn-outline" data-close>ปิด</button></div>
   </dialog>
 
   <dialog id="aboutModal" class="sheet" aria-labelledby="aboutTitle">
@@ -326,7 +362,7 @@
   <!-- ===== Login ===== -->
   <div id="loginView" class="login">
     <section class="login-intro" aria-labelledby="loginTitle">
-      <div class="brand"><img class="logo" src="img/logo.png?v=3.45.3" alt="" width="36" height="36"><span>HR Paper Mill</span></div>
+      <div class="brand"><img class="logo" src="img/logo.png?v=3.46.0" alt="" width="36" height="36"><span>HR Paper Mill</span></div>
       <p class="eyebrow">โครงการใช้สิทธิ์สัมปทานผู้พิการตามมาตรา 35 · ปี 2569</p>
       <h1 id="loginTitle">รายงานการขายประจำวัน<br>ส่งได้ในไม่กี่ขั้นตอน</h1>
       <ol class="intro-steps">
@@ -360,7 +396,7 @@
       </form>
 
       <footer class="login-footer site-foot">
-        <img class="foot-logo" src="img/logo.png?v=3.45.3" alt="" width="28" height="28" aria-hidden="true">
+        <img class="foot-logo" src="img/logo.png?v=3.46.0" alt="" width="28" height="28" aria-hidden="true">
         <nav class="foot-links" aria-label="ข้อมูลระบบ">
           <button type="button" data-open="aboutModal">เกี่ยวกับระบบ</button>
           <a href="faq.html">คำถามที่พบบ่อย</a>
@@ -377,12 +413,12 @@
   <!-- ===== App ===== -->
   <div id="appContainer" class="app is-syncing" hidden>
     <header class="topbar">
-      <a class="brand" href="#form" data-home aria-label="HR Paper Mill — หน้าแรก"><img class="logo" src="img/logo.png?v=3.45.3" alt="" width="36" height="36"><span>HR Paper Mill</span></a>
+      <a class="brand" href="#form" data-home aria-label="HR Paper Mill — หน้าแรก"><img class="logo" src="img/logo.png?v=3.46.0" alt="" width="36" height="36"><span>HR Paper Mill</span></a>
       <div class="topbar-actions"><span class="chip" data-today>&nbsp;</span></div>
     </header>
 
-    <nav class="sidenav" aria-label="เมนูหลัก">
-      <a class="brand" href="#form" data-home aria-label="HR Paper Mill — หน้าแรก"><img class="logo" src="img/logo.png?v=3.45.3" alt="" width="36" height="36"><span class="brand-text">HR Paper Mill</span></a>
+    <nav class="sidenav" id="sideNav" aria-label="เมนูหลัก">
+      <div class="side-head"><a class="brand" href="#form" data-home aria-label="HR Paper Mill — หน้าแรก"><img class="logo" src="img/logo.png?v=3.46.0" alt="" width="36" height="36"><span class="brand-text">HR Paper Mill</span></a><button type="button" class="icon-btn side-toggle" data-side-toggle aria-label="ย่อแถบเมนู" title="ย่อแถบเมนู (Ctrl/⌘ + B)"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button></div>
       <div class="nav-items">
         <button type="button" class="nav-item" data-tab="form" aria-current="page"><svg class="ic ic-22" aria-hidden="true"><use href="#i-send"/></svg><span>ส่งรายงาน</span></button>
         <button type="button" class="nav-item" data-tab="history"><svg class="ic ic-22" aria-hidden="true"><use href="#i-history"/></svg><span>ประวัติ</span></button>
@@ -565,8 +601,8 @@
             </div>
             <div class="bars" id="sumBars"></div>
             <div class="bars-axis" id="sumAxis" aria-hidden="true"></div>
-            <div class="agent-meter" id="agentMeter" data-level="ok">
-              <div class="agent-meter-top"><span>ขายโดยตัวแทน เดือนนี้</span><b><span class="mono" data-agent-used>0</span> / 10 ครั้ง</b></div>
+            <div class="agent-meter am-card" id="agentMeter" data-level="ok">
+              <div class="agent-meter-top"><small>ขายโดยตัวแทน เดือนนี้</small><b><span class="mono" data-agent-used>0</span><span class="of">/10 ครั้ง</span></b></div>
               <div class="meter" role="meter" aria-label="ขายโดยตัวแทน เดือนนี้" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div class="meter-bar"></div></div>
               <div class="quota-dots" id="agentDots" aria-hidden="true"></div>
               <small><b id="agentLeft"></b> · เกิน 10 ครั้งต่อเดือน อาจไม่ได้รับสิทธิ์ในปีถัดไป (ข้อ 1.3)</small>
@@ -616,47 +652,68 @@
     <main id="accountView" class="view" hidden aria-labelledby="accTitle">
       <div class="view-head"><h2 id="accTitle">บัญชีของฉัน</h2><p>ข้อมูลผู้ใช้สิทธิ์และความช่วยเหลือ</p></div>
       <div class="acc-grid">
-        <div class="stack">
+        <div class="stack acc-col">
           <button type="button" class="banner banner-info survey-banner" data-survey-banner hidden>
             <svg class="ic" aria-hidden="true"><use href="#i-help"/></svg>
             <div><b data-survey-title>มีแบบสอบถามรอคุณอยู่</b><span>ช่วยบอกความเห็นการใช้งานแอป ใช้เวลาไม่ถึง 1 นาที</span></div>
             <span class="survey-go">ทำเลย <svg class="ic ic-16" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
           </button>
-          <section class="card profile-card">
-            <div class="avatar avatar-xl" data-user="avatar"></div>
-            <b class="profile-name" data-user="name">&nbsp;</b>
-            <span class="chip" data-user="status">&nbsp;</span>
+          <section class="set-group acc-group" aria-labelledby="accMeTitle">
+            <h3 class="set-title" id="accMeTitle">ข้อมูลของฉัน</h3>
+            <article class="mcard2" aria-label="บัตรผู้ใช้สิทธิ์">
+            <div class="mc2-head">
+              <span class="mc2-ava"><span class="avatar" data-user="avatar"></span><span class="mc2-dot" data-info="dot"></span></span>
+              <span class="mc2-name"><b data-user="name">&nbsp;</b><span class="mono" data-user="id">&nbsp;</span></span>
+              <span class="mc2-right"><button type="button" class="mc2-more" data-open="profileModal" aria-label="ดูข้อมูลผู้ใช้สิทธิ์ทั้งหมด" title="ข้อมูลทั้งหมด"><svg class="ic ic-16" aria-hidden="true"><use href="#i-dots"/></svg></button></span>
+            </div>
             <span class="org-line" data-org-line hidden></span>
-            <dl class="kv">
-              <div><dt>รหัสผู้ใช้สิทธิ์</dt><dd class="mono" data-user="id">&nbsp;</dd></div>
-            </dl>
+            <div class="mc2-tags" data-info="tags"></div>
+            <div class="mc2-panel">
+              <div><small>ผู้ดูแล</small><b class="info-val" data-info="caretakerShort">&nbsp;</b></div>
+              <div class="mc2-span2"><small>สถานที่ขาย</small><b class="info-val" data-info="site">&nbsp;</b></div>
+              <hr>
+              <button type="button" class="mc2-stat" data-goto-history data-month="days"><small>ส่งเดือนนี้</small><b><span class="mono" data-month="sent">0</span> <span class="of">/<span data-month="total">0</span> วัน</span></b></button>
+              <div class="mc2-stat" data-month="agent"><small>ตัวแทน</small><b><span class="mono" data-month="agentUsed">0</span> <span class="of">/<span data-month="agentLimit">10</span></span></b></div>
+              <div class="mc2-stat"><small>ส่งล่าสุด</small><b><span class="mono" data-month="lastTime">-</span> <span class="of" data-month="lastDay"></span></b></div>
+            </div>
+            <div class="mc2-foot">
+              <span data-no-i18n>Quick Action</span>
+              <div class="mc2-actions">
+                <button type="button" class="mc2-btn" data-goto-history><svg class="ic ic-16" aria-hidden="true"><use href="#i-history"/></svg>ประวัติ<span class="mc2-badge" data-info="queued" hidden></span></button>
+                <button type="button" class="mc2-btn is-bad" data-action="logout"><svg class="ic ic-16" aria-hidden="true"><use href="#i-logout"/></svg>ออกจากระบบ</button>
+              </div>
+            </div>
+          </article>
           </section>
-          <div class="banner banner-warn">
-            <svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>
-            <div><b>ข้อมูลไม่ถูกต้อง?</b>โปรดติดต่อเจ้าหน้าที่ก่อนส่งรายงาน</div>
-          </div>
-          <section class="card" aria-labelledby="contactTitle">
-            <h3 class="card-title" id="contactTitle">ติดต่อเจ้าหน้าที่</h3>
+        </div>
+
+        <div class="stack acc-col">
+          <section class="set-group acc-group" aria-labelledby="accHelpTitle">
+            <h3 class="set-title" id="accHelpTitle">ช่วยเหลือ</h3>
+          <details class="card contact-drop">
+            <summary><span class="icon-box"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span><span class="cd-text"><b>ติดต่อเจ้าหน้าที่</b><small>โทรหาเจ้าหน้าที่ 2 คน</small></span><svg class="ic cd-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
             <div class="contacts">
               <a class="contact" href="tel:0858354911"><span class="icon-box"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span><span><span data-no-i18n>คุณศิวดลย์ (เต้)</span><small class="mono">085-835-4911</small></span></a>
               <a class="contact" href="tel:0858353663"><span class="icon-box"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span><span><span data-no-i18n>คุณศักดิพัฒน์ (อู๋)</span><small class="mono">085-835-3663</small></span></a>
             </div>
+          </details>
+            <ul class="card menu" aria-label="ช่วยเหลือ">
+            <li><button type="button" data-open="howtoModal"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span>วิธีการใช้งาน</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
+            <li><button type="button" data-onboard><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span>แนะนำการใช้งาน (3 ขั้นตอน)</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
+            <li><a href="faq.html"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span>คำถามที่พบบ่อย</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+            <li><button type="button" data-problem><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>แจ้งปัญหาการใช้งาน</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
+            </ul>
           </section>
-        </div>
-
-        <div class="stack">
-          <ul class="card menu" aria-label="ข้อมูลและช่วยเหลือ">
+          <section class="set-group acc-group" aria-labelledby="accSysTitle">
+            <h3 class="set-title" id="accSysTitle">ตั้งค่าและข้อตกลง</h3>
+            <ul class="card menu" aria-label="ตั้งค่าและข้อตกลง">
             <li><button type="button" data-settings><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg><span>ตั้งค่า</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
             <li><button type="button" data-open="rulesModal"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span>ข้อปฏิบัติการใช้สิทธิ์</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
-            <li><button type="button" data-onboard><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span>แนะนำการใช้งาน (3 ขั้นตอน)</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
-            <li><button type="button" data-open="howtoModal"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span>วิธีการใช้งาน</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
-            <li><button type="button" data-problem><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>แจ้งปัญหาการใช้งาน</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
-            <li><a href="faq.html"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span>คำถามที่พบบ่อย</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
             <li><a href="terms.html"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span>ข้อกำหนดการใช้งาน</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
             <li><a href="privacy.html"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>นโยบายความเป็นส่วนตัวและคุกกี้</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
             <li><button type="button" data-open="aboutModal"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>เกี่ยวกับระบบ</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
-          </ul>
-          <button type="button" class="btn btn-danger" data-action="logout"><svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg> ออกจากระบบ</button>
+            </ul>
+          </section>
           <p class="footnote">HR Paper Mill v3.1<br>Copyright © 2026 <a class="credit" href="https://www.instagram.com/softlight.labs/" target="_blank" rel="noopener">softlight.labs</a>. All rights reserved.</p>
         </div>
       </div>
@@ -670,20 +727,20 @@
     </nav>
   </div>
 
-  <script src="js/consent.js?v=3.45.3"></script>
-  <script src="js/config.js?v=3.45.3"></script>
-  <script src="js/utils.js?v=3.45.3"></script>
-  <script src="js/glass.js?v=3.45.3"></script>
-  <script src="js/analytics.js?v=3.45.3"></script>
-  <script src="js/api.js?v=3.45.3"></script>
-  <script src="js/notify.js?v=3.45.3"></script>
-  <script src="js/outbox.js?v=3.45.3"></script>
-  <script src="js/camera.js?v=3.45.3"></script>
-  <script src="js/charts.js?v=3.45.3"></script>
-  <script src="js/feedback.js?v=3.45.3"></script>
-  <script src="js/inbox.js?v=3.45.3"></script>
-  <script src="js/app.js?v=3.45.3"></script>
-  <script src="js/report.js?v=3.45.3"></script>
-  <script src="js/reveal.js?v=3.45.3"></script>
+  <script src="js/consent.js?v=3.46.0"></script>
+  <script src="js/config.js?v=3.46.0"></script>
+  <script src="js/utils.js?v=3.46.0"></script>
+  <script src="js/glass.js?v=3.46.0"></script>
+  <script src="js/analytics.js?v=3.46.0"></script>
+  <script src="js/api.js?v=3.46.0"></script>
+  <script src="js/notify.js?v=3.46.0"></script>
+  <script src="js/outbox.js?v=3.46.0"></script>
+  <script src="js/camera.js?v=3.46.0"></script>
+  <script src="js/charts.js?v=3.46.0"></script>
+  <script src="js/feedback.js?v=3.46.0"></script>
+  <script src="js/inbox.js?v=3.46.0"></script>
+  <script src="js/app.js?v=3.46.0"></script>
+  <script src="js/report.js?v=3.46.0"></script>
+  <script src="js/reveal.js?v=3.46.0"></script>
 </body>
 </html>

@@ -192,6 +192,9 @@ VIEWS.participants = {
           <div class="kpi"><small>ทั้งปี</small><b>${cnum(p.yearCount)}<span class="of"> รายการ</span></b></div>`;
         Counting.scan($('pStats'));
         $('pKv').innerHTML = [
+            ['ลำดับที่', p.seq ? `<span class="mono">${esc(p.seq)}</span>` : '-'],
+            ['ชื่อผู้ดูแล', esc(p.caretaker || '-')],
+            ['สินค้าที่ขาย', p.products && p.products.length ? p.products.map(esc).join(', ') : '-'],
             ['จุดขาย', esc(p.site || '-')],
             ['พิกัดจุดขาย', p.siteLat !== null ? `<a href="https://maps.google.com/maps?q=${p.siteLat},${p.siteLng}" target="_blank" rel="noopener" class="mono">${Number(p.siteLat).toFixed(5)}, ${Number(p.siteLng).toFixed(5)}</a>` : 'ยังไม่ได้ระบุ'],
             ['เบอร์โทร', p.phone ? `<a href="tel:${esc(p.phone.replace(/[^0-9+]/g, ''))}">${esc(p.phone)}</a>` : '-'],
@@ -313,6 +316,9 @@ VIEWS.participants = {
         $('pfName').value = p ? p.name : '';
         $('pfStatus').value = p ? p.status : `ใช้สิทธิ์ปี ${bkkParts().y + 543}`;
         $('pfPhone').value = p ? p.phone : '';
+        $('pfSeq').value = p ? p.seq || '' : '';
+        $('pfCaretaker').value = p ? p.caretaker || '' : '';
+        $('pfProducts').value = p && p.products ? p.products.join(', ') : '';
         $('pfSite').value = p ? p.site : '';
         $('pfLat').value = p && p.siteLat !== null ? p.siteLat : '';
         $('pfLng').value = p && p.siteLng !== null ? p.siteLng : '';
@@ -446,7 +452,8 @@ VIEWS.participants = {
         const data = {
             id: $('pfId').value.trim().toUpperCase(), name: $('pfName').value.trim(), status: $('pfStatus').value.trim(),
             phone: $('pfPhone').value.trim(), site: $('pfSite').value.trim(), siteLat: $('pfLat').value, siteLng: $('pfLng').value,
-            picRaw: $('pfPic').value.trim(), note: $('pfNote').value.trim(), active: $('pfActive').checked
+            picRaw: $('pfPic').value.trim(), note: $('pfNote').value.trim(), active: $('pfActive').checked,
+            seq: $('pfSeq').value.trim(), caretaker: $('pfCaretaker').value.trim(), products: $('pfProducts').value.trim()
         };
         if (!/^[A-Z0-9]{6}$/.test(data.id)) { $('pfId').focus(); return toast('รหัสต้องเป็นตัวอักษรอังกฤษหรือตัวเลข 6 หลัก'); }
         if (!this.checkId()) { $('pfId').focus(); return toast(`รหัส ${data.id} มีผู้ใช้สิทธิ์คนอื่นใช้อยู่แล้ว`); }
