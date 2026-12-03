@@ -371,10 +371,26 @@ function renderProfileInfo() {
         el.append(l, n);
     });
     const active = u.active !== false;
-    document.querySelectorAll('[data-info="state"]').forEach(el => { el.textContent = active ? 'ใช้งานอยู่' : 'ปิดใช้งาน'; el.className = 'chip ' + (active ? 'is-ok' : 'is-warn'); });
+    document.querySelectorAll('[data-info="state"]').forEach(el => {
+        const base = el.dataset.base || (el.dataset.base = el.classList.contains('mc2-state') ? 'mc2-state' : 'chip');
+        el.textContent = active ? 'ใช้งานอยู่' : 'ปิดใช้งาน'; el.className = base + ' ' + (active ? 'is-ok' : 'is-warn');
+    });
+    document.querySelectorAll('[data-info="dot"]').forEach(el => el.classList.toggle('is-off', !active));
+    // บัตรผู้ใช้สิทธิ์: ผู้ดูแล (ตัดคำในวงเล็บ เช่น "(ภรรยา)" ออก — ชื่อเต็มอยู่ในหน้ารายละเอียด)
+    const care = String(u.caretaker || '').trim();
+    set('caretakerShort', care.replace(/\s*\([^)]*\)\s*$/, '') || '', 'ไม่มี');
     const hasMap = typeof u.siteLat === 'number' && typeof u.siteLng === 'number';
     document.querySelectorAll('[data-info="map"]').forEach(a => { a.hidden = !hasMap; if (hasMap) a.href = `https://maps.google.com/maps?q=${u.siteLat},${u.siteLng}`; });
     const list = Array.isArray(u.products) ? u.products : [];
+    // ป้ายบนบัตร: ลำดับที่ (#01) · การใช้สิทธิ์ · สินค้า (สูงสุด 3 รายการ แล้วต่อด้วย +n)
+    document.querySelectorAll('[data-info="tags"]').forEach(box => {
+        box.textContent = '';
+        const add = (text, tone, raw) => { const t = document.createElement('span'); t.className = 'mc2-tag tone-' + tone; if (raw) t.setAttribute('data-no-i18n', ''); t.textContent = text; box.appendChild(t); };
+        if (u.seq) { const n = String(u.seq).trim(); add('#' + (/^\d$/.test(n) ? '0' + n : n), 'seq', true); }
+        if (u.status) add(String(u.status).replace(/\s*\(มาตรา\s*35\)\s*$/, ''), 'right', true);
+        list.slice(0, 3).forEach(p => add(p, 'goods', true));
+        if (list.length > 3) add('+' + (list.length - 3), 'goods', true);
+    });
     // การ์ดหน้าบัญชี: แสดงสินค้าแรก + จำนวนที่เหลือ (รายการเต็มอยู่ในหน้ารายละเอียด)
     set('productsShort', list.length ? list[0] + (list.length > 1 ? ` +${list.length - 1}` : '') : '', 'ยังไม่ได้ระบุ');
     document.querySelectorAll('[data-info="products"]').forEach(box => {
@@ -1048,6 +1064,17 @@ function renderMonthSummary() {
     q('agentLimit').forEach(el => { el.textContent = AGENT_LIMIT; });
     q('agentBar').forEach(el => { el.style.width = Math.min(100, ratio * 100) + '%'; });
     q('agent').forEach(el => { el.dataset.level = ratio >= 0.8 ? 'bad' : ratio >= 0.5 ? 'warn' : 'ok'; });
+    // ส่งล่าสุด: เวลา + วันนี้/เมื่อวาน/วันที่
+    const last = ALL_HISTORY.reduce((m, h) => { const d = new Date(h.timestamp); return !isNaN(d) && (!m || d > m) ? d : m; }, null);
+    const pad = n => String(n).padStart(2, '0');
+    q('lastTime').forEach(el => { el.textContent = last ? pad(last.getHours()) + ':' + pad(last.getMinutes()) : '-'; });
+    q('lastDay').forEach(el => {
+        if (!last) { el.textContent = 'ยังไม่เคยส่ง'; return; }
+        const d0 = new Date(y, m, today), dl = new Date(last.getFullYear(), last.getMonth(), last.getDate()), diff = Math.round((d0 - dl) / 86400000);
+        el.textContent = diff === 0 ? 'วันนี้' : diff === 1 ? 'เมื่อวาน' : last.getDate() + ' ' + ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][last.getMonth()];
+    });
+    // ป้ายตัวเลขบนปุ่มประวัติ = รายงานที่รอส่ง (บันทึกไว้ตอนออฟไลน์)
+    if (typeof Outbox !== 'undefined' && Outbox.count) Outbox.count().then(n => document.querySelectorAll('[data-info="queued"]').forEach(b => { b.hidden = !n; b.textContent = n; b.title = n ? 'รอส่ง ' + n + ' รายการ' : ''; })).catch(() => {});
     q('agentNote').forEach(el => { el.textContent = agent > AGENT_LIMIT ? `เกินโควตา ${agent - AGENT_LIMIT} ครั้ง` : agent === AGENT_LIMIT ? 'ใช้ครบโควตาแล้ว' : `เหลืออีก ${AGENT_LIMIT - agent} ครั้ง`; });
 }
 

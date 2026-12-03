@@ -2130,3 +2130,68 @@ button.mc-half:focus-visible { outline: 2px solid var(--accent); outline-offset:
 }
 @media (prefers-reduced-motion: reduce) { .sidenav, .app, .sidenav .side-toggle, .sidenav .logo { transition: none !important; } }
 [data-motion="reduce"] .sidenav, [data-motion="reduce"] .app { transition: none; }
+
+/* ---------- บัตรผู้ใช้สิทธิ์ v3.46 (แบบการ์ดโปรไฟล์ · ตามไฟล์ Claude Design) ----------
+   หัว: รูปวงกลม + จุดสถานะ · ชื่อ + รหัส · ป้ายสถานะ + ปุ่ม ⋯ (ข้อมูลทั้งหมด) · ป้ายสีพาสเทล · แผงเทา 2 แถว · ทางลัด ประวัติ / ออกจากระบบ */
+:root { --tag-seq: #E3EBFF; --on-tag-seq: #0640AA; --tag-right: #ECE3FF; --on-tag-right: #4B2A8F; --tag-goods: #FFF1CC; --on-tag-goods: #6B4E00; --mc2-panel: #F5F7FA; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tag-seq: #1A3A78; --on-tag-seq: #D3E3FD; --tag-right: #33284D; --on-tag-right: #DCCCFF; --tag-goods: #3D3216; --on-tag-goods: #F5D77A; --mc2-panel: #242629; } }
+:root[data-theme="dark"] { --tag-seq: #1A3A78; --on-tag-seq: #D3E3FD; --tag-right: #33284D; --on-tag-right: #DCCCFF; --tag-goods: #3D3216; --on-tag-goods: #F5D77A; --mc2-panel: #242629; }
+.mcard2 { container: mcard / inline-size; display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(16, 24, 40, .04); min-width: 0; }
+.mc2-head { display: flex; align-items: flex-start; gap: 12px; }
+.mc2-ava { position: relative; flex: none; }
+.mc2-ava .avatar { width: 56px; height: 56px; font-size: 22px; }
+.mc2-dot { position: absolute; right: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--ok); border: 2px solid var(--surface); }
+.mc2-dot.is-off { background: var(--muted); }
+.mc2-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding-top: 2px; }
+.mc2-name b { font-size: 18px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.mc2-name .mono { font-size: 15px; color: var(--muted); letter-spacing: .02em; }
+.mc2-right { flex: none; display: flex; align-items: center; gap: 6px; }
+.mc2-state { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 500; white-space: nowrap; }
+.mc2-state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.mc2-state.is-ok { background: var(--ok-soft); color: var(--ok); } .mc2-state.is-warn { background: var(--warn-soft); color: var(--warn); }
+.mc2-more { width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: var(--mc2-panel); color: var(--ink-2); cursor: pointer; }
+.mc2-more:hover { background: var(--container); }
+.mc2-more:focus-visible, .mc2-btn:focus-visible, .mc2-stat:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mcard2 .org-line { align-self: flex-start; margin: -6px 0 0; }
+.mc2-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.mc2-tags:empty { display: none; }
+.mc2-tag { padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.mc2-tag.tone-seq { background: var(--tag-seq); color: var(--on-tag-seq); font-family: var(--mono); }
+.mc2-tag.tone-right { background: var(--tag-right); color: var(--on-tag-right); }
+.mc2-tag.tone-goods { background: var(--tag-goods); color: var(--on-tag-goods); }
+.mc2-panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 14px; padding: 14px 16px; border-radius: 16px; background: var(--mc2-panel); }
+.mc2-panel > * { min-width: 0; }
+.mc2-panel .mc2-span2 { grid-column: span 2; }
+.mc2-panel hr { grid-column: 1 / -1; margin: 0; border: 0; height: 1px; background: var(--line); }
+.mc2-panel small { display: block; font-size: 13px; color: var(--muted); }
+.mc2-panel b { display: block; margin-top: 2px; font-size: 15px; font-weight: 500; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
+.mc2-panel b.is-empty { color: var(--muted); font-weight: 400; }
+.mc2-panel .of { font-size: 13px; font-weight: 400; color: var(--muted); }
+.mc2-stat { all: unset; box-sizing: border-box; display: block; min-width: 0; border-radius: 8px; font: inherit; }
+button.mc2-stat { cursor: pointer; }
+.mc2-stat[data-level="warn"] b > .mono:first-child { color: var(--warn); }
+.mc2-stat[data-level="bad"] b > .mono:first-child { color: var(--bad); }
+.mc2-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.mc2-foot > span { font-size: 14px; color: var(--muted); }
+.mc2-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+.mc2-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 500 14px var(--font); cursor: pointer; }
+@media (hover: hover) { .mc2-btn:hover { background: var(--field); } }
+.mc2-btn.is-bad { color: var(--bad); border-color: var(--bad-line); }
+.mc2-badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--bad); color: var(--on-bad); font-size: 12px; display: inline-grid; place-items: center; }
+@container mcard (max-width: 360px) {
+  .mcard2 > .mc2-panel { padding: 12px; } .mc2-panel { padding: 12px; gap: 10px; }
+  .mc2-foot > span { display: none; } .mc2-btn { padding: 0 12px; }
+}
+@media (max-width: 380px) { .mcard2 { padding: 16px 14px; }
+  .mc2-state { padding: 4px 10px; font-size: 13px; }
+}
+/* จอแคบ: ป้ายสถานะลงไปอยู่ใต้ชื่อ (ชื่อไม่ถูกบีบ) · ปุ่ม ⋯ คงอยู่มุมขวาบน · วันของ "ส่งล่าสุด" ขึ้นบรรทัดใหม่ */
+.mc2-panel [data-month="lastDay"] { display: block; margin-top: 1px; }
+@container mcard (max-width: 440px) {
+  .mc2-head { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; column-gap: 12px; row-gap: 6px; align-items: start; }
+  .mc2-ava { grid-column: 1; grid-row: 1 / 3; }
+  .mc2-name { grid-column: 2; grid-row: 1; }
+  .mc2-right { display: contents; }
+  .mc2-state { grid-column: 2; grid-row: 2; justify-self: start; }
+  .mc2-more { grid-column: 3; grid-row: 1; }
+}
