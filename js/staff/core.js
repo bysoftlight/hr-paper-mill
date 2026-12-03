@@ -112,9 +112,11 @@ function avatarHtml(name, pic, cls = '') {
     const initial = esc(String(name || '?').trim().charAt(0) || '?');
     const size = /avatar-(lg|xl)/.test(cls) ? 'w240' : 'w96';
     const src = pic ? String(pic).replace(/([?&]sz=)w\d+/, '$1' + size) : '';
-    const img = src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="avatarFallback(this)">` : '';
+    const img = src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async" data-fallback="avatar">` : '';
     return `<div class="avatar ${cls}"><span>${initial}</span>${img}</div>`;
 }
+// ใช้ตัวดักเหตุการณ์แทน onerror="..." ในแท็ก (Content-Security-Policy ไม่อนุญาตโค้ดในแอตทริบิวต์)
+document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.dataset.fallback === 'avatar') { delete t.dataset.fallback; avatarFallback(t); } }, true);
 function avatarFallback(img) {
     img.onerror = null;
     const m = img.src.match(/drive\.google\.com\/thumbnail\?id=([\w-]{20,})/);

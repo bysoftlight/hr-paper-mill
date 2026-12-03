@@ -76,8 +76,10 @@ VIEWS.reports = {
   .note { font-size: 11px; color: #5F6368; margin-top: 12px; }
   @media print { body { background: #fff; } .bar { display: none; } .page { margin: 0; padding: 0; border-radius: 0; max-width: none; } }
   @media (max-width: 640px) { .page { margin: 0; border-radius: 0; padding: 18px 14px; } .cards { grid-template-columns: 1fr 1fr; } .kv { grid-template-columns: 1fr; } table { font-size: 11px; } }
-</style></head><body><div class="bar"><button onclick="print()">พิมพ์ / บันทึกเป็น PDF</button><button class="alt" onclick="close()">ปิด</button></div><div class="page">${body}</div></body></html>`);
+</style></head><body><div class="bar"><button data-act="print">พิมพ์ / บันทึกเป็น PDF</button><button class="alt" data-act="close">ปิด</button></div><div class="page">${body}</div></body></html>`);
         win.document.close();
+        // ผูกปุ่มด้วยโค้ดแทน onclick="..." (Content-Security-Policy ไม่อนุญาตโค้ดในแอตทริบิวต์)
+        win.document.querySelectorAll('[data-act]').forEach(b => { b.onclick = () => (b.dataset.act === 'print' ? win.print() : win.close()); });
     },
 
     monthlyHtml(r) {

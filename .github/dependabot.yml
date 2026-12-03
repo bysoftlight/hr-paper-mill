@@ -1,0 +1,8 @@
+# Dependabot — อัปเดตเวอร์ชัน GitHub Actions ที่ใช้ใน .github/workflows อัตโนมัติ (เปิดเป็น PR เดือนละครั้ง)
+# หมายเหตุ: โปรเจกต์นี้ไม่มี package.json — ไลบรารีใน js/vendor (xlsx, jsPDF, html2canvas, Leaflet) ต้องอัปเดตเอง
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

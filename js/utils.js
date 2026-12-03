@@ -145,7 +145,7 @@ function reportClientError(kind, message, extra) {
     } catch (e) { /* ห้ามให้ตัวบันทึกข้อผิดพลาดทำให้หน้าเว็บพัง */ }
 }
 function sendErrorItem(item) {
-    return fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ secret: CONFIG.API_SECRET }, item)) })
+    return fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(item) })
         .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); });
 }
 function flushErrorQueue() {
