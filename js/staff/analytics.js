@@ -191,7 +191,7 @@ VIEWS.analytics = {
     },
 
     renderHeat() {
-        const g = this.data.heat, max = Math.max(1, ...g.flat()), days = (typeof LANG_NOW !== 'undefined' && LANG_NOW === 'en') ? ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] : ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+        const g = this.data.heat, max = Math.max(1, ...g.flat()), days = (typeof isEN === 'function' && isEN()) ? ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] : ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
         const order = [1, 2, 3, 4, 5, 6, 0]; // จันทร์ก่อน
         $('anHeat').innerHTML = `<div class="heat-grid" role="table" aria-label="จำนวนเซสชันตามวันและชั่วโมง">
           <span></span>${Array.from({ length: 24 }, (_, h) => `<span class="heat-h">${h % 3 === 0 ? h : ''}</span>`).join('')}

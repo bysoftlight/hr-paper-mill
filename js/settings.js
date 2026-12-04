@@ -100,6 +100,7 @@ applyPrefs();
 // ภาษาอังกฤษ: โหลดตัวแปล (js/i18n.js) เฉพาะเมื่อเลือก English — ผู้ใช้ภาษาไทยไม่ต้องโหลดเพิ่ม · เปลี่ยนภาษา = โหลดหน้าใหม่
 const PREF_VER = (document.currentScript && (document.currentScript.src.match(/\?v=[^&]+/) || [''])[0]) || '';
 let LANG_NOW = Prefs.get('lang') === 'en' ? 'en' : 'th';
+const isEN = () => LANG_NOW === 'en'; // ใช้เลือกข้อความที่ตัวแปลแปลเองไม่ได้ (ชื่อวันย่อ ฯลฯ)
 const NO_I18N = document.documentElement.hasAttribute('data-i18n-off');
 function loadI18n() {
     // หน้าเอกสาร (คำถามที่พบบ่อย ข้อกำหนด ความเป็นส่วนตัว) ใช้ภาษาไทยฉบับเดียว — ไม่แปลอัตโนมัติ กันความหมายทางกฎหมายคลาดเคลื่อน
@@ -355,7 +356,7 @@ const SideNav = (() => {
         if (root.dataset.sidestate === 'full') root.classList.remove('side-peek');
         const collapsed = root.dataset.sidestate === 'rail' && !root.classList.contains('side-peek');
         document.querySelectorAll('.sidenav [data-side-toggle]').forEach(b => {
-            const t = LANG_NOW === 'en' ? (collapsed ? 'Expand sidebar' : 'Collapse sidebar') : (collapsed ? 'ขยายแถบเมนู' : 'ย่อแถบเมนู');
+            const t = isEN() ? (collapsed ? 'Expand sidebar' : 'Collapse sidebar') : (collapsed ? 'ขยายแถบเมนู' : 'ย่อแถบเมนู');
             b.setAttribute('aria-label', t); b.title = t + ' (Ctrl/⌘ + B)'; b.setAttribute('aria-expanded', String(!collapsed));
         });
         // แถบไอคอน: ชี้ไอคอนเพื่อดูชื่อเมนู
@@ -374,7 +375,8 @@ const SideNav = (() => {
             if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && (e.key === 'b' || e.key === 'B') && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') && window.matchMedia('(min-width: 768px)').matches) { e.preventDefault(); toggle(); }
             if (e.key === 'Escape' && root.classList.contains('side-peek')) { peek(false); sync(); }
         });
-        window.addEventListener('resize', sync);
+        // ขยายจอจนกว้าง (≥ 1100px) ระหว่างแถบลอยทับ: ปิดแบบลอยทับ ใช้สถานะที่จำไว้แทน
+        window.addEventListener('resize', () => { if (wide()) peek(false); sync(); });
         document.addEventListener('prefchange', sync);
         sync();
     }
