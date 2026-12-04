@@ -99,6 +99,9 @@ function applyPrefs() {
 applyPrefs();
 // ภาษาอังกฤษ: โหลดตัวแปล (js/i18n.js) เฉพาะเมื่อเลือก English — ผู้ใช้ภาษาไทยไม่ต้องโหลดเพิ่ม · เปลี่ยนภาษา = โหลดหน้าใหม่
 const PREF_VER = (document.currentScript && (document.currentScript.src.match(/\?v=[^&]+/) || [''])[0]) || '';
+// เลขเวอร์ชันที่แสดงในหน้าเว็บ (ท้ายหน้าบัญชี · เกี่ยวกับระบบ): อ่านจาก ?v= ของไฟล์นี้ — เปลี่ยนเวอร์ชันครั้งเดียว ทุกที่ตามเอง
+const APP_VERSION = PREF_VER.replace(/^\?v=/, '').replace(/-.*$/, '');
+document.addEventListener('DOMContentLoaded', () => { if (APP_VERSION) document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; }); });
 let LANG_NOW = Prefs.get('lang') === 'en' ? 'en' : 'th';
 const isEN = () => LANG_NOW === 'en'; // ใช้เลือกข้อความที่ตัวแปลแปลเองไม่ได้ (ชื่อวันย่อ ฯลฯ)
 const NO_I18N = document.documentElement.hasAttribute('data-i18n-off');
