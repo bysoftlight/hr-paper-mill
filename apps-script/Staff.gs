@@ -676,14 +676,17 @@ function staffParticipantSave_(req, staff, ua) {
     const keep = (k, fresh) => (p[k] === undefined ? (existing ? (k === 'products' ? (existing.products || []).join(', ') : existing[k] || '') : '') : fresh());
     const extra = [keep('seq', () => clean_(p.seq, 20)), keep('caretaker', () => clean_(p.caretaker, 120)),
       keep('products', () => productsList_(clean_(Array.isArray(p.products) ? p.products.join(', ') : p.products, 500)).join(', '))];
-    sh.getRange(isNew ? sh.getLastRow() : existing.row, UCOL.SEQ + 1, 1, 3).setValues([extra]);
+    const xr = sh.getRange(isNew ? sh.getLastRow() : existing.row, UCOL.SEQ + 1, 1, 3);
+    // เก็บเป็นข้อความ: กันชีตแปลง "01" → 1 หรือ "3/1" → วันที่
+    xr.setNumberFormat('@');
+    xr.setValues([extra]);
     // เปลี่ยนรหัส: ย้ายประวัติรายงานทั้งหมดไปรหัสใหม่
     const moved = renaming ? renameRecordsUser_(oldId, id) : 0;
 
     const changes = {};
     if (existing) {
       [['name', 'name'], ['status', 'status'], ['site', 'site'], ['phone', 'phone'], ['active', 'active'], ['siteLat', 'siteLat'], ['siteLng', 'siteLng'], ['seq'], ['caretaker'], ['products']].forEach(([k]) => {
-        const nv = k === 'active' ? values[UCOL.ACTIVE] : k === 'siteLat' ? siteLat : k === 'siteLng' ? siteLng : k === 'seq' ? extra[0] : k === 'caretaker' ? extra[1] : k === 'products' ? extra[2] : String(p[k] || '');
+        const nv = k === 'active' ? values[UCOL.ACTIVE] : k === 'siteLat' ? siteLat : k === 'siteLng' ? siteLng : k === 'seq' ? plain_(extra[0]) : k === 'caretaker' ? plain_(extra[1]) : k === 'products' ? plain_(extra[2]) : String(p[k] || '');
         if (k === 'products') { if ((existing.products || []).join(', ') !== nv) changes.products = [(existing.products || []).join(', '), nv]; return; }
         if (String(existing[k] === null ? '' : existing[k]) !== String(nv === null ? '' : nv)) changes[k] = [existing[k], nv];
       });
