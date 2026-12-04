@@ -4,10 +4,12 @@
 
 // จดจำการเข้าสู่ระบบ: token มีอายุ SESSION_DAYS วัน (ตั้งได้ด้วย Script Property) และต่ออายุให้อัตโนมัติทุกครั้งที่เปิดเว็บ
 // จึงไม่ต้องเข้าสู่ระบบใหม่ เว้นแต่กดออกจากระบบเอง ไม่ได้เปิดใช้นานเกินกำหนด หรือ Admin บังคับออก/ระงับบัญชี (มีผลทันที)
-const DEFAULT_SESSION_DAYS = 90;
+// ค่าเริ่มต้น 14 วัน ตั้งได้ไม่เกิน 30 วัน (ยิ่งสั้น ถ้าเครื่องเจ้าหน้าที่หาย คนที่เก็บได้ก็ใช้ต่อได้สั้นลง)
+const DEFAULT_SESSION_DAYS = 14;
+const MAX_SESSION_DAYS = 30;
 function sessionMs_() {
   const days = Number(prop_('SESSION_DAYS', DEFAULT_SESSION_DAYS));
-  return (days > 0 ? Math.min(days, 365) : DEFAULT_SESSION_DAYS) * 86400000;
+  return (days > 0 ? Math.min(days, MAX_SESSION_DAYS) : DEFAULT_SESSION_DAYS) * 86400000;
 }
 
 // ลบ (และกู้คืน) แยกจากแก้ไข: ผู้แก้ไขเพิ่ม/แก้ได้ แต่ลบต้องได้สิทธิ์ลบเพิ่ม (ผู้ดูแลระบบได้ครบเสมอ)
@@ -245,6 +247,8 @@ function staffFromToken_(token) {
   let payload;
   try { payload = JSON.parse(b64urlDecode_(parts[0])); } catch (e) { fail_('AUTH', 'Session ไม่ถูกต้อง'); }
   if (!payload.exp || payload.exp < Date.now()) fail_('AUTH', 'Session หมดอายุ กรุณาเข้าสู่ระบบใหม่');
+  // token ที่ออกก่อนจำกัดอายุ (เดิมได้ถึง 365 วัน) และยังเหลืออายุเกินเพดาน → ให้เข้าสู่ระบบใหม่ 1 ครั้ง
+  if (payload.exp - Date.now() > MAX_SESSION_DAYS * 86400000 + 60000) fail_('AUTH', 'Session หมดอายุ กรุณาเข้าสู่ระบบใหม่');
   const staff = findStaffByIdCached_(payload.sid);
   if (!staff) fail_('AUTH', 'ไม่พบบัญชีนี้แล้ว กรุณาเข้าสู่ระบบใหม่');
   if (staff.tokenVersion !== payload.tv) fail_('AUTH', 'Session ถูกยกเลิก กรุณาเข้าสู่ระบบใหม่');

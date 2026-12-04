@@ -83,7 +83,7 @@ async function callApi(action, payload = {}) {
 }
 
 async function callApiRaw(action, payload = {}) {
-    if (!CONFIG.API_URL || !CONFIG.API_SECRET) {
+    if (!CONFIG.API_URL) {
         console.error("Config missing");
         return { success: false, message: "Configuration Error" };
     }
@@ -91,7 +91,6 @@ async function callApiRaw(action, payload = {}) {
     try {
         const bodyData = JSON.stringify({
             action: action,
-            secret: CONFIG.API_SECRET, // ส่ง Secret ไปด้วยทุกครั้ง
             ...payload
         });
 

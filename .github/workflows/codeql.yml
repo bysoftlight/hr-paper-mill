@@ -1,0 +1,49 @@
+# CodeQL — สแกนหาช่องโหว่ในโค้ด JavaScript (หน้าเว็บ + Apps Script) และ workflow ของ GitHub Actions
+# รันทุกครั้งที่ push เข้า main, ทุก PR ที่จะเข้า main และทุกวันจันทร์ · ผลดูได้ที่แท็บ Security › Code scanning
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '27 2 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: javascript-typescript
+          - language: actions
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # ไฟล์ Apps Script เป็น .gs ซึ่ง CodeQL ไม่รู้จัก → คัดลอกเป็น .js ชั่วคราวให้สแกนด้วย
+      - name: Expose Apps Script sources as .js
+        if: matrix.language == 'javascript-typescript'
+        run: |
+          mkdir -p .codeql-gs
+          for f in apps-script/*.gs; do cp "$f" ".codeql-gs/$(basename "${f%.gs}").js"; done
+
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          config-file: ./.github/codeql/codeql-config.yml
+
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}

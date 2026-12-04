@@ -133,7 +133,7 @@ const JPG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP/////////////////////
     check(await page.evaluate(() => STG.S.requests.some(r => /^staff\.(overview|records|participants)/.test(r.action) && r.ok)), 'โหลดข้อมูลหน้าเจ้าหน้าที่ได้');
     await page.waitForTimeout(1500);
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, '2-staff-desktop.png') });
-    const failed = await page.evaluate(() => STG.S.requests.filter(r => !r.ok && r.action !== 'submit').map(r => r.action + ':' + r.message));
+    const failed = await page.evaluate(() => STG.S.requests.filter(r => !r.ok && r.action !== 'submit' && r.code !== 'CHALLENGE') /* CHALLENGE = ขั้นตรวจความปลอดภัยตามปกติ หน้าเว็บคำนวณแล้วส่งใหม่ */.map(r => r.action + ':' + r.message));
     check(failed.length === 0, 'ไม่มีคำขอที่ล้มเหลว ' + (failed.length ? JSON.stringify(failed.slice(0, 5)) : ''));
 
     console.log('4) งานตั้งเวลา + อีเมล');

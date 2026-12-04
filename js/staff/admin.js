@@ -139,7 +139,7 @@ VIEWS.admin = {
     renderSecurity() {
         const r = this.sec, g = r.settings;
         const state = r.hardPause ? 'bad' : r.shieldOn ? 'warn' : 'ok';
-        const title = r.hardPause ? 'ถูกโจมตีหนัก — พักการเข้าระบบจากเครื่องใหม่' : r.shieldOn ? 'โหมดป้องกันเปิดอยู่' : 'ปกติ';
+        const title = r.hardPause ? 'ถูกโจมตีหนัก — เพิ่มความยากการตรวจความปลอดภัย' : r.shieldOn ? 'โหมดป้องกันเปิดอยู่' : 'ปกติ';
         const detail = r.shieldOn ? `ถึง ${thTime(r.shieldUntil)} น. · ผู้ใช้สิทธิ์ที่เคยเข้าระบบจากเครื่องเดิมใช้งานได้ตามปกติ` : 'ไม่พบการไล่เดารหัสในช่วงนี้';
         $('secStatus').className = 'card sec-status is-' + state;
         $('secStatus').innerHTML = `
@@ -166,10 +166,10 @@ VIEWS.admin = {
             <span class="sec-ev-text">${e.type === 'device_locked' ? `เครื่อง ${esc(e.device || '')} · ผิด ${e.fails} ครั้ง · ล่าสุดลอง ${esc(e.lastId || '-')}` : e.type === 'shield_on' ? `ผิด ${e.fails} ครั้งใน ${g.SHIELD_WINDOW_MIN} นาที จาก ${e.devices} เครื่อง` : esc(e.by || '')}<small>${thDateTime(e.t)}</small></span></li>`).join('')
             : '<li class="muted-text">ยังไม่มีเหตุการณ์</li>';
         $('secHow').innerHTML = [
-            `กรอกรหัสที่ไม่มีในระบบ ${g.CHALLENGE_AT} ครั้งใน ${g.WINDOW_MIN} นาที → เครื่องนั้นต้องผ่าน "ตรวจความปลอดภัย" ก่อนลองครั้งต่อไป (เครื่องคำนวณเองประมาณ 1–2 วินาที)`,
+            `เครื่องที่ยังไม่เคยเข้าระบบสำเร็จ ต้องผ่าน "ตรวจความปลอดภัย" ทุกครั้ง (เครื่องคำนวณเองไม่ถึง 1 วินาที) · ผิด ${g.CHALLENGE_AT} ครั้งใน ${g.WINDOW_MIN} นาทีถูกนับเป็นเครื่องต้องสงสัย`,
             `ผิด ${g.LOCK_AT} ครั้ง → ล็อกเครื่องนั้น ${g.LOCK_MIN} นาที`,
             `ทั้งระบบผิดเกิน ${g.SHIELD_FAILS} ครั้งใน ${g.SHIELD_WINDOW_MIN} นาที → เปิดโหมดป้องกัน ${g.SHIELD_MIN} นาที: เครื่องใหม่ทุกเครื่องต้องผ่านการตรวจ (ยากขึ้น) ผิด ${g.SHIELD_LOCK_AT} ครั้งล็อกทันที และแจ้งอีเมลผู้ดูแล`,
-            `ผิดเกิน ${g.HARD_FAILS} ครั้งใน ${g.SHIELD_WINDOW_MIN} นาที → พักการเข้าระบบจากเครื่องใหม่ชั่วคราว (เดารหัสถูกก็ไม่รู้ผล)`,
+            `ผิดเกิน ${g.HARD_FAILS} ครั้งใน ${g.SHIELD_WINDOW_MIN} นาที → การตรวจความปลอดภัยยากขึ้นอีก (หลายวินาทีต่อครั้ง) แต่ผู้ใช้จริงยังเข้าระบบได้`,
             `ผู้ใช้สิทธิ์ที่เคยเข้าระบบจากเครื่องเดิม (ภายใน ${g.TRUST_DAYS} วัน) ใช้งานได้ตามปกติตลอด`,
             `Log บันทึกการกรอกผิดทีละรายการไม่เกิน ${g.LOG_PER_DEVICE} ครั้งต่อเครื่อง ที่เหลือสรุปเป็นเหตุการณ์ด้านบน (Log ไม่ล้น)`
         ].map(x => `<li>${x}</li>`).join('');

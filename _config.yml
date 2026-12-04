@@ -3,5 +3,7 @@ exclude:
   - apps-script/
   - DESIGN.md
   - README.md
+  - SECURITY.md
   - guides/
   - tests/
+  - tools/
