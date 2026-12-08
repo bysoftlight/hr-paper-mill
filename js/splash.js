@@ -1,11 +1,10 @@
 /* หน้าโหลดตอนเข้าเว็บ: การ์ดฟีเจอร์หมุนขึ้นทีละใบ ใบกลางขยายเด่น
-   โหลดแบบ sync ต่อจาก <body> เพื่อให้ขึ้นก่อนเนื้อหาหลัก · แสดงตอนเปิดแท็บและรีเฟรช (sessionStorage + ชนิดการนำทาง)
+   โหลดแบบ sync ต่อจาก <body> เพื่อให้ขึ้นก่อนเนื้อหาหลัก · แสดงครั้งเดียวต่อแท็บ (sessionStorage)
    ปิดเองเมื่อหน้าโหลดเสร็จ (อย่างน้อย 5 วิ ให้เห็นการ์ดเลื่อน, ไม่เกิน 8 วิ) หรือแตะเพื่อข้าม */
 (() => {
     const KEY = 'hrpm-splash';
-    // แสดงเมื่อเปิดแท็บใหม่หรือกดรีเฟรช · ไม่แสดงเมื่อเปลี่ยนหน้าในแท็บเดิม (ลิงก์ภายในเว็บ, ย้อนกลับ/ไปข้างหน้า)
-    const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type;
-    try { const v = sessionStorage.getItem(KEY); if (v === 'skip' || (v && nav !== 'reload')) return; /* 'skip' = ชุดทดสอบอัตโนมัติ */ sessionStorage.setItem(KEY, '1'); } catch (e) { /* โหมดส่วนตัว: แสดงทุกครั้ง */ }
+    // แสดงครั้งเดียวต่อการเปิดแท็บ · ไม่ขึ้นซ้ำเมื่อรีเฟรช, เปลี่ยนหน้า หรือแอปโหลดหน้าใหม่เอง (หลังล็อกอิน/ออกจากระบบ/เปลี่ยนภาษา)
+    try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1'); } catch (e) { /* โหมดส่วนตัว: แสดงทุกครั้ง */ }
 
     const en = typeof isEN === 'function' && isEN();
     const staff = document.body.classList.contains('staff');
