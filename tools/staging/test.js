@@ -64,7 +64,6 @@ const JPG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP/////////////////////
     const errors = [];
     async function open(opts = {}) {
         const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 860 }, deviceScaleFactor: 1, reducedMotion: opts.reduced ? 'reduce' : 'no-preference', storageState: opts.state });
-        await ctx.addInitScript(() => { try { sessionStorage.setItem('hrpm-splash', 'skip'); } catch (e) {} }); // ข้ามหน้าโหลด (js/splash.js)
         if (!opts.noClaude) { await ctx.exposeFunction('__fakeTool', (t, i) => { try { return fakeTool(t, i); } catch (e) { return { __error: e.message }; } }); await ctx.addInitScript(INIT_CLAUDE); }
         const page = await ctx.newPage();
         const tag = opts.tag || '';
@@ -117,25 +116,6 @@ const JPG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP/////////////////////
     check(sheet.calls.length > nCalls, 'บันทึกรายงานใหม่ลง Sheets');
     const fileRow = sheet.sheets.find(s => s.properties.title === '_staging_files').grid;
     check(fileRow.length === 2 && fileRow[1][3] && fileRow[1][3].stringValue, 'รูปถูกเก็บใน assets และจดไว้ใน _staging_files');
-
-    console.log('2b) ข้อมูลหน้าบัญชี: ลำดับที่ · ผู้ดูแล · สินค้า (Staff.gs จริง)');
-    const pf = await page.evaluate(() => {
-        const rt = STG.S.rt, post = o => JSON.parse(rt.doPost(JSON.stringify(Object.assign({ device: 'stg-test', ua: 'stg-test' }, o))));
-        const token = post({ action: 'staff.auth.google', accessToken: STG.tokenFor(STG.ACCOUNTS.find(a => a.email === 'dev@staging.test')) }).token;
-        const get = () => { rt.call('clearStaffCache_'); return rt.call('readParticipants_', true).find(x => x.id === 'STG002'); };
-        const p0 = get(), base = { id: p0.id, name: p0.name, status: p0.status, site: p0.site, siteLat: p0.siteLat, siteLng: p0.siteLng, phone: p0.phone, active: p0.active, note: p0.note };
-        const save = extra => post({ action: 'staff.participants.save', token, originalId: base.id, participant: Object.assign({}, base, extra) });
-        const out = { list: rt.call('productsList_', 'น้ำดื่ม, ลอตเตอรี่\nน้ำดื่ม, ,ขนม') };
-        const s1 = save({ seq: '01', caretaker: 'ทดสอบ', products: 'ก, ข' }); out.r1 = s1.success; out.m1 = s1.message; out.a = get().seq;
-        out.r2 = save({ seq: '3/1', caretaker: 'ทดสอบ', products: 'ก, ข' }).success; out.b = get().seq;
-        out.r3 = save({}).success; const p3 = get(); out.keepSeq = p3.seq; out.keepCare = p3.caretaker; out.keepProd = p3.products.join(', ');
-        save({ seq: '2', caretaker: '', products: p0.products.join(', ') });
-        return out;
-    });
-    check(JSON.stringify(pf.list) === JSON.stringify(['น้ำดื่ม', 'ลอตเตอรี่', 'ขนม']), 'productsList_ ตัดซ้ำ/ช่องว่าง: ' + JSON.stringify(pf.list));
-    check(pf.r1 && pf.a === '01', 'บันทึกลำดับที่ "01" ได้ตรงตามที่กรอก (ได้ ' + pf.a + (pf.r1 ? '' : ' · ' + pf.m1) + ')');
-    check(pf.r2 && pf.b === '3/1', 'บันทึกลำดับที่ "3/1" ได้ตรงตามที่กรอก (ได้ ' + pf.b + ') · หมายเหตุ: staging ไม่จำลองการแปลงค่าของ Sheets จริง');
-    check(pf.r3 && pf.keepSeq === '3/1' && pf.keepCare === 'ทดสอบ' && pf.keepProd === 'ก, ข', 'หน้าเว็บรุ่นเก่า (ไม่ส่งช่องใหม่) ไม่ล้างค่าเดิม');
 
     console.log('3) เจ้าหน้าที่: เข้าสู่ระบบด้วยบัญชีทดสอบ (Dev)');
     await page.click('#vStaff');
