@@ -40,11 +40,11 @@
     /* กันไอคอนขยายเต็มจอ ถ้า stylesheet ยังโหลดไม่เสร็จหรือเป็นเวอร์ชันเก่า (:where = ไม่ทับขนาดใน style.css) */
     :where(svg.ic) { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
   </style>
-  <script src="js/settings.js?v=3.47.0"></script>
-  <link rel="stylesheet" href="css/style.css?v=3.47.0">
+  <script src="js/settings.js?v=3.47.1"></script>
+  <link rel="stylesheet" href="css/style.css?v=3.47.1">
 </head>
 <body>
-  <script src="js/splash.js?v=3.47.0"></script>
+  <script src="js/splash.js?v=3.47.1"></script>
 
   <!-- ===== Icons (stroke, 24×24) ===== -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -211,7 +211,7 @@
 
   <dialog id="aboutModal" class="sheet" aria-labelledby="aboutTitle">
     <div class="sheet-head">
-      <div><h2 id="aboutTitle">เกี่ยวกับระบบ</h2><p class="mono">Version <span data-app-version>3.47.0</span> (2026)</p></div>
+      <div><h2 id="aboutTitle">เกี่ยวกับระบบ</h2><p class="mono">Version <span data-app-version>3.47.1</span> (2026)</p></div>
       <button type="button" class="icon-btn" data-close aria-label="ปิด"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="sheet-body">
@@ -365,7 +365,7 @@
   <!-- ===== Login ===== -->
   <div id="loginView" class="login">
     <section class="login-intro" aria-labelledby="loginTitle">
-      <div class="brand"><img class="logo" src="img/logo.png?v=3.47.0" alt="" width="36" height="36"><span>HR Paper Mill</span></div>
+      <div class="brand"><img class="logo" src="img/logo.png?v=3.47.1" alt="" width="36" height="36"><span>HR Paper Mill</span></div>
       <p class="eyebrow">โครงการใช้สิทธิ์สัมปทานผู้พิการตามมาตรา 35 · ปี 2569</p>
       <h1 id="loginTitle">รายงานการขายประจำวัน<br>ส่งได้ในไม่กี่ขั้นตอน</h1>
       <ol class="intro-steps">
@@ -399,7 +399,7 @@
       </form>
 
       <footer class="login-footer site-foot">
-        <img class="foot-logo" src="img/logo.png?v=3.47.0" alt="" width="28" height="28" aria-hidden="true">
+        <img class="foot-logo" src="img/logo.png?v=3.47.1" alt="" width="28" height="28" aria-hidden="true">
         <nav class="foot-links" aria-label="ข้อมูลระบบ">
           <button type="button" data-open="aboutModal">เกี่ยวกับระบบ</button>
           <a href="faq.html">คำถามที่พบบ่อย</a>
@@ -416,12 +416,12 @@
   <!-- ===== App ===== -->
   <div id="appContainer" class="app is-syncing" hidden>
     <header class="topbar">
-      <a class="brand" href="#form" data-home aria-label="HR Paper Mill — หน้าแรก"><img class="logo" src="img/logo.png?v=3.47.0" alt="" width="36" height="36"><span>HR Paper Mill</span></a>
+      <a class="brand" href="#form" data-home aria-label="HR Paper Mill — หน้าแรก"><img class="logo" src="img/logo.png?v=3.47.1" alt="" width="36" height="36"><span>HR Paper Mill</span></a>
       <div class="topbar-actions"><span class="chip" data-today>&nbsp;</span></div>
     </header>
 
     <nav class="sidenav" id="sideNav" aria-label="เมนูหลัก">
-      <div class="side-head"><a class="brand" href="#form" data-home aria-label="HR Paper Mill — หน้าแรก"><img class="logo" src="img/logo.png?v=3.47.0" alt="" width="36" height="36"><span class="brand-text">HR Paper Mill</span></a><button type="button" class="icon-btn side-toggle" data-side-toggle aria-label="ย่อแถบเมนู" title="ย่อแถบเมนู (Ctrl/⌘ + B)"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button></div>
+      <div class="side-head"><a class="brand" href="#form" data-home aria-label="HR Paper Mill — หน้าแรก"><img class="logo" src="img/logo.png?v=3.47.1" alt="" width="36" height="36"><span class="brand-text">HR Paper Mill</span></a><button type="button" class="icon-btn side-toggle" data-side-toggle aria-label="ย่อแถบเมนู" title="ย่อแถบเมนู (Ctrl/⌘ + B)"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button></div>
       <div class="nav-items">
         <button type="button" class="nav-item" data-tab="form" aria-current="page"><svg class="ic ic-22" aria-hidden="true"><use href="#i-send"/></svg><span>ส่งรายงาน</span></button>
         <button type="button" class="nav-item" data-tab="history"><svg class="ic ic-22" aria-hidden="true"><use href="#i-history"/></svg><span>ประวัติ</span></button>
@@ -717,7 +717,7 @@
             <li><button type="button" data-open="aboutModal"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>เกี่ยวกับระบบ</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
             </ul>
           </section>
-          <p class="footnote">HR Paper Mill v<span data-app-version>3.47.0</span><br>Copyright © 2026 <a class="credit" href="https://www.instagram.com/softlight.labs/" target="_blank" rel="noopener">softlight.labs</a>. All rights reserved.</p>
+          <p class="footnote">HR Paper Mill v<span data-app-version>3.47.1</span><br>Copyright © 2026 <a class="credit" href="https://www.instagram.com/softlight.labs/" target="_blank" rel="noopener">softlight.labs</a>. All rights reserved.</p>
         </div>
       </div>
     </main>
@@ -730,20 +730,20 @@
     </nav>
   </div>
 
-  <script src="js/consent.js?v=3.47.0"></script>
-  <script src="js/config.js?v=3.47.0"></script>
-  <script src="js/utils.js?v=3.47.0"></script>
-  <script src="js/glass.js?v=3.47.0"></script>
-  <script src="js/analytics.js?v=3.47.0"></script>
-  <script src="js/api.js?v=3.47.0"></script>
-  <script src="js/notify.js?v=3.47.0"></script>
-  <script src="js/outbox.js?v=3.47.0"></script>
-  <script src="js/camera.js?v=3.47.0"></script>
-  <script src="js/charts.js?v=3.47.0"></script>
-  <script src="js/feedback.js?v=3.47.0"></script>
-  <script src="js/inbox.js?v=3.47.0"></script>
-  <script src="js/app.js?v=3.47.0"></script>
-  <script src="js/report.js?v=3.47.0"></script>
-  <script src="js/reveal.js?v=3.47.0"></script>
+  <script src="js/consent.js?v=3.47.1"></script>
+  <script src="js/config.js?v=3.47.1"></script>
+  <script src="js/utils.js?v=3.47.1"></script>
+  <script src="js/glass.js?v=3.47.1"></script>
+  <script src="js/analytics.js?v=3.47.1"></script>
+  <script src="js/api.js?v=3.47.1"></script>
+  <script src="js/notify.js?v=3.47.1"></script>
+  <script src="js/outbox.js?v=3.47.1"></script>
+  <script src="js/camera.js?v=3.47.1"></script>
+  <script src="js/charts.js?v=3.47.1"></script>
+  <script src="js/feedback.js?v=3.47.1"></script>
+  <script src="js/inbox.js?v=3.47.1"></script>
+  <script src="js/app.js?v=3.47.1"></script>
+  <script src="js/report.js?v=3.47.1"></script>
+  <script src="js/reveal.js?v=3.47.1"></script>
 </body>
 </html>
