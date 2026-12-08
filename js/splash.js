@@ -1,14 +1,16 @@
 /* หน้าโหลดตอนเข้าเว็บ: การ์ดฟีเจอร์หมุนขึ้นทีละใบ ใบกลางขยายเด่น
-   โหลดแบบ sync ต่อจาก <body> เพื่อให้ขึ้นก่อนเนื้อหาหลัก · แสดงครั้งเดียวต่อแท็บ (sessionStorage)
-   ปิดเองเมื่อหน้าโหลดเสร็จ (อย่างน้อย MIN_MS ให้เห็นการ์ดเลื่อน, ไม่เกิน MAX_MS) หรือแตะเพื่อข้าม */
+   โหลดแบบ sync ต่อจาก <body> เพื่อให้ขึ้นก่อนเนื้อหาหลัก · แสดงตอนเปิดแท็บและรีเฟรช (sessionStorage + ชนิดการนำทาง)
+   ปิดเองเมื่อหน้าโหลดเสร็จ (อย่างน้อย 5 วิ ให้เห็นการ์ดเลื่อน, ไม่เกิน 8 วิ) หรือแตะเพื่อข้าม */
 (() => {
     const KEY = 'hrpm-splash';
-    try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1'); } catch (e) { /* โหมดส่วนตัว: แสดงทุกครั้ง */ }
+    // แสดงเมื่อเปิดแท็บใหม่หรือกดรีเฟรช · ไม่แสดงเมื่อเปลี่ยนหน้าในแท็บเดิม (ลิงก์ภายในเว็บ, ย้อนกลับ/ไปข้างหน้า)
+    const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type;
+    try { const v = sessionStorage.getItem(KEY); if (v === 'skip' || (v && nav !== 'reload')) return; /* 'skip' = ชุดทดสอบอัตโนมัติ */ sessionStorage.setItem(KEY, '1'); } catch (e) { /* โหมดส่วนตัว: แสดงทุกครั้ง */ }
 
     const en = typeof isEN === 'function' && isEN();
     const staff = document.body.classList.contains('staff');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const MIN_MS = reduce ? 600 : 2600, MAX_MS = 8000, STEP_MS = 1300;
+    const MIN_MS = 5000, MAX_MS = 8000, STEP_MS = 1300;
 
     // ไอคอนเส้น 24×24 (ชุดเดียวกับในแอป)
     const IC = {
@@ -78,6 +80,10 @@
     };
     if (!reduce) timer = setInterval(step, STEP_MS);
 
+    // dialog แบบ modal ทำให้ทุกอย่างนอก dialog กดไม่ได้ (รวมถึงหน้าโหลด) → พักคำสั่ง showModal ไว้จนหน้าโหลดปิด
+    const DP = window.HTMLDialogElement && HTMLDialogElement.prototype, showModal = DP && DP.showModal, waiting = [];
+    if (showModal) DP.showModal = function () { if (!waiting.includes(this)) waiting.push(this); };
+
     const t0 = performance.now();
     let loaded = document.readyState === 'complete', done = false;
     const close = () => {
@@ -85,10 +91,12 @@
         clearInterval(timer);
         el.classList.add('is-out');
         document.documentElement.classList.remove('splash-on');
+        if (showModal) { DP.showModal = showModal; waiting.forEach(d => { if (d.isConnected && !d.open) try { showModal.call(d); } catch (e) {} }); }
         setTimeout(() => el.remove(), 450);
     };
-    const maybe = () => { if (loaded && performance.now() - t0 >= MIN_MS) close(); };
-    addEventListener('load', () => { loaded = true; setTimeout(maybe, Math.max(0, MIN_MS - (performance.now() - t0))); });
+    // ตัวจับเวลาอาจตื่นก่อนเวลาเล็กน้อย → ถ้ายังไม่ครบให้นัดใหม่ (ไม่หลุดไปรอถึง MAX_MS)
+    const maybe = () => { if (!loaded || done) return; const left = MIN_MS - (performance.now() - t0); if (left <= 0) close(); else setTimeout(maybe, left + 20); };
+    if (loaded) maybe(); else addEventListener('load', () => { loaded = true; maybe(); });
     setTimeout(close, MAX_MS);
     el.addEventListener('click', close);
 })();

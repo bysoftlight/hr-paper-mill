@@ -64,6 +64,7 @@ const JPG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP/////////////////////
     const errors = [];
     async function open(opts = {}) {
         const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 860 }, deviceScaleFactor: 1, reducedMotion: opts.reduced ? 'reduce' : 'no-preference', storageState: opts.state });
+        await ctx.addInitScript(() => { try { sessionStorage.setItem('hrpm-splash', 'skip'); } catch (e) {} }); // ข้ามหน้าโหลด (js/splash.js)
         if (!opts.noClaude) { await ctx.exposeFunction('__fakeTool', (t, i) => { try { return fakeTool(t, i); } catch (e) { return { __error: e.message }; } }); await ctx.addInitScript(INIT_CLAUDE); }
         const page = await ctx.newPage();
         const tag = opts.tag || '';

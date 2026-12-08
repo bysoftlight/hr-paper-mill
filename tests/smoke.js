@@ -163,7 +163,7 @@ const results = [];
 async function run(label, ctxOpts) {
     const browser = await chromium.launch();
     const ctx = await browser.newContext(Object.assign({ locale: 'th-TH', timezoneId: 'Asia/Bangkok', serviceWorkers: 'block', permissions: [] }, ctxOpts));
-    await ctx.addInitScript(() => { try { sessionStorage.setItem('hrpm-splash', '1'); } catch (e) {} }); // ข้ามหน้าโหลด (js/splash.js) ให้ภาพทดสอบเห็นหน้าจริง
+    await ctx.addInitScript(() => { try { sessionStorage.setItem('hrpm-splash', 'skip'); } catch (e) {} }); // ข้ามหน้าโหลด (js/splash.js) ให้ภาพทดสอบเห็นหน้าจริง
     const unmocked = new Set();
     let cur = 'init';
     const issues = [];
