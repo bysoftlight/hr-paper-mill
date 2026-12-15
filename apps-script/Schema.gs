@@ -147,8 +147,13 @@ function fmtDate_(d, pattern) {
 
 // ช่วงใช้สิทธิ์ของรหัส (v3.48): วันเริ่มส่ง/วันหมดอายุ เก็บเป็น yyyy-MM-dd (เวลาไทย)
 // รับได้ทั้งค่า Date ของชีต, "2027-01-01", "1/1/2570" หรือ "01/01/2027" (ปี พ.ศ. แปลงเป็น ค.ศ.) · อ่านไม่ออก = ว่าง (ไม่จำกัด)
-function dayKey_(v) {
-  if (v instanceof Date) return isNaN(v) ? '' : fmtDate_(v);
+// edge: 'start' | 'end' → ยอมให้กรอกแค่ปี (เช่น 2569) = 1 ม.ค. / 31 ธ.ค. ของปีนั้น
+function dayKey_(v, edge) {
+  if (v instanceof Date) {
+    if (isNaN(v)) return '';
+    const k = fmtDate_(v), y = +k.slice(0, 4); // ชีตแปลง 31/12/2569 เป็นวันที่ ค.ศ. 2569 → แปลงกลับเป็น พ.ศ.
+    return y > 2400 ? (y - 543) + k.slice(4) : k;
+  }
   const s = String(v === null || v === undefined ? '' : v).trim();
   if (!s) return '';
   const p2 = n => (n < 10 ? '0' : '') + n;
@@ -158,7 +163,9 @@ function dayKey_(v) {
     const t = new Date(Date.UTC(y, m - 1, d));
     return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d ? y + '-' + p2(m) + '-' + p2(d) : '';
   };
-  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  let m = s.match(/^(\d{4})(?:\.0+)?$/);
+  if (m) return edge === 'end' ? ok(m[1], 12, 31) : edge === 'start' ? ok(m[1], 1, 1) : '';
+  m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
   if (m) return ok(m[1], m[2], m[3]);
   m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
   return m ? ok(m[3], m[2], m[1]) : '';

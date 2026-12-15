@@ -205,7 +205,7 @@ function readParticipants_(unscoped, withDeleted) {
       deletedAt: toDate_(r[UCOL.DELETED_AT]), deletedBy: String(r[UCOL.DELETED_BY] || ''), deleteReason: String(r[UCOL.DELETE_REASON] || ''),
       prevActive: String(r[UCOL.PREV_ACTIVE] || '').toUpperCase() !== 'FALSE',
       seq: plain_(r[UCOL.SEQ] === undefined ? '' : r[UCOL.SEQ]).trim(), caretaker: plain_(r[UCOL.CARETAKER] || '').trim(), products: productsList_(r[UCOL.PRODUCTS]),
-      validFrom: dayKey_(r[UCOL.VALID_FROM]), validUntil: dayKey_(r[UCOL.VALID_UNTIL])
+      validFrom: dayKey_(r[UCOL.VALID_FROM], 'start'), validUntil: dayKey_(r[UCOL.VALID_UNTIL], 'end')
     };
   }).filter(p => p && (withDeleted || !p.deletedAt));
   return unscoped || !SCOPE_ORG_ ? list : list.filter(p => p.org === SCOPE_ORG_);
