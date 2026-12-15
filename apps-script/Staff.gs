@@ -79,6 +79,9 @@ function handleStaffRequest_(req) {
     case 'staff.participants.save':
       requirePerm_(staff, 'participants.edit');
       return staffParticipantSave_(req, staff, ua);
+    case 'staff.participants.validity':
+      requirePerm_(staff, 'participants.edit');
+      return staffParticipantsValidity_(req, staff, ua);
     case 'staff.participants.delete':
       requirePerm_(staff, 'participants.delete');
       return staffParticipantDelete_(req, staff, ua);
@@ -201,7 +204,8 @@ function readParticipants_(unscoped, withDeleted) {
       org: String(r[UCOL.ORG] || '').trim(),
       deletedAt: toDate_(r[UCOL.DELETED_AT]), deletedBy: String(r[UCOL.DELETED_BY] || ''), deleteReason: String(r[UCOL.DELETE_REASON] || ''),
       prevActive: String(r[UCOL.PREV_ACTIVE] || '').toUpperCase() !== 'FALSE',
-      seq: plain_(r[UCOL.SEQ] === undefined ? '' : r[UCOL.SEQ]).trim(), caretaker: plain_(r[UCOL.CARETAKER] || '').trim(), products: productsList_(r[UCOL.PRODUCTS])
+      seq: plain_(r[UCOL.SEQ] === undefined ? '' : r[UCOL.SEQ]).trim(), caretaker: plain_(r[UCOL.CARETAKER] || '').trim(), products: productsList_(r[UCOL.PRODUCTS]),
+      validFrom: dayKey_(r[UCOL.VALID_FROM]), validUntil: dayKey_(r[UCOL.VALID_UNTIL])
     };
   }).filter(p => p && (withDeleted || !p.deletedAt));
   return unscoped || !SCOPE_ORG_ ? list : list.filter(p => p.org === SCOPE_ORG_);
@@ -388,7 +392,8 @@ function staffOverview_(dateArg) {
   const today = fmtDate_(now);
   const month = today.slice(0, 7);
   const allParticipants = readParticipants_();
-  const participants = allParticipants.filter(p => p.active);
+  // นับเฉพาะรหัสที่อยู่ในช่วงใช้สิทธิ์ของวันนั้น (รหัสปีหน้าที่ยังไม่เริ่ม/รหัสที่หมดอายุ ไม่นับเป็น "ยังไม่ส่ง" และไม่ได้รับแจ้งเตือน)
+  const participants = allParticipants.filter(p => p.active && !validityOf_(p.validFrom, p.validUntil, today));
   const records = readRecords_(allParticipants).filter(r => r.status === 'active');
 
   const todayRecs = records.filter(r => r.date === today);
@@ -628,6 +633,8 @@ function staffParticipantsList_() {
     return {
       id: p.id, name: p.name, status: p.status, pic: p.pic, picRaw: p.picRaw, site: p.site, siteLat: p.siteLat, siteLng: p.siteLng,
       phone: p.phone, active: p.active, note: p.note, updatedBy: p.updatedBy, updatedAt: p.updatedAt ? p.updatedAt.getTime() : null,
+      seq: p.seq, caretaker: p.caretaker, products: p.products, // หน้าบัญชี (v3.46) — ต้องส่งมาด้วย ไม่งั้นฟอร์มแก้ไขเปิดมาว่างและบันทึกทับค่าเดิม
+      validFrom: p.validFrom, validUntil: p.validUntil, validity: validityOf_(p.validFrom, p.validUntil, today),
       monthCount: s.month || 0, monthAgent: s.monthAgent || 0, yearCount: s.year || 0, anomaliesMonth: s.anomalies || 0,
       reportedToday: !!s.today, lastReport: s.last ? s.last.getTime() : null, lastLat: s.lastLat, lastLng: s.lastLng
     };
@@ -642,6 +649,9 @@ function staffParticipantSave_(req, staff, ua) {
   if (!String(p.name || '').trim()) fail_('INVALID', 'กรุณากรอกชื่อ-สกุล');
   const siteLat = num_(p.siteLat), siteLng = num_(p.siteLng);
   if ((siteLat === null) !== (siteLng === null)) fail_('INVALID', 'กรุณากรอกพิกัดจุดขายให้ครบทั้งสองช่อง หรือเว้นว่างทั้งคู่');
+  const vFrom = p.validFrom === undefined ? undefined : validDay_(p.validFrom, 'วันเริ่มส่งรายงาน');
+  const vUntil = p.validUntil === undefined ? undefined : validDay_(p.validUntil, 'วันหมดอายุ');
+  if (vFrom && vUntil && vFrom > vUntil) fail_('INVALID', 'วันหมดอายุต้องไม่ก่อนวันเริ่มส่งรายงาน');
 
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
@@ -653,6 +663,10 @@ function staffParticipantSave_(req, staff, ua) {
     const existing = isNew ? null : all.filter(x => x.id === oldId && !x.deletedAt && (!SCOPE_ORG_ || x.org === SCOPE_ORG_))[0];
     if (isNew && SCOPE_ORG_ && typeof orgSeatCheck_ === 'function') orgSeatCheck_(SCOPE_ORG_, 'participants', all.filter(x => !x.deletedAt));
     if (!isNew && !existing) fail_('INVALID', 'ไม่พบผู้ใช้สิทธิ์นี้ (อาจถูกลบหรือเปลี่ยนรหัสไปแล้ว) กรุณารีเฟรชข้อมูล');
+    // ช่วงใช้สิทธิ์ (คอลัมน์ U–V) — หน้าเว็บรุ่นเก่าที่ไม่ส่งมา = คงค่าเดิม · ตรวจก่อนเขียนอะไรลงชีต
+    const vf = vFrom === undefined ? (existing ? existing.validFrom : '') : vFrom;
+    const vu = vUntil === undefined ? (existing ? existing.validUntil : '') : vUntil;
+    if (vf && vu && vf > vu) fail_('INVALID', 'วันหมดอายุต้องไม่ก่อนวันเริ่มส่งรายงาน');
     // รหัสห้ามซ้ำกับผู้ใช้สิทธิ์คนอื่น
     const clash = all.filter(x => x.id === id && x !== existing)[0];
     if (clash && clash.deletedAt) fail_('INVALID', 'รหัส ' + id + ' อยู่ในถังขยะ (ลบเมื่อ ' + fmtDate_(clash.deletedAt) + ') — กู้คืนได้ที่ ผู้ใช้สิทธิ์ › ถังขยะ หรือใช้รหัสอื่น');
@@ -680,12 +694,14 @@ function staffParticipantSave_(req, staff, ua) {
     // เก็บเป็นข้อความ: กันชีตแปลง "01" → 1 หรือ "3/1" → วันที่
     xr.setNumberFormat('@');
     xr.setValues([extra]);
+    writeValidity_(sh, isNew ? sh.getLastRow() : existing.row, vf, vu);
     // เปลี่ยนรหัส: ย้ายประวัติรายงานทั้งหมดไปรหัสใหม่
     const moved = renaming ? renameRecordsUser_(oldId, id) : 0;
 
     const changes = {};
     if (existing) {
-      [['name', 'name'], ['status', 'status'], ['site', 'site'], ['phone', 'phone'], ['active', 'active'], ['siteLat', 'siteLat'], ['siteLng', 'siteLng'], ['seq'], ['caretaker'], ['products']].forEach(([k]) => {
+      [['name', 'name'], ['status', 'status'], ['site', 'site'], ['phone', 'phone'], ['active', 'active'], ['siteLat', 'siteLat'], ['siteLng', 'siteLng'], ['seq'], ['caretaker'], ['products'], ['validFrom'], ['validUntil']].forEach(([k]) => {
+        if (k === 'validFrom' || k === 'validUntil') { const nv = k === 'validFrom' ? vf : vu; if ((existing[k] || '') !== (nv || '')) changes[k] = [existing[k] || '', nv || '']; return; }
         const nv = k === 'active' ? values[UCOL.ACTIVE] : k === 'siteLat' ? siteLat : k === 'siteLng' ? siteLng : k === 'seq' ? plain_(extra[0]) : k === 'caretaker' ? plain_(extra[1]) : k === 'products' ? plain_(extra[2]) : String(p[k] || '');
         if (k === 'products') { if ((existing.products || []).join(', ') !== nv) changes.products = [(existing.products || []).join(', '), nv]; return; }
         if (String(existing[k] === null ? '' : existing[k]) !== String(nv === null ? '' : nv)) changes[k] = [existing[k], nv];
@@ -696,6 +712,43 @@ function staffParticipantSave_(req, staff, ua) {
     log_(staff, isNew ? 'participants.create' : renaming ? 'participants.rename' : 'participants.update', id + ' ' + p.name,
       isNew ? { site: p.site, pic: req.photo ? 'อัปโหลดรูป' : '' } : changes, ua);
     return { success: true, picRaw: picRaw, id: id, recordsMoved: moved };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// วันที่จากหน้าเว็บ ("" = ไม่จำกัด) → yyyy-MM-dd หรือแจ้งข้อผิดพลาด
+function validDay_(v, label) {
+  if (v === null || String(v).trim() === '') return '';
+  const k = dayKey_(v);
+  if (!k) fail_('INVALID', label + 'ไม่ถูกต้อง');
+  return k;
+}
+// เขียนช่วงใช้สิทธิ์เป็นข้อความ yyyy-MM-dd (กันชีตแปลงรูปแบบ) และเติมหัวคอลัมน์ให้แผ่นงานเดิม
+function writeValidity_(sh, row, from, until) {
+  if (sh.getLastColumn() < UCOL.VALID_UNTIL + 1) [UCOL.VALID_FROM, UCOL.VALID_UNTIL].forEach(c => ensureHeader_(sh, c, U_HEADERS[c]));
+  const r = sh.getRange(row, UCOL.VALID_FROM + 1, 1, 2);
+  r.setNumberFormat('@');
+  r.setValues([[from || '', until || '']]);
+}
+
+// ตั้งช่วงใช้สิทธิ์ให้หลายรหัสพร้อมกัน (เช่น รหัสปี 2570 ทั้งหมด: 1 ม.ค. – 31 ธ.ค. 2570)
+function staffParticipantsValidity_(req, staff, ua) {
+  const ids = (Array.isArray(req.ids) ? req.ids : []).map(x => String(x || '').trim().toUpperCase()).filter(x => /^[A-Z0-9]{6}$/.test(x));
+  if (!ids.length) fail_('INVALID', 'กรุณาเลือกผู้ใช้สิทธิ์อย่างน้อย 1 คน');
+  if (ids.length > 2000) fail_('INVALID', 'เลือกได้ไม่เกิน 2,000 คนต่อครั้ง');
+  const from = validDay_(req.validFrom, 'วันเริ่มส่งรายงาน'), until = validDay_(req.validUntil, 'วันหมดอายุ');
+  if (from && until && from > until) fail_('INVALID', 'วันหมดอายุต้องไม่ก่อนวันเริ่มส่งรายงาน');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const sh = sheet_(SHEET.USERS);
+    const want = {}; ids.forEach(id => { want[id] = 1; });
+    const hit = readParticipants_().filter(p => want[p.id]); // อยู่ในขอบเขตองค์กรของผู้เรียก และไม่อยู่ในถังขยะ
+    if (!hit.length) fail_('INVALID', 'ไม่พบผู้ใช้สิทธิ์ที่เลือก กรุณารีเฟรชข้อมูล');
+    hit.forEach(p => writeValidity_(sh, p.row, from, until));
+    log_(staff, 'participants.validity', hit.length + ' คน', { from: from, until: until, ids: hit.map(p => p.id).slice(0, 200).join(', ') }, ua);
+    return { success: true, updated: hit.length, validFrom: from, validUntil: until };
   } finally {
     lock.releaseLock();
   }

@@ -139,7 +139,7 @@
       <div>
         <span class="sheet-tag"><svg class="ic ic-16" aria-hidden="true"><use href="#i-alert"/></svg> ต้องอ่านก่อนใช้งาน</span>
         <h2 id="rulesTitle">ข้อปฏิบัติในการใช้สิทธิ์มาตรา 35</h2>
-        <p id="rulesDesc">ประจำปี 2569 · โปรดอ่านให้ครบทุกข้อ</p>
+        <p id="rulesDesc"><span data-entitle-year="rules">ประจำปี 2569</span> · โปรดอ่านให้ครบทุกข้อ</p>
       </div>
       <button type="button" class="icon-btn" data-close aria-label="ปิด" id="rulesClose" hidden><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
@@ -201,6 +201,7 @@
             <ul class="set-list">
               <li class="set-row info-row"><span class="set-icon tone-green" aria-hidden="true"><svg class="ic"><use href="#i-check-circle"/></svg></span><span class="set-text"><small>สถานะ</small><b class="info-val"><span class="chip" data-info="state">&nbsp;</span></b></span></li>
               <li class="set-row info-row"><span class="set-icon tone-purple" aria-hidden="true"><svg class="ic"><use href="#i-tag"/></svg></span><span class="set-text"><small>การใช้สิทธิ์</small><b class="info-val" data-info="status">&nbsp;</b></span></li>
+              <li class="set-row info-row" data-info="periodRow" hidden><span class="set-icon tone-blue" aria-hidden="true"><svg class="ic"><use href="#i-calendar"/></svg></span><span class="set-text"><small>ช่วงส่งรายงานของรหัส</small><b class="info-val" data-info="period" data-no-i18n>&nbsp;</b></span></li>
               <li class="set-row info-row"><span class="set-icon tone-amber" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="set-text"><small>สถานที่ขาย</small><b class="info-val" data-info="site">&nbsp;</b><a class="info-link" data-info="map" href="#" target="_blank" rel="noopener" hidden>ดูแผนที่ <svg class="ic ic-16" aria-hidden="true"><use href="#i-external"/></svg></a></span></li>
               <li class="set-row info-row"><span class="set-icon tone-teal" aria-hidden="true"><svg class="ic"><use href="#i-box"/></svg></span><span class="set-text"><small>สินค้า</small><span class="info-chips" data-info="products"></span></span></li>
             </ul>
@@ -366,7 +367,7 @@
   <div id="loginView" class="login">
     <section class="login-intro" aria-labelledby="loginTitle">
       <div class="brand"><img class="logo" src="img/logo.png?v=3.47.1" alt="" width="36" height="36"><span>HR Paper Mill</span></div>
-      <p class="eyebrow">โครงการใช้สิทธิ์สัมปทานผู้พิการตามมาตรา 35 · ปี 2569</p>
+      <p class="eyebrow">โครงการใช้สิทธิ์สัมปทานผู้พิการตามมาตรา 35 · <span data-entitle-year="short">ปี 2569</span></p>
       <h1 id="loginTitle">รายงานการขายประจำวัน<br>ส่งได้ในไม่กี่ขั้นตอน</h1>
       <ol class="intro-steps">
         <li><span class="mono">1</span><div><b>ยืนยันตำแหน่ง</b><small>ระบบอ่านพิกัด GPS ให้อัตโนมัติ</small></div></li>
@@ -486,6 +487,10 @@
         </div>
 
         <div class="area-main stack">
+          <div class="banner banner-warn" id="validityBanner" role="status" hidden>
+            <svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>
+            <div><b id="validityTitle"></b><span id="validityText"></span></div>
+          </div>
           <div class="banner banner-ok" id="todayBanner" role="status" hidden>
             <svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg>
             <div><b>วันนี้ส่งแล้ว เวลา <span class="mono" id="todayTime"></span></b>ระบบรับรายงานวันละหนึ่งครั้ง ส่งครั้งถัดไปได้พรุ่งนี้</div>

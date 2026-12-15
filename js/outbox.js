@@ -60,7 +60,7 @@ const Outbox = (() => {
                 if (res && res.success) {
                     await remove(item.id);
                     results.push({ item, sent: true, res });
-                } else if (res && /วันนี้ไปแล้ว|ไม่พบรหัส|ปิดใช้งาน|ไฟล์ภาพใหญ่/.test(res.message || '')) {
+                } else if (res && (res.code === 'EXPIRED' || res.code === 'NOT_STARTED' || /วันนี้ไปแล้ว|ไม่พบรหัส|ปิดใช้งาน|ไฟล์ภาพใหญ่/.test(res.message || ''))) {
                     await remove(item.id); // ส่งซ้ำไม่ได้แน่นอน: เอาออกจากคิว แล้วแจ้งผู้ใช้
                     results.push({ item, rejected: true, res });
                 } else {

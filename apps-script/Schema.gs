@@ -6,8 +6,8 @@ const SHEET = { USERS: 'Users', RECORDS: 'Records', STAFF: 'Staff', LOGS: 'Logs'
 // Users: ผู้ใช้สิทธิ์ (A–D เดิม)
 // DELETED_AT…PREV_ACTIVE = ถังขยะ: ลบแล้วกู้คืนได้ภายใน PARTICIPANT_TRASH_DAYS วัน (ระหว่างนั้นเข้าสู่ระบบไม่ได้ · รหัสยังถูกจองไว้)
 // SEQ…PRODUCTS (v3.46) = ข้อมูลที่แสดงในหน้าบัญชีของผู้ใช้สิทธิ์: ลำดับที่ในโครงการ · ชื่อผู้ดูแล · สินค้าที่ขาย (คั่นด้วย ,)
-const UCOL = { ID: 0, NAME: 1, STATUS: 2, PIC: 3, SITE: 4, SITE_LAT: 5, SITE_LNG: 6, PHONE: 7, ACTIVE: 8, NOTE: 9, UPDATED_AT: 10, UPDATED_BY: 11, ORG: 12, DELETED_AT: 13, DELETED_BY: 14, DELETE_REASON: 15, PREV_ACTIVE: 16, SEQ: 17, CARETAKER: 18, PRODUCTS: 19 };
-const U_HEADERS = ['user_id', 'full_name', 'entitlement', 'photo', 'site', 'site_lat', 'site_lng', 'phone', 'active', 'note', 'updated_at', 'updated_by', 'org_id', 'deleted_at', 'deleted_by', 'delete_reason', 'prev_active', 'seq_no', 'caretaker_name', 'products'];
+const UCOL = { ID: 0, NAME: 1, STATUS: 2, PIC: 3, SITE: 4, SITE_LAT: 5, SITE_LNG: 6, PHONE: 7, ACTIVE: 8, NOTE: 9, UPDATED_AT: 10, UPDATED_BY: 11, ORG: 12, DELETED_AT: 13, DELETED_BY: 14, DELETE_REASON: 15, PREV_ACTIVE: 16, SEQ: 17, CARETAKER: 18, PRODUCTS: 19, VALID_FROM: 20, VALID_UNTIL: 21 };
+const U_HEADERS = ['user_id', 'full_name', 'entitlement', 'photo', 'site', 'site_lat', 'site_lng', 'phone', 'active', 'note', 'updated_at', 'updated_by', 'org_id', 'deleted_at', 'deleted_by', 'delete_reason', 'prev_active', 'seq_no', 'caretaker_name', 'products', 'valid_from', 'valid_until'];
 const PARTICIPANT_TRASH_DAYS = 30;
 
 // Records: รายงานการขาย (A–J เดิม)
@@ -143,6 +143,37 @@ function fmtDate_(d, pattern) {
   const p2 = n => (n < 10 ? '0' : '') + n;
   return pattern === 'HH:mm' ? p2(b.getUTCHours()) + ':' + p2(b.getUTCMinutes())
     : b.getUTCFullYear() + '-' + p2(b.getUTCMonth() + 1) + '-' + p2(b.getUTCDate());
+}
+
+// ช่วงใช้สิทธิ์ของรหัส (v3.48): วันเริ่มส่ง/วันหมดอายุ เก็บเป็น yyyy-MM-dd (เวลาไทย)
+// รับได้ทั้งค่า Date ของชีต, "2027-01-01", "1/1/2570" หรือ "01/01/2027" (ปี พ.ศ. แปลงเป็น ค.ศ.) · อ่านไม่ออก = ว่าง (ไม่จำกัด)
+function dayKey_(v) {
+  if (v instanceof Date) return isNaN(v) ? '' : fmtDate_(v);
+  const s = String(v === null || v === undefined ? '' : v).trim();
+  if (!s) return '';
+  const p2 = n => (n < 10 ? '0' : '') + n;
+  const ok = (y, m, d) => {
+    y = +y; m = +m; d = +d;
+    if (y > 2400) y -= 543;
+    const t = new Date(Date.UTC(y, m - 1, d));
+    return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d ? y + '-' + p2(m) + '-' + p2(d) : '';
+  };
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return ok(m[1], m[2], m[3]);
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  return m ? ok(m[3], m[2], m[1]) : '';
+}
+// สถานะของรหัส ณ วันที่ day (yyyy-MM-dd): '' = ส่งได้ · 'not_started' = ยังไม่ถึงวันเริ่ม · 'expired' = เลยวันหมดอายุ
+function validityOf_(from, until, day) {
+  if (from && day < from) return 'not_started';
+  if (until && day > until) return 'expired';
+  return '';
+}
+const TH_MONTHS_SHORT_ = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const thDay_ = k => k ? +k.slice(8, 10) + ' ' + TH_MONTHS_SHORT_[+k.slice(5, 7) - 1] + ' ' + (+k.slice(0, 4) + 543) : '';
+function validityMsg_(state, from, until) {
+  return state === 'not_started' ? 'รหัสนี้ส่งรายงานได้ตั้งแต่ ' + thDay_(from) + ' เป็นต้นไป'
+    : state === 'expired' ? 'รหัสนี้หมดอายุแล้วเมื่อ ' + thDay_(until) + ' กรุณาใช้รหัสของปีปัจจุบัน หรือติดต่อเจ้าหน้าที่' : '';
 }
 
 function toDate_(v, fallbackDateStr) {
