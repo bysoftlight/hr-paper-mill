@@ -91,6 +91,7 @@ VIEWS.overview = {
         // ยังไม่มีผู้ใช้สิทธิ์ (เช่น องค์กรใหม่ที่ยังไม่ได้ย้ายผู้ใช้เข้า): บอกให้ชัด แทนตัวเลข 0 ทั้งหน้า
         const empty = !k.participants && !k.reportedToday && !(d.anomalies || []).length;
         $('overviewView').querySelector('.ov-grid').hidden = empty;
+        $('ovWidgets').hidden = empty || !d.widgets;
         $('ovDates').hidden = empty;
         if (empty) {
             const org = ST.sub && ST.sub.org ? ST.sub.org.name : '';
@@ -147,6 +148,7 @@ VIEWS.overview = {
         });
         $('ovTrend').ondblclick = () => { const a = $('ovTrend').querySelector('.chart-bar.is-active'); if (a) { const i = [...a.parentNode.children].indexOf(a); VIEWS.records.openWith({ period: 'day', day: t[i].date }); } };
 
+        this.renderWidgets();
         this.renderCompare();
         this.renderGauge();
         this.renderHours();
@@ -312,6 +314,85 @@ VIEWS.overview = {
         const ids = ps.filter(p => (p.site || 'ไม่ระบุจุดขาย') === x.site).map(p => p.id);
         if (ids.length) VIEWS.records.openWith({ period: 'month', userIds: ids });
         else VIEWS.records.openWith({ period: 'month' });
+    },
+
+    // วิดเจ็ตภาพรวมรายงาน: วัน (วงแหวน) · เดือน (แท่งรายวัน) · ปี (12 เดือน) · ปฏิทินการส่ง
+    renderWidgets() {
+        const d = this.data, w = d.widgets, k = d.kpi, W = this.words(), el = $('ovWidgets');
+        if (!w) { el.hidden = true; return; }
+        // ข้อความในวิดเจ็ตสร้างตามภาษาเอง (ตัวเลขปนข้อความ แปลทีละคำไม่ได้) → data-no-i18n
+        const en = document.documentElement.lang === 'en', L = (th, e) => (en ? e : th);
+        const pct = (a, b) => (b ? Math.min(100, Math.round(a / b * 100)) : 0);
+        const tone = r => (r >= 100 ? 'full' : r >= 70 ? 'good' : r > 0 ? 'part' : 'none');
+        const [yy, mm] = d.today.split('-').map(Number), mIdx = mm - 1, yr = en ? yy : yy + 543;
+        const mName = (i, short) => (en ? new Date(2000, i, 1).toLocaleDateString('en-GB', { month: short ? 'short' : 'long' }) : (short ? MONTHS_SHORT : MONTHS)[i]);
+        const n = v => (en ? Number(v || 0).toLocaleString('en-US') : fmtNum(v));
+        const dayWord = en ? (W.day === 'วันนี้' ? 'today' : W.day === 'เมื่อวาน' ? 'yesterday' : 'that day') : W.day;
+
+        // วัน: วงแหวน % คนที่ส่งแล้ว
+        const dayRate = pct(k.reportedToday, k.participants), C = 2 * Math.PI * 30;
+        const ring = `<svg class="wg-ring" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" class="wg-ring-track"/>${dayRate ? `<circle cx="36" cy="36" r="30" class="wg-ring-fill" stroke-dasharray="${(C * dayRate / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 36 36)"/>` : ''}</svg>`;
+        const day = `<button type="button" class="wg wg-day is-band" data-wg="today" aria-label="${L(`รายงาน${W.day}: ส่งแล้ว ${k.reportedToday} จาก ${k.participants} คน`, `Reports ${dayWord}: ${k.reportedToday} of ${k.participants} people reported`)}">
+            <span class="wg-head"><small>${L('รายงาน' + W.day, 'Reports ' + dayWord)}</small></span>
+            <span class="wg-hero"><span class="wg-big">${n(dayRate)}<em>%</em></span><span class="wg-ringbox">${ring}<span class="wg-ring-label"><b>${n(k.reportedToday)}</b><small>/${n(k.participants)}</small></span></span></span>
+            <span class="wg-stats"><span><small>${L('ส่งแล้ว', 'Reported')}</small><b>${n(k.reportedToday)}</b></span><span><small>${L('ยังไม่ส่ง', 'Missing')}</small><b>${n(k.missingToday)}</b></span><span><small>${L('ตัวแทน', 'By agent')}</small><b>${n(k.agentToday)}</b></span></span>
+          </button>`;
+
+        // เดือน: จำนวนรายงาน + เทียบช่วงเดียวกันเดือนก่อน + แท่งจำนวนคนที่ส่งรายวัน
+        const cmp = d.compare && d.compare.totals, prev = cmp ? cmp.previousSamePeriod : 0, cur = k.monthRecords;
+        const diff = prev ? Math.round((cur - prev) / prev * 100) : null;
+        const delta = diff === null ? '' : `<span class="wg-delta ${diff >= 0 ? 'is-up' : 'is-down'}" title="${L('เทียบช่วงเดียวกันเดือนก่อน', 'vs same period last month')}">${icon(diff >= 0 ? 'arrow-up' : 'arrow-down', 'ic-14')}${Math.abs(diff)}%</span>`;
+        const spark = Array.from({ length: w.daysInMonth }, (_, i) => {
+            if (i >= w.days.length) return '<i class="is-future"></i>';
+            const r = pct(w.days[i], w.participants);
+            return `<i class="t-${tone(r)}${i === w.days.length - 1 ? ' is-now' : ''}" style="--h:${Math.max(6, r)}%"></i>`;
+        }).join('');
+        const month = `<button type="button" class="wg wg-month" data-wg="month" aria-label="${L(`${MONTHS[mIdx]}: ${cur} รายการ อัตราการส่ง ${k.monthRate}%`, `${mName(mIdx)}: ${cur} reports, ${k.monthRate}% reporting rate`)}">
+            <span class="wg-head"><small>${mName(mIdx)} ${yr}</small>${delta}</span>
+            <span class="wg-big">${n(cur)}<em> ${L('รายการ', 'reports')}</em></span>
+            <span class="wg-spark" aria-hidden="true">${spark}</span>
+            <span class="wg-foot"><span>${L('อัตราการส่ง', 'Reporting rate')} <b>${n(k.monthRate)}%</b></span><small>${prev ? L('ช่วงเดียวกันเดือนก่อน ', 'Same period last month: ') + n(prev) : L('ไม่มีข้อมูลเดือนก่อน', 'No data last month')}</small></span>
+          </button>`;
+
+        // ปี: 12 เดือน (ระดับในแท่ง = อัตราการส่งของเดือน)
+        const yRate = pct(w.total, w.expectedTotal);
+        const bars = w.months.map((c, i) => {
+            const fut = i > mIdx, r = fut ? 0 : pct(c, w.expected[i]);
+            return `<span class="wg-mbar${fut ? ' is-future' : ''}${i === mIdx ? ' is-now' : ''}${i % 3 === 0 ? ' is-q' : ''}" title="${mName(i, true)} ${yr} · ${n(c)} ${L('รายการ', 'reports')}${fut ? '' : ' · ' + r + '%'}"><i style="--h:${fut ? 0 : Math.max(c ? 4 : 0, r)}%"></i><small>${en ? mName(i, true).slice(0, 3) : MONTHS_SHORT[i].replace(/\./g, '')}</small></span>`;
+        }).join('');
+        const year = `<button type="button" class="wg wg-year" data-wg="year" aria-label="${L(`ปี ${yr}: ${w.total} รายการ อัตราการส่ง ${yRate}%`, `${yr}: ${w.total} reports, ${yRate}% reporting rate`)}">
+            <span class="wg-head"><small>${L('ปี ', 'Year ')}${yr}</small><span class="wg-chip" title="${L('อัตราการส่งทั้งปี', 'Reporting rate this year')}">${n(yRate)}%</span></span>
+            <span class="wg-big">${n(w.total)}<em> ${L('รายการ', 'reports')}</em></span>
+            <span class="wg-months" aria-hidden="true">${bars}</span>
+          </button>`;
+
+        // ปฏิทิน: วงกลมรายวัน สีตามสัดส่วนคนที่ส่ง · แตะเพื่อเปิดรายการของวันนั้น
+        const lead = new Date(yy, mIdx, 1).getDay(), dows = en ? ['S', 'M', 'T', 'W', 'T', 'F', 'S'] : ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+        let cells = dows.map(x => `<span class="wg-dow">${x}</span>`).join('') + '<span class="wg-blank"></span>'.repeat(lead);
+        for (let i = 0; i < w.daysInMonth; i++) {
+            const iso = `${d.today.slice(0, 7)}-${pad2(i + 1)}`;
+            if (i >= w.days.length) { cells += `<span class="wg-day-c is-future">${i + 1}</span>`; continue; }
+            const r = pct(w.days[i], w.participants);
+            const tip = L(`${i + 1} ${mName(mIdx)}: ส่ง ${w.days[i]} จาก ${w.participants} คน (${r}%)`, `${i + 1} ${mName(mIdx)}: ${w.days[i]} of ${w.participants} reported (${r}%)`);
+            cells += `<button type="button" class="wg-day-c t-${tone(r)}${iso === d.today ? ' is-now' : ''}" data-day="${iso}" title="${tip}" aria-label="${tip}">${i + 1}</button>`;
+        }
+        const cal = `<div class="wg wg-cal" role="group" aria-label="${L('ปฏิทินการส่ง', 'Reporting calendar')} ${mName(mIdx)} ${yr}">
+            <span class="wg-head"><small>${L('ปฏิทินการส่ง', 'Reporting calendar')}</small><span class="wg-chip">${mName(mIdx, true)} ${yr}</span></span>
+            <div class="wg-cal-grid">${cells}</div>
+            <span class="wg-legend" aria-hidden="true"><span><i class="t-full"></i>${L('ส่งครบ', 'All')}</span><span><i class="t-good"></i>70%+</span><span><i class="t-part"></i>${L('บางส่วน', 'Some')}</span><span><i class="t-none"></i>${L('ไม่มี', 'None')}</span></span>
+          </div>`;
+
+        el.setAttribute('aria-label', L('ภาพรวมรายงาน วัน เดือน ปี', 'Report overview: day, month, year'));
+        el.innerHTML = `<div class="ov-widgets">${day}${month}${year}${cal}</div>`;
+        el.querySelectorAll('[data-wg]').forEach(b => b.addEventListener('click', () => {
+            haptic(); Analytics.track('widget_drill', { l: b.dataset.wg });
+            if (b.dataset.wg === 'year') VIEWS.records.openWith({ period: 'year', year: yy });
+            else this.drill(b.dataset.wg);
+        }));
+        el.querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => {
+            haptic(); Analytics.track('widget_drill', { l: 'calendar' });
+            VIEWS.records.openWith({ period: 'day', day: b.dataset.day });
+        }));
     },
 
     drill(kind) {
