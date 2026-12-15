@@ -195,9 +195,7 @@
         const lastRow = () => { for (let r = wsh.rows.length - 1; r >= 0; r--) { const row = wsh.rows[r]; if (row && row.some(v => !isEmpty(v))) return r + 1; } return 0; };
         const lastCol = () => { let c = 0; wsh.rows.forEach(row => { if (!row) return; for (let i = row.length - 1; i >= c; i--) if (!isEmpty(row[i])) { c = i + 1; break; } }); return c; };
         const cell = (r, c) => { const row = wsh.rows[r - 1]; return row ? readCell(row[c - 1]) : ''; };
-        // เหมือน Google Sheets: ข้อความตัวเลขที่ขึ้นต้นด้วย 0 ("0625014595") กลายเป็นตัวเลข (เลข 0 หาย) ยกเว้นช่องที่ตั้งรูปแบบเป็นข้อความ '@'
-        const textFmt = wsh.textFmt || (wsh.textFmt = {});
-        const put = (r, c, v) => { if (typeof v === 'string' && /^0\d+$/.test(v) && !textFmt[r + ',' + c]) v = Number(v); while (wsh.rows.length < r) wsh.rows.push([]); const row = wsh.rows[r - 1] || (wsh.rows[r - 1] = []); while (row.length < c - 1) row.push(''); row[c - 1] = writeCell(v); };
+        const put = (r, c, v) => { while (wsh.rows.length < r) wsh.rows.push([]); const row = wsh.rows[r - 1] || (wsh.rows[r - 1] = []); while (row.length < c - 1) row.push(''); row[c - 1] = writeCell(v); };
         const maxCols = () => Math.max(wsh.cols || 26, lastCol());
         const maxRows = () => Math.max(wsh.gridRows || 1000, lastRow());
 
@@ -225,8 +223,7 @@
                 },
                 offset: (dr, dc, nnr, nnc) => range(r + dr, c + dc, nnr || nr, nnc || nc)
             };
-            R.setNumberFormat = f => { for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) { if (f === '@') textFmt[(r + i) + ',' + (c + j)] = 1; else delete textFmt[(r + i) + ',' + (c + j)]; } return R; };
-            ['setNumberFormats', 'setFontWeight', 'setFontWeights', 'setBackground', 'setBackgrounds', 'setFontColor', 'setWrap', 'setHorizontalAlignment', 'setVerticalAlignment',
+            ['setNumberFormat', 'setNumberFormats', 'setFontWeight', 'setFontWeights', 'setBackground', 'setBackgrounds', 'setFontColor', 'setWrap', 'setHorizontalAlignment', 'setVerticalAlignment',
                 'setFontSize', 'setBorder', 'merge', 'setDataValidation', 'setNote', 'protect', 'createFilter', 'setFontFamily', 'setWrapStrategy', 'activate', 'setTextStyle'].forEach(k => { R[k] = () => R; });
             return R;
         }
