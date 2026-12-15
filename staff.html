@@ -26,12 +26,12 @@
   <link rel="preconnect" href="https://script.google.com" crossorigin>
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <!-- เปลี่ยนเลข ?v= ทุกครั้งที่แก้ CSS/JS -->
-  <script src="js/settings.js?v=3.47.1"></script>
-  <link rel="stylesheet" href="css/style.css?v=3.47.1">
-  <link rel="stylesheet" href="css/staff.css?v=3.47.1">
+  <script src="js/settings.js?v=3.48.0"></script>
+  <link rel="stylesheet" href="css/style.css?v=3.48.0">
+  <link rel="stylesheet" href="css/staff.css?v=3.48.0">
 </head>
 <body class="staff">
-  <script src="js/splash.js?v=3.47.1"></script>
+  <script src="js/splash.js?v=3.48.0"></script>
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
@@ -310,6 +310,34 @@
     <div class="sheet-body"><div class="trash-list" id="trashList"></div></div>
   </dialog>
 
+  <dialog id="validityModal" class="sheet" aria-labelledby="pvTitle">
+    <form id="validityForm" class="sheet-form" novalidate>
+      <div class="sheet-head">
+        <div><h2 id="pvTitle">ตั้งช่วงใช้สิทธิ์</h2><p>กำหนดวันเริ่มส่งรายงานและวันหมดอายุให้หลายรหัสพร้อมกัน</p></div>
+        <button type="button" class="icon-btn" data-close aria-label="ปิด"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="sheet-body form-grid-2">
+        <fieldset class="fgroup span-2">
+          <legend>ใช้กับ</legend>
+          <div class="segmented seg-wrap" role="radiogroup" id="pvTarget">
+            <button type="button" role="radio" data-v="prefix" aria-checked="true">รหัสที่ขึ้นต้นด้วย</button>
+            <button type="button" role="radio" data-v="shown" aria-checked="false">รายชื่อที่แสดงในตาราง</button>
+          </div>
+        </fieldset>
+        <label class="field span-2" id="pvPrefixField"><span class="label">ขึ้นต้นด้วย</span><input class="input mono" id="pvPrefix" maxlength="5" autocapitalize="characters" placeholder="เช่น 70"></label>
+        <label class="check span-2"><input type="checkbox" id="pvOnlyEmpty"><span>เฉพาะรหัสที่ยังไม่ได้ตั้งช่วงใช้สิทธิ์</span></label>
+        <div class="field span-2"><span class="chips-row" id="pvYears" role="group" aria-label="ตั้งทั้งปี"></span></div>
+        <label class="field"><span class="label">วันเริ่มส่งรายงาน</span><input type="date" class="input" id="pvFrom"></label>
+        <label class="field"><span class="label">วันหมดอายุของรหัส</span><input type="date" class="input" id="pvUntil"></label>
+        <p class="hint span-2" id="pvCount" aria-live="polite"></p>
+      </div>
+      <div class="sheet-foot foot-row">
+        <button type="button" class="btn btn-outline" data-close>ยกเลิก</button>
+        <button type="submit" class="btn btn-primary" id="pvSave">บันทึก</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="reasonModal" class="alert" aria-labelledby="reasonTitle">
     <form id="reasonForm" novalidate>
       <div class="alert-icon is-bad"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></div>
@@ -376,6 +404,9 @@
         <label class="field"><span class="label">ชื่อผู้ดูแล</span><input class="input" id="pfCaretaker" maxlength="120" placeholder="เว้นว่างถ้าไม่มี"></label>
         <label class="field"><span class="label">การใช้สิทธิ์</span><input class="input" id="pfStatus" maxlength="120" placeholder="เช่น ใช้สิทธิ์ปี 2569"></label>
         <label class="field"><span class="label">เบอร์โทร</span><input class="input" id="pfPhone" inputmode="tel" maxlength="40"></label>
+        <label class="field"><span class="label">วันเริ่มส่งรายงาน</span><input type="date" class="input" id="pfValidFrom" aria-describedby="pfValidHint"></label>
+        <label class="field"><span class="label">วันหมดอายุของรหัส</span><input type="date" class="input" id="pfValidUntil" aria-describedby="pfValidHint"></label>
+        <div class="field span-2 row-actions"><span class="chips-row" id="pfValidYears" role="group" aria-label="ตั้งช่วงใช้สิทธิ์ทั้งปี"></span><small class="muted-text" id="pfValidHint">เว้นว่าง = ไม่จำกัด · นอกช่วงนี้เข้าสู่ระบบดูข้อมูลได้ แต่ส่งรายงานไม่ได้</small></div>
         <label class="field span-2"><span class="label">จุดขาย</span><input class="input" id="pfSite" maxlength="120" list="siteList" placeholder="เช่น ตลาดนัดจตุจักร ล็อค A12"><datalist id="siteList"></datalist></label>
         <label class="field span-2"><span class="label">สินค้าที่ขาย</span><input class="input" id="pfProducts" maxlength="500" placeholder="เช่น ลอตเตอรี่, น้ำดื่ม, ขนมไทย"><small class="hint">คั่นแต่ละรายการด้วยเครื่องหมายจุลภาค ( , )</small></label>
         <label class="field"><span class="label">ละติจูดจุดขาย</span><input type="number" step="any" class="input" id="pfLat"></label>
@@ -611,7 +642,7 @@
   <!-- ===== Sign in ===== -->
   <div id="authView" class="login" hidden>
     <section class="login-intro" aria-labelledby="authTitle">
-      <div class="brand"><img class="logo" src="img/logo.png?v=3.47.1" alt="" width="36" height="36"><span>HR Paper Mill</span></div>
+      <div class="brand"><img class="logo" src="img/logo.png?v=3.48.0" alt="" width="36" height="36"><span>HR Paper Mill</span></div>
       <p class="eyebrow">สำหรับเจ้าหน้าที่ HR และผู้ดูแลระบบ</p>
       <h1 id="authTitle">ติดตามรายงานการขาย<br>ของผู้ใช้สิทธิ์ทุกคนในที่เดียว</h1>
       <ol class="intro-steps">
@@ -639,7 +670,7 @@
         </div>
       </div>
       <footer class="login-footer site-foot">
-        <img class="foot-logo" src="img/logo.png?v=3.47.1" alt="" width="28" height="28" aria-hidden="true">
+        <img class="foot-logo" src="img/logo.png?v=3.48.0" alt="" width="28" height="28" aria-hidden="true">
         <nav class="foot-links" aria-label="ลิงก์">
           <a href="./">หน้าผู้ใช้สิทธิ์</a>
           <button type="button" data-problem>แจ้งปัญหา</button>
@@ -672,12 +703,12 @@
   <!-- ===== App ===== -->
   <div id="appContainer" class="app" hidden>
     <header class="topbar">
-      <a class="brand" href="#overview" data-home aria-label="HR Staff — หน้าแรก"><img class="logo" src="img/logo.png?v=3.47.1" alt="" width="36" height="36"><span>HR Staff</span></a>
+      <a class="brand" href="#overview" data-home aria-label="HR Staff — หน้าแรก"><img class="logo" src="img/logo.png?v=3.48.0" alt="" width="36" height="36"><span>HR Staff</span></a>
       <div class="topbar-actions"><span class="live" data-live><span class="live-dot"></span><span data-live-text>อัปเดตสด</span></span></div>
     </header>
 
     <nav class="sidenav" id="sideNav" aria-label="เมนูหลัก">
-      <div class="side-head"><a class="brand" href="#overview" data-home aria-label="HR Staff — หน้าแรก"><img class="logo" src="img/logo.png?v=3.47.1" alt="" width="36" height="36"><span class="brand-text">HR Staff</span></a><button type="button" class="icon-btn side-toggle" data-side-toggle aria-label="ย่อแถบเมนู" title="ย่อแถบเมนู (Ctrl/⌘ + B)"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button></div>
+      <div class="side-head"><a class="brand" href="#overview" data-home aria-label="HR Staff — หน้าแรก"><img class="logo" src="img/logo.png?v=3.48.0" alt="" width="36" height="36"><span class="brand-text">HR Staff</span></a><button type="button" class="icon-btn side-toggle" data-side-toggle aria-label="ย่อแถบเมนู" title="ย่อแถบเมนู (Ctrl/⌘ + B)"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button></div>
       <div class="nav-items">
         <button type="button" class="nav-item" data-tab="overview" data-perm="records.view"><svg class="ic ic-22" aria-hidden="true"><use href="#i-grid"/></svg><span>ภาพรวม</span></button>
         <button type="button" class="nav-item" data-tab="records" data-perm="records.view"><svg class="ic ic-22" aria-hidden="true"><use href="#i-list"/></svg><span>รายงาน</span></button>
@@ -836,6 +867,7 @@
       <div class="view-head view-head-row">
         <div><h2 id="partTitle">ผู้ใช้สิทธิ์</h2><p id="partSub">&nbsp;</p></div>
         <div class="head-actions">
+          <button type="button" class="btn-chip" id="partValidity" data-perm="participants.edit"><svg class="ic ic-16" aria-hidden="true"><use href="#i-calendar"/></svg> ช่วงใช้สิทธิ์</button>
           <button type="button" class="btn-chip" id="partTrash" data-perm="participants.delete"><svg class="ic ic-16" aria-hidden="true"><use href="#i-trash"/></svg> ถังขยะ</button>
           <button type="button" class="btn-chip btn-chip-primary" id="partAdd" data-perm="participants.edit"><svg class="ic ic-16" aria-hidden="true"><use href="#i-plus"/></svg> เพิ่มผู้ใช้สิทธิ์</button>
         </div>
@@ -1173,29 +1205,29 @@
 
   <div id="pdfStage" class="pdf-stage" aria-hidden="true"></div>
 
-  <script src="js/consent.js?v=3.47.1"></script>
-  <script src="js/config.js?v=3.47.1"></script>
-  <script src="js/utils.js?v=3.47.1"></script>
-  <script src="js/glass.js?v=3.47.1"></script>
-  <script src="js/analytics.js?v=3.47.1"></script>
-  <script src="js/api.js?v=3.47.1"></script>
-  <script src="js/charts.js?v=3.47.1"></script>
-  <script src="js/notify.js?v=3.47.1"></script>
-  <script src="js/staff/core.js?v=3.47.1"></script>
-  <script src="js/staff/mapkit.js?v=3.47.1"></script>
-  <script src="js/staff/overview.js?v=3.47.1"></script>
-  <script src="js/staff/records.js?v=3.47.1"></script>
-  <script src="js/staff/participants.js?v=3.47.1"></script>
-  <script src="js/staff/admin.js?v=3.47.1"></script>
-  <script src="js/staff/export.js?v=3.47.1"></script>
-  <script src="js/staff/reports.js?v=3.47.1"></script>
-  <script src="js/staff/analytics.js?v=3.47.1"></script>
-  <script src="js/staff/invoice.js?v=3.47.1"></script>
-  <script src="js/staff/dev.js?v=3.47.1"></script>
-  <script src="js/feedback.js?v=3.47.1"></script>
-  <script src="js/staff/feedback.js?v=3.47.1"></script>
-  <script src="js/inbox.js?v=3.47.1"></script>
-  <script src="js/staff/inbox.js?v=3.47.1"></script>
-  <script src="js/reveal.js?v=3.47.1"></script>
+  <script src="js/consent.js?v=3.48.0"></script>
+  <script src="js/config.js?v=3.48.0"></script>
+  <script src="js/utils.js?v=3.48.0"></script>
+  <script src="js/glass.js?v=3.48.0"></script>
+  <script src="js/analytics.js?v=3.48.0"></script>
+  <script src="js/api.js?v=3.48.0"></script>
+  <script src="js/charts.js?v=3.48.0"></script>
+  <script src="js/notify.js?v=3.48.0"></script>
+  <script src="js/staff/core.js?v=3.48.0"></script>
+  <script src="js/staff/mapkit.js?v=3.48.0"></script>
+  <script src="js/staff/overview.js?v=3.48.0"></script>
+  <script src="js/staff/records.js?v=3.48.0"></script>
+  <script src="js/staff/participants.js?v=3.48.0"></script>
+  <script src="js/staff/admin.js?v=3.48.0"></script>
+  <script src="js/staff/export.js?v=3.48.0"></script>
+  <script src="js/staff/reports.js?v=3.48.0"></script>
+  <script src="js/staff/analytics.js?v=3.48.0"></script>
+  <script src="js/staff/invoice.js?v=3.48.0"></script>
+  <script src="js/staff/dev.js?v=3.48.0"></script>
+  <script src="js/feedback.js?v=3.48.0"></script>
+  <script src="js/staff/feedback.js?v=3.48.0"></script>
+  <script src="js/inbox.js?v=3.48.0"></script>
+  <script src="js/staff/inbox.js?v=3.48.0"></script>
+  <script src="js/reveal.js?v=3.48.0"></script>
 </body>
 </html>

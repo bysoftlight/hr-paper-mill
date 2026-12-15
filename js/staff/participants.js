@@ -18,8 +18,16 @@ const PART_SORT_LABEL = {
 };
 const PART_QUICK = [
     ['active', 'ใช้งานอยู่'], ['missing', 'ยังไม่ส่งวันนี้'], ['agent', 'ตัวแทนใกล้ครบ'],
-    ['nogps', 'ไม่มีพิกัด'], ['inactive', 'ปิดใช้งาน'], ['all', 'ทั้งหมด']
+    ['nogps', 'ไม่มีพิกัด'], ['upcoming', 'ยังไม่ถึงวันเริ่ม'], ['expired', 'รหัสหมดอายุ'], ['inactive', 'ปิดใช้งาน'], ['all', 'ทั้งหมด']
 ];
+// ช่วงใช้สิทธิ์ (v3.48): ข้อความสั้นสำหรับตาราง/รายละเอียด
+const validityText = p => p.validFrom || p.validUntil
+    ? `${p.validFrom ? thDate(p.validFrom) : 'ไม่จำกัด'} – ${p.validUntil ? thDate(p.validUntil) : 'ไม่จำกัด'}` : 'ไม่จำกัด';
+const validityBadge = p => p.validity === 'not_started' ? `<span class="badge is-warn" title="ส่งรายงานได้ตั้งแต่ ${esc(thDate(p.validFrom))}">เริ่ม ${esc(thDate(p.validFrom))}</span>`
+    : p.validity === 'expired' ? `<span class="badge" title="หมดอายุเมื่อ ${esc(thDate(p.validUntil))}">หมดอายุ</span>` : '';
+// ปุ่ม "ทั้งปี 25xx" (ปีนี้ + ปีหน้า) → เติมวันที่ 1 ม.ค. – 31 ธ.ค.
+const yearChips = () => { const y = bkkParts().y; return [y, y + 1].map(v => `<button type="button" class="btn-chip" data-year="${v}">ทั้งปี ${v + 543}</button>`).join('') + '<button type="button" class="btn-chip" data-year="">ไม่จำกัด</button>'; };
+const fillYear = (b, from, until) => { const y = b.dataset.year; $(from).value = y ? `${y}-01-01` : ''; $(until).value = y ? `${y}-12-31` : ''; };
 
 VIEWS.participants = {
     state: 'active', loaded: false, sort: { key: 'name', dir: 1 },
@@ -58,6 +66,20 @@ VIEWS.participants = {
         $('pfId').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); this.updatePicInfo(); this.checkId(); });
         $('pfDelete').addEventListener('click', () => this.remove());
         $('partTrash').addEventListener('click', () => { haptic(); this.openTrash(); });
+        $('pfValidYears').addEventListener('click', e => { const b = e.target.closest('[data-year]'); if (b) fillYear(b, 'pfValidFrom', 'pfValidUntil'); });
+        $('partValidity').addEventListener('click', () => { haptic(); this.openValidity(); });
+        $('pvTarget').addEventListener('click', e => {
+            const b = e.target.closest('[data-v]');
+            if (!b) return;
+            $('pvTarget').querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+            $('pvPrefixField').hidden = b.dataset.v !== 'prefix';
+            this.validityCount();
+        });
+        $('pvPrefix').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); this.validityCount(); });
+        $('pvOnlyEmpty').addEventListener('change', () => this.validityCount());
+        $('pvYears').addEventListener('click', e => { const b = e.target.closest('[data-year]'); if (b) { fillYear(b, 'pvFrom', 'pvUntil'); this.validityCount(); } });
+        ['pvFrom', 'pvUntil'].forEach(id => $(id).addEventListener('change', () => this.validityCount()));
+        $('validityForm').addEventListener('submit', e => { e.preventDefault(); this.saveValidity(); });
         $('trashList').addEventListener('click', e => { const b = e.target.closest('[data-restore]'); if (b) this.restore(b.closest('[data-id]').dataset.id); });
         $('pfName').addEventListener('input', debounce(() => this.previewPic(), 300));
         $('pfPic').addEventListener('input', debounce(() => this.previewPic(), 300));
@@ -84,7 +106,9 @@ VIEWS.participants = {
         const limit = (ST.participantMeta || {}).agentLimit || 10;
         if (state === 'active') return p.active;
         if (state === 'inactive') return !p.active;
-        if (state === 'missing') return p.active && !p.reportedToday;
+        if (state === 'missing') return p.active && !p.validity && !p.reportedToday;
+        if (state === 'upcoming') return p.active && p.validity === 'not_started';
+        if (state === 'expired') return p.active && p.validity === 'expired';
         if (state === 'agent') return p.active && p.monthAgent >= Math.ceil(limit * 0.5);
         if (state === 'nogps') return p.active && (p.siteLat === null || p.siteLat === undefined);
         return true;
@@ -157,11 +181,11 @@ VIEWS.participants = {
             return `<tr data-i="${i}" tabindex="0" aria-label="${esc(p.name)}">
               <td class="td-main"><div class="cell-person">${avatarHtml(p.name, p.pic)}<span><b>${esc(p.name)}</b><small class="mono">${esc(p.id)}${p.phone ? ' · ' + esc(p.phone) : ''}</small></span></div></td>
               <td data-label="จุดขาย">${esc(p.site || '-')}${p.siteLat === null ? ' <span class="badge" title="ยังไม่มีพิกัดจุดขาย">ไม่มีพิกัด</span>' : ''}</td>
-              <td data-label="วันนี้">${!p.active ? '-' : p.reportedToday ? `<span class="badge is-ok">${icon('check')}ส่งแล้ว</span>` : '<span class="badge is-bad">ยังไม่ส่ง</span>'}</td>
+              <td data-label="วันนี้">${!p.active || p.validity ? '-' : p.reportedToday ? `<span class="badge is-ok">${icon('check')}ส่งแล้ว</span>` : '<span class="badge is-bad">ยังไม่ส่ง</span>'}</td>
               <td data-label="เดือนนี้"><span class="mono">${Math.min(p.monthCount, meta.daysSoFar)}/${meta.daysSoFar}</span> <span class="cell-sub">วัน</span>${p.anomaliesMonth ? ` <span class="badge is-bad" title="ตำแหน่งผิดปกติเดือนนี้">${icon('alert')}${p.anomaliesMonth}</span>` : ''}</td>
               <td data-label="ตัวแทน"><span class="fi-side"><span class="mini-meter ${cls}"><i style="width:${Math.min(100, ratio * 100)}%"></i></span><span class="mono">${p.monthAgent}/${meta.agentLimit}</span></span></td>
               <td data-label="ล่าสุด">${p.lastReport ? relTime(p.lastReport) : '-'}</td>
-              <td data-label="สถานะ">${p.active ? '<span class="badge is-ok">ใช้งาน</span>' : '<span class="badge">ปิดใช้งาน</span>'}</td>
+              <td data-label="สถานะ">${!p.active ? '<span class="badge">ปิดใช้งาน</span>' : validityBadge(p) || '<span class="badge is-ok">ใช้งาน</span>'}</td>
               ${editable ? `<td class="td-actions"><div class="row-btns"><button type="button" class="icon-btn" data-edit="${i}" aria-label="แก้ไข ${esc(p.name)}">${icon('edit')}</button></div></td>` : ''}
             </tr>`;
           }).join('')}</tbody></table>`;
@@ -183,7 +207,7 @@ VIEWS.participants = {
         this.calMonth = { y: now.y, m: now.m };
         $('pAvatar').outerHTML = avatarHtml(p.name, p.pic, 'avatar-lg').replace('<div class="avatar', '<div id="pAvatar" class="avatar');
         $('pTitle').textContent = p.name;
-        $('pMeta').innerHTML = `<span class="mono">${esc(p.id)}</span> · ${esc(p.status || 'ผู้ใช้สิทธิ์')}${p.active ? '' : ' · <span class="badge">ปิดใช้งาน</span>'}`;
+        $('pMeta').innerHTML = `<span class="mono">${esc(p.id)}</span> · ${esc(p.status || 'ผู้ใช้สิทธิ์')}${p.active ? (validityBadge(p) ? ' · ' + validityBadge(p) : '') : ' · <span class="badge">ปิดใช้งาน</span>'}`;
         const meta = ST.participantMeta || { daysSoFar: now.d, agentLimit: 10 };
         $('pStats').innerHTML = `
           <div class="kpi ${p.reportedToday ? 'is-ok' : 'is-bad'}"><small>วันนี้</small><b>${p.reportedToday ? 'ส่งแล้ว' : 'ยังไม่ส่ง'}</b></div>
@@ -192,6 +216,7 @@ VIEWS.participants = {
           <div class="kpi"><small>ทั้งปี</small><b>${cnum(p.yearCount)}<span class="of"> รายการ</span></b></div>`;
         Counting.scan($('pStats'));
         $('pKv').innerHTML = [
+            ['ช่วงใช้สิทธิ์', esc(validityText(p))],
             ['ลำดับที่', p.seq ? `<span class="mono">${esc(p.seq)}</span>` : '-'],
             ['ชื่อผู้ดูแล', esc(p.caretaker || '-')],
             ['สินค้าที่ขาย', p.products && p.products.length ? p.products.map(esc).join(', ') : '-'],
@@ -306,6 +331,52 @@ VIEWS.participants = {
         }).join('');
     },
 
+    // ---------- ตั้งช่วงใช้สิทธิ์หลายรหัส ----------
+    async openValidity() {
+        await loadParticipants();
+        const y = bkkParts().y + 1; // ค่าเริ่มต้น: รหัสปีหน้า (เช่น ธ.ค. 2569 → รหัส 70: 1 ม.ค. – 31 ธ.ค. 2570)
+        $('pvYears').innerHTML = yearChips();
+        $('pvPrefix').value = String(y + 543).slice(-2);
+        $('pvFrom').value = `${y}-01-01`; $('pvUntil').value = `${y}-12-31`;
+        $('pvOnlyEmpty').checked = false;
+        $('pvTarget').querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-checked', String(x.dataset.v === 'prefix')));
+        $('pvPrefixField').hidden = false;
+        this.validityCount();
+        showModal('validityModal');
+        $('pvPrefix').focus();
+    },
+
+    validityTargets() {
+        const mode = $('pvTarget').querySelector('[aria-checked="true"]').dataset.v, prefix = $('pvPrefix').value;
+        let list = mode === 'shown' ? this.filtered() : prefix ? (ST.participants || []).filter(p => p.id.startsWith(prefix)) : [];
+        if ($('pvOnlyEmpty').checked) list = list.filter(p => !p.validFrom && !p.validUntil);
+        return list;
+    },
+
+    validityCount() {
+        const list = this.validityTargets(), from = $('pvFrom').value, until = $('pvUntil').value;
+        const bad = from && until && from > until;
+        const range = from || until ? `${from ? thDate(from) : 'ไม่จำกัด'} – ${until ? thDate(until) : 'ไม่จำกัด'}` : 'ไม่จำกัด (ล้างช่วงใช้สิทธิ์)';
+        $('pvCount').className = 'hint span-2' + (bad || !list.length ? ' is-error' : '');
+        $('pvCount').textContent = bad ? 'วันหมดอายุต้องไม่ก่อนวันเริ่มส่งรายงาน'
+            : !list.length ? 'ไม่มีผู้ใช้สิทธิ์ตามเงื่อนไข'
+            : `จะตั้งช่วง ${range} ให้ ${fmtNum(list.length)} คน${list.length <= 3 ? ' (' + list.map(p => p.id).join(', ') + ')' : ''}`;
+        $('pvSave').disabled = !!bad || !list.length;
+        $('pvSave').textContent = list.length && !bad ? `บันทึก ${fmtNum(list.length)} คน` : 'บันทึก';
+    },
+
+    async saveValidity() {
+        const list = this.validityTargets(), from = $('pvFrom').value, until = $('pvUntil').value;
+        if (!list.length || (from && until && from > until)) return;
+        showLoading(true, 'กำลังบันทึก…');
+        const r = await api('staff.participants.validity', { ids: list.map(p => p.id), validFrom: from, validUntil: until });
+        showLoading(false);
+        if (!r.success) return showMessage({ title: 'บันทึกไม่สำเร็จ', text: r.message, tone: 'bad' });
+        $('validityModal').close();
+        toast(`ตั้งช่วงใช้สิทธิ์ให้ ${fmtNum(r.updated)} คนแล้ว`);
+        this.load(true);
+    },
+
     // ---------- ฟอร์ม ----------
     openForm(p) {
         this.editing = p || null;
@@ -329,6 +400,9 @@ VIEWS.participants = {
         this.previewPic();
         $('pfNote').value = p ? p.note : '';
         $('pfActive').checked = p ? p.active : true;
+        $('pfValidYears').innerHTML = yearChips();
+        $('pfValidFrom').value = p ? p.validFrom || '' : '';
+        $('pfValidUntil').value = p ? p.validUntil || '' : '';
         $('pfUseLast').hidden = !p;
         showModal('participantFormModal');
         (p ? $('pfName') : $('pfId')).focus();
@@ -453,8 +527,10 @@ VIEWS.participants = {
             id: $('pfId').value.trim().toUpperCase(), name: $('pfName').value.trim(), status: $('pfStatus').value.trim(),
             phone: $('pfPhone').value.trim(), site: $('pfSite').value.trim(), siteLat: $('pfLat').value, siteLng: $('pfLng').value,
             picRaw: $('pfPic').value.trim(), note: $('pfNote').value.trim(), active: $('pfActive').checked,
-            seq: $('pfSeq').value.trim(), caretaker: $('pfCaretaker').value.trim(), products: $('pfProducts').value.trim()
+            seq: $('pfSeq').value.trim(), caretaker: $('pfCaretaker').value.trim(), products: $('pfProducts').value.trim(),
+            validFrom: $('pfValidFrom').value, validUntil: $('pfValidUntil').value
         };
+        if (data.validFrom && data.validUntil && data.validFrom > data.validUntil) { $('pfValidUntil').focus(); return toast('วันหมดอายุต้องไม่ก่อนวันเริ่มส่งรายงาน'); }
         if (!/^[A-Z0-9]{6}$/.test(data.id)) { $('pfId').focus(); return toast('รหัสต้องเป็นตัวอักษรอังกฤษหรือตัวเลข 6 หลัก'); }
         if (!this.checkId()) { $('pfId').focus(); return toast(`รหัส ${data.id} มีผู้ใช้สิทธิ์คนอื่นใช้อยู่แล้ว`); }
         if (!data.name) { $('pfName').focus(); return toast('กรุณากรอกชื่อ-สกุล'); }

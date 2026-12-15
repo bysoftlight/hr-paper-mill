@@ -40,6 +40,7 @@ const $ = (id) => document.getElementById(id);
 ErrorLog.identify = () => ({ who: CURRENT_USER.id || '', whoName: CURRENT_USER.name || '', role: 'participant' });
 
 window.addEventListener('DOMContentLoaded', () => {
+    renderEntitleYear(); // ปีของโครงการบนหน้าเข้าสู่ระบบ/ข้อปฏิบัติ (ก่อนเข้าสู่ระบบ = ปีปัจจุบัน)
     Analytics.init({ app: 'user', role: 'participant' });
     initDialogs();
     initRules();
@@ -328,6 +329,43 @@ function setupApp(history, cachedAt) {
     Inbox.update();
 }
 
+// ---------- ช่วงใช้สิทธิ์ของรหัส (v3.48) ----------
+// เจ้าหน้าที่กำหนดวันเริ่มส่ง/วันหมดอายุต่อรหัส: นอกช่วงเข้าสู่ระบบดูข้อมูลได้ แต่ส่งรายงานไม่ได้ (เซิร์ฟเวอร์ตรวจซ้ำตอนส่ง)
+const BKK_DAY_FMT = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' });
+const bkkDay = (d = new Date()) => BKK_DAY_FMT.format(d);
+function validityNow(u = CURRENT_USER) {
+    const d = bkkDay();
+    return u && u.validFrom && d < u.validFrom ? 'not_started' : u && u.validUntil && d > u.validUntil ? 'expired' : '';
+}
+const dayLabel = k => new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10), 5))
+    .toLocaleDateString(isEN() ? 'en-GB' : 'th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: 'numeric' });
+function validityCopy(v = validityNow()) {
+    const u = CURRENT_USER;
+    if (v === 'not_started') return isEN()
+        ? { title: `Reporting opens on ${dayLabel(u.validFrom)}`, text: 'You can check your photo and personal details on the Account page now. Contact staff if anything is wrong.', chip: `Starts ${dayLabel(u.validFrom)}` }
+        : { title: `ส่งรายงานได้ตั้งแต่ ${dayLabel(u.validFrom)}`, text: 'ตอนนี้ตรวจรูปและข้อมูลส่วนตัวได้ที่หน้าบัญชี หากข้อมูลไม่ถูกต้องให้ติดต่อเจ้าหน้าที่', chip: `เริ่มส่ง ${dayLabel(u.validFrom)}` };
+    if (v === 'expired') return isEN()
+        ? { title: `This ID expired on ${dayLabel(u.validUntil)}`, text: 'You can still view your history. Sign in with this year’s ID to send reports, or contact staff.', chip: 'ID expired' }
+        : { title: `รหัสนี้หมดอายุแล้วเมื่อ ${dayLabel(u.validUntil)}`, text: 'ยังดูประวัติย้อนหลังได้ หากต้องการส่งรายงาน ให้เข้าสู่ระบบด้วยรหัสของปีปัจจุบัน หรือติดต่อเจ้าหน้าที่', chip: 'รหัสหมดอายุ' };
+    return null;
+}
+// ปีของโครงการบนหน้าเว็บ: ปีของรหัสที่เข้าสู่ระบบ (ยังไม่เข้าสู่ระบบ = ปีปัจจุบัน)
+function renderEntitleYear() {
+    const k = (CURRENT_USER && (CURRENT_USER.validFrom || CURRENT_USER.validUntil)) || bkkDay();
+    const y = +k.slice(0, 4);
+    document.querySelectorAll('[data-entitle-year]').forEach(el => {
+        const rules = el.dataset.entitleYear === 'rules';
+        el.textContent = isEN() ? `Year ${y}` : `${rules ? 'ประจำปี' : 'ปี'} ${y + 543}`;
+        el.dataset.en = `Year ${y}`;
+    });
+}
+function renderValidity() {
+    const c = validityCopy();
+    $('validityBanner').hidden = !c;
+    if (c) { $('validityTitle').textContent = c.title; $('validityText').textContent = c.text; }
+    renderEntitleYear();
+}
+
 function renderUser() {
     if (typeof Prefs !== 'undefined' && Prefs.useAccount && CURRENT_USER.id) Prefs.useAccount('u' + CURRENT_USER.id); // การตั้งค่าของผู้ใช้สิทธิ์คนนี้บนเครื่องนี้
     if (typeof OrgMark !== 'undefined') OrgMark.set(CURRENT_USER.orgInfo || null, { open: () => { haptic(); switchTab('account'); } }); // การ์ดองค์กรในเมนูด้านข้าง
@@ -338,6 +376,8 @@ function renderUser() {
     renderProfileInfo();
     renderMonthSummary();
     loadStampAvatar();
+    renderValidity();
+    updateChecklist();
 }
 
 // หน้าบัญชี: ข้อมูลผู้ใช้สิทธิ์ (ลำดับ · รหัส · ชื่อ · ผู้ดูแล · สถานะ · การใช้สิทธิ์ · สถานที่ขาย · สินค้า)
@@ -371,11 +411,17 @@ function renderProfileInfo() {
         const n = document.createElement('span'); n.className = 'mono'; n.setAttribute('data-no-i18n', ''); n.textContent = ' ' + u.seq;
         el.append(l, n);
     });
-    const active = u.active !== false;
+    const active = u.active !== false, v = validityNow(u);
     document.querySelectorAll('[data-info="state"]').forEach(el => {
         const base = el.dataset.base || (el.dataset.base = el.classList.contains('mc2-state') ? 'mc2-state' : 'chip');
-        el.textContent = active ? 'ใช้งานอยู่' : 'ปิดใช้งาน'; el.className = base + ' ' + (active ? 'is-ok' : 'is-warn');
+        el.textContent = !active ? 'ปิดใช้งาน' : v === 'not_started' ? 'ยังไม่ถึงวันเริ่ม' : v === 'expired' ? 'รหัสหมดอายุ' : 'ใช้งานอยู่';
+        el.className = base + ' ' + (active && !v ? 'is-ok' : 'is-warn');
     });
+    // ช่วงส่งรายงานของรหัส (แสดงเมื่อเจ้าหน้าที่กำหนดไว้)
+    const hasPeriod = !!(u.validFrom || u.validUntil);
+    const anyDay = isEN() ? 'no limit' : 'ไม่จำกัด';
+    document.querySelectorAll('[data-info="periodRow"]').forEach(el => { el.hidden = !hasPeriod; });
+    document.querySelectorAll('[data-info="period"]').forEach(el => { el.textContent = hasPeriod ? `${u.validFrom ? dayLabel(u.validFrom) : anyDay} – ${u.validUntil ? dayLabel(u.validUntil) : anyDay}` : ''; });
     document.querySelectorAll('[data-info="dot"]').forEach(el => el.classList.toggle('is-off', !active));
     // บัตรผู้ใช้สิทธิ์: ผู้ดูแล (ตัดคำในวงเล็บ เช่น "(ภรรยา)" ออก — ชื่อเต็มอยู่ในหน้ารายละเอียด)
     const care = String(u.caretaker || '').trim();
@@ -393,7 +439,9 @@ function renderProfileInfo() {
             const tx = document.createElement('span'); tx.textContent = text; if (raw) tx.setAttribute('data-no-i18n', ''); t.appendChild(tx);
             box.appendChild(t); return t;
         };
-        add(active ? 'ใช้งานอยู่' : 'ปิดใช้งาน', active ? 'ok' : 'off', active ? 'check-circle' : 'x-circle', false);
+        if (!active) add('ปิดใช้งาน', 'off', 'x-circle', false);
+        else if (v) add(v === 'not_started' ? 'ยังไม่ถึงวันเริ่ม' : 'รหัสหมดอายุ', 'warn', 'calendar', false);
+        else add('ใช้งานอยู่', 'ok', 'check-circle', false);
         if (u.seq) { const n = String(u.seq).trim(), t = add(/^\d$/.test(n) ? '0' + n : n, 'seq', 'hash', true); const sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = 'ลำดับที่ '; t.insertBefore(sr, t.lastChild); }
         if (u.status) add(String(u.status).replace(/\s*\(มาตรา\s*35\)\s*$/, ''), 'right', 'tag', false); // ให้ตัวแปลแปล "ใช้สิทธิ์ปี 2569" → "Entitled year 2026"
         list.slice(0, 3).forEach(p => add(p, 'goods', 'box', true));
@@ -673,9 +721,9 @@ function updateChecklist() {
     ];
     $('checklist').innerHTML = items.map(([ok, done, missing]) =>
         `<li class="${ok ? 'is-ok' : ''}">${icon(ok ? 'check-circle' : 'x-circle')}<span>${ok ? done : missing}</span></li>`).join('');
-    $('submitBtn').classList.toggle('is-ready', s.location && s.photo && !TODAY_RECORD);
+    $('submitBtn').classList.toggle('is-ready', s.location && s.photo && !TODAY_RECORD && !validityNow());
     updateStepper(s);
-    $('todayBanner').hidden = !TODAY_RECORD;
+    $('todayBanner').hidden = !TODAY_RECORD || !!validityNow();
     if (TODAY_RECORD) $('todayTime').textContent = `${TODAY_RECORD.time} น.`;
 }
 
@@ -741,6 +789,12 @@ function flagStep(id) {
 async function handleFormSubmit(e) {
     e.preventDefault();
     if (SUBMITTING) return;
+    const vc = validityCopy();
+    if (vc) {
+        Analytics.track('submit_blocked', { p: 'form', l: validityNow() });
+        await showMessage({ title: vc.title, text: vc.text, tone: 'warn' });
+        return;
+    }
     if (queuedToday()) {
         await showMessage({ title: 'รายงานวันนี้รอส่งอยู่', text: 'รายงานของวันนี้เก็บไว้ในเครื่องแล้ว ระบบจะส่งให้เมื่อมีสัญญาณ กด "ส่งตอนนี้" ที่แถบสีเหลืองเพื่อลองส่งทันที', tone: 'warn' });
         return;
@@ -1015,6 +1069,11 @@ function updateTodayStatus() {
 }
 
 function renderTodayChip() {
+    const vc = validityCopy();
+    if (vc) {
+        document.querySelectorAll('[data-today]').forEach(chip => { chip.className = 'chip is-info'; chip.innerHTML = icon('calendar'); chip.append(' ' + vc.chip); });
+        return;
+    }
     const count = TODAY_RECORD ? ALL_HISTORY.filter(h => new Date(h.timestamp).toDateString() === new Date().toDateString()).length : 0;
     const queued = !count && queuedToday();
     document.querySelectorAll('[data-today]').forEach(chip => {
@@ -1664,7 +1723,7 @@ function initInbox() {
 function inboxLocalItems() {
     if (!CURRENT_USER.id) return [];
     const out = [], now = new Date(), noon = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12).getTime();
-    if (HISTORY_LOADED && !TODAY_RECORD && !queuedToday() && now.getTime() >= noon)
+    if (HISTORY_LOADED && !TODAY_RECORD && !queuedToday() && !validityNow() && now.getTime() >= noon)
         out.push({ id: 'remind-' + todayKey(), ts: noon, cat: 'usage', icon: 'clock', tone: 'warn', pin: true, title: 'ยังไม่ได้ส่งรายงานวันนี้',
             body: 'อย่าลืมส่งรายงานการขายประจำวัน ใช้เวลาไม่ถึง 1 นาที', action: { kind: 'tab', value: 'form', label: 'ส่งรายงาน' } });
     if (OUTBOX_PENDING.length)

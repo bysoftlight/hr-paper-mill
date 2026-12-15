@@ -415,6 +415,8 @@ function findUser_(userId, includeInactive) {
       return { id: String(r[0]).trim(), name: String(r[1]), status: String(r[2]), pic: toImageUrl_(r[3]), active: active, org: String(r[UCOL.ORG] || '').trim(), site: String(r[UCOL.SITE] || '').trim(),
         // หน้าบัญชีของผู้ใช้สิทธิ์ (v3.46)
         seq: plain_(r[UCOL.SEQ] === undefined ? '' : r[UCOL.SEQ]).trim(), caretaker: plain_(r[UCOL.CARETAKER] || '').trim(), products: productsList_(r[UCOL.PRODUCTS]),
+        // ช่วงใช้สิทธิ์ (v3.48): หน้าเว็บใช้ปิดปุ่มส่ง/แสดงข้อความ · เซิร์ฟเวอร์ตรวจซ้ำตอนส่ง
+        validFrom: dayKey_(r[UCOL.VALID_FROM]), validUntil: dayKey_(r[UCOL.VALID_UNTIL]),
         siteLat: lat !== null && lng !== null ? lat : null, siteLng: lat !== null && lng !== null ? lng : null };
     }
   }
@@ -488,6 +490,9 @@ function submitSalesData(formObject) {
     const backdated = delayMs > 10 * 60000 && delayMs <= 48 * 3600000;
     const now = backdated ? new Date(captured) : received;
     const todayStr = Utilities.formatDate(now, TZ, 'yyyy-MM-dd');
+    // ช่วงใช้สิทธิ์: ดูจากวันของรายงาน (วันที่ถ่ายรูป ถ้าส่งย้อนหลังจากเครื่องที่ออฟไลน์)
+    const validity = validityOf_(user.validFrom, user.validUntil, todayStr);
+    if (validity) return { success: false, code: validity === 'expired' ? 'EXPIRED' : 'NOT_STARTED', message: validityMsg_(validity, user.validFrom, user.validUntil) };
     ensureRecordHeaders_(recordSheet);
 
     // --- ตรวจสอบการส่งซ้ำ: Timestamp(A) ถึงสถานะ(L) — รายการที่เจ้าหน้าที่ลบแล้วไม่นับ ---
