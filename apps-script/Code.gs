@@ -20,6 +20,8 @@ const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // หลังย่อไฟล์แ
 function doGet(e) {
   // ตรวจสุขภาพระบบ: เปิด <URL ของ Web app>?health=1 ในเบราว์เซอร์
   if (e && e.parameter && e.parameter.health) return json_(healthCheck_());
+  // สรุปตัวเลขรวมสำหรับวิดเจ็ต iPhone: <URL ของ Web app>?summary=1 (ไม่มีชื่อ/รหัสผู้ใช้สิทธิ์ · ปิดได้ด้วย Script property WIDGET_SUMMARY = off)
+  if (e && e.parameter && e.parameter.summary) return json_(widgetSummary_());
   return HtmlService.createHtmlOutputFromFile('Index')
       .setTitle('HR Paper Mill - Sales System')
       // ไม่ตั้ง XFrameOptionsMode.ALLOWALL: ห้ามเว็บอื่นเอาหน้านี้ไปซ้อนใน iframe (กัน clickjacking)

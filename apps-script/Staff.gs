@@ -448,6 +448,23 @@ function staffOverview_(dateArg) {
   };
 }
 
+// สรุปตัวเลขรวมสำหรับวิดเจ็ตหน้าจอ iPhone (GET ?summary=1) — เฉพาะจำนวน ไม่มีชื่อ รหัส หรือรูป · แคช 5 นาที
+function widgetSummary_() {
+  if (String(PropertiesService.getScriptProperties().getProperty('WIDGET_SUMMARY') || '').toLowerCase() === 'off') return { success: false, code: 'DISABLED', message: 'ปิดการสรุปสำหรับวิดเจ็ตไว้' };
+  const cache = CacheService.getScriptCache(), hit = cache.get('widgetSummary_v1');
+  if (hit) return JSON.parse(hit);
+  SCOPE_ORG_ = null;
+  const o = staffOverview_(), k = o.kpi, w = o.widgets;
+  const out = {
+    success: true, v: 1, today: o.today, generatedAt: o.generatedAt,
+    participants: k.participants, reported: k.reportedToday, missing: k.missingToday, agent: k.agentToday,
+    month: { records: k.monthRecords, rate: k.monthRate, prevSame: o.compare && o.compare.totals ? o.compare.totals.previousSamePeriod : 0, days: w.days, daysInMonth: w.daysInMonth },
+    year: { year: w.year, total: w.total, expected: w.expectedTotal, months: w.months, monthExpected: w.expected }
+  };
+  try { cache.put('widgetSummary_v1', JSON.stringify(out), 300); } catch (e) { console.warn(e); }
+  return out;
+}
+
 // วิดเจ็ตภาพรวม: ปฏิทินเดือนนี้ (จำนวนคนที่ส่งรายวัน) + ปีนี้ (รายงานรายเดือน เทียบที่ควรส่ง)
 function overviewWidgets_(records, participantCount, today) {
   const y = today.slice(0, 4), month = today.slice(0, 7), mNow = Number(today.slice(5, 7)), dNow = Number(today.slice(8, 10));

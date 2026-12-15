@@ -180,6 +180,13 @@ const JPG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP/////////////////////
     check(vr.pv === '69OLD3|2570', 'ตั้งช่วงวันที่แล้วไม่เขียนทับ prev_user_id / year (ได้ ' + vr.pv + ')');
     check(!vr.u5.validFrom && !vr.u5.validUntil && vr.s5.code !== 'NOT_STARTED' && vr.s5.code !== 'EXPIRED', 'ล้างช่วงใช้สิทธิ์ = ไม่จำกัด กลับมาส่งได้');
 
+    console.log('2d) สรุปสำหรับวิดเจ็ต iPhone: GET ?summary=1 (Staff.gs จริง)');
+    const ws = await page.evaluate(() => { const raw = STG.S.rt.doGet({ summary: '1' }); return { raw, names: STG.S.rt.call('readParticipants_', true).map(p => p.name).filter(Boolean) }; });
+    const wj = JSON.parse(ws.raw);
+    check(wj.success && typeof wj.participants === 'number' && wj.month && Array.isArray(wj.month.days) && wj.year && wj.year.months.length === 12, 'ได้ตัวเลขวันนี้/เดือน/ปี (' + wj.reported + '/' + wj.participants + ' · เดือน ' + (wj.month && wj.month.records) + ' · ปี ' + (wj.year && wj.year.total) + ')');
+    check(!ws.names.some(n => ws.raw.includes(n)) && !/STG\d{3}/.test(ws.raw), 'ไม่มีชื่อหรือรหัสผู้ใช้สิทธิ์ในคำตอบ');
+    if (SHOTS) fs.writeFileSync(path.join(SHOTS, 'widget-summary.json'), ws.raw);
+
     console.log('3) เจ้าหน้าที่: เข้าสู่ระบบด้วยบัญชีทดสอบ (Dev)');
     await page.click('#vStaff');
     await page.waitForFunction(() => /staff\.html/.test(document.getElementById('frame').getAttribute('src')));
