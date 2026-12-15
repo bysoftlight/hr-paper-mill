@@ -187,6 +187,24 @@ const JPG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP/////////////////////
     check(!ws.names.some(n => ws.raw.includes(n)) && !/STG\d{3}/.test(ws.raw), 'ไม่มีชื่อหรือรหัสผู้ใช้สิทธิ์ในคำตอบ');
     if (SHOTS) fs.writeFileSync(path.join(SHOTS, 'widget-summary.json'), ws.raw);
 
+    console.log('2e) เบอร์โทรขึ้นต้นด้วย 0 ไม่หายตอนบันทึก (ชีตจำลองแปลง "0..." เป็นตัวเลขเหมือน Google Sheets)');
+    const ph = await page.evaluate(() => {
+        const rt = STG.S.rt, post = o => JSON.parse(rt.doPost(JSON.stringify(Object.assign({ device: 'stg-test', ua: 'stg-test' }, o))));
+        const token = post({ action: 'staff.auth.google', accessToken: STG.tokenFor(STG.ACCOUNTS.find(a => a.email === 'dev@staging.test')) }).token;
+        const read = id => rt.call('readParticipants_', true).find(x => x.id === id);
+        const p0 = read('STG003'), base = { id: p0.id, name: p0.name, status: p0.status, site: p0.site, siteLat: p0.siteLat, siteLng: p0.siteLng, active: p0.active, note: p0.note, seq: p0.seq, caretaker: p0.caretaker, products: p0.products.join(', ') };
+        const out = {};
+        out.edit = post({ action: 'staff.participants.save', token, originalId: 'STG003', participant: Object.assign({}, base, { phone: '0625014595' }) });
+        out.p1 = read('STG003').phone;
+        out.add = post({ action: 'staff.participants.save', token, participant: { id: 'STG099', name: 'ทดสอบ เบอร์โทร', status: p0.status, site: p0.site, phone: '0810041830', active: true } });
+        out.p2 = (read('STG099') || {}).phone;
+        post({ action: 'staff.participants.save', token, originalId: 'STG003', participant: Object.assign({}, base, { phone: p0.phone }) });
+        if (out.add.success) post({ action: 'staff.participants.delete', token, id: 'STG099', reason: 'ลบข้อมูลทดสอบ' });
+        return out;
+    });
+    check(ph.edit.success && ph.p1 === '0625014595', 'แก้ไขผู้ใช้สิทธิ์: เบอร์ 0625014595 ยังขึ้นต้นด้วย 0 (ได้ ' + ph.p1 + ')');
+    check(ph.add.success && ph.p2 === '0810041830', 'เพิ่มผู้ใช้สิทธิ์ใหม่: เบอร์ 0810041830 ยังขึ้นต้นด้วย 0 (ได้ ' + ph.p2 + ' ' + (ph.add.message || '') + ')');
+
     console.log('3) เจ้าหน้าที่: เข้าสู่ระบบด้วยบัญชีทดสอบ (Dev)');
     await page.click('#vStaff');
     await page.waitForFunction(() => /staff\.html/.test(document.getElementById('frame').getAttribute('src')));

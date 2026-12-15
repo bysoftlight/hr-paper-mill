@@ -725,6 +725,10 @@ function staffParticipantSave_(req, staff, ua) {
       clean_(p.note, 500), new Date(), staff.email || staff.name];
     if (isNew) sh.appendRow(values.concat([SCOPE_ORG_ || '']));
     else sh.getRange(existing.row, 1, 1, values.length).setValues([values]);
+    // เบอร์โทรเก็บเป็นข้อความ: กันชีตตัดเลข 0 ข้างหน้า (0625014595 → 625014595)
+    const phoneCell = sh.getRange(isNew ? sh.getLastRow() : existing.row, UCOL.PHONE + 1);
+    phoneCell.setNumberFormat('@');
+    phoneCell.setValue(values[UCOL.PHONE]);
     // ลำดับที่ · ผู้ดูแล · สินค้า (คอลัมน์ R–T) — เติมหัวคอลัมน์ให้แผ่นงานเดิมที่ยังไม่มี
     if (sh.getLastColumn() < U_HEADERS.length) [UCOL.SEQ, UCOL.CARETAKER, UCOL.PRODUCTS].forEach(c => ensureHeader_(sh, c, U_HEADERS[c]));
     // หน้าเว็บรุ่นเก่าที่ยังไม่ส่งช่องเหล่านี้มา → คงค่าเดิมไว้ ไม่ล้างทิ้ง
