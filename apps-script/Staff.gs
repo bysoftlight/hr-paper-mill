@@ -205,7 +205,7 @@ function readParticipants_(unscoped, withDeleted) {
       deletedAt: toDate_(r[UCOL.DELETED_AT]), deletedBy: String(r[UCOL.DELETED_BY] || ''), deleteReason: String(r[UCOL.DELETE_REASON] || ''),
       prevActive: String(r[UCOL.PREV_ACTIVE] || '').toUpperCase() !== 'FALSE',
       seq: plain_(r[UCOL.SEQ] === undefined ? '' : r[UCOL.SEQ]).trim(), caretaker: plain_(r[UCOL.CARETAKER] || '').trim(), products: productsList_(r[UCOL.PRODUCTS]),
-      validFrom: dayKey_(r[UCOL.VALID_FROM], 'start'), validUntil: dayKey_(r[UCOL.VALID_UNTIL], 'end')
+      validFrom: validRange_(r).from, validUntil: validRange_(r).until
     };
   }).filter(p => p && (withDeleted || !p.deletedAt));
   return unscoped || !SCOPE_ORG_ ? list : list.filter(p => p.org === SCOPE_ORG_);
@@ -663,7 +663,7 @@ function staffParticipantSave_(req, staff, ua) {
     const existing = isNew ? null : all.filter(x => x.id === oldId && !x.deletedAt && (!SCOPE_ORG_ || x.org === SCOPE_ORG_))[0];
     if (isNew && SCOPE_ORG_ && typeof orgSeatCheck_ === 'function') orgSeatCheck_(SCOPE_ORG_, 'participants', all.filter(x => !x.deletedAt));
     if (!isNew && !existing) fail_('INVALID', 'ไม่พบผู้ใช้สิทธิ์นี้ (อาจถูกลบหรือเปลี่ยนรหัสไปแล้ว) กรุณารีเฟรชข้อมูล');
-    // ช่วงใช้สิทธิ์ (คอลัมน์ U–V) — หน้าเว็บรุ่นเก่าที่ไม่ส่งมา = คงค่าเดิม · ตรวจก่อนเขียนอะไรลงชีต
+    // ช่วงใช้สิทธิ์ (คอลัมน์ W–X) — หน้าเว็บรุ่นเก่าที่ไม่ส่งมา = คงค่าเดิม · ตรวจก่อนเขียนอะไรลงชีต
     const vf = vFrom === undefined ? (existing ? existing.validFrom : '') : vFrom;
     const vu = vUntil === undefined ? (existing ? existing.validUntil : '') : vUntil;
     if (vf && vu && vf > vu) fail_('INVALID', 'วันหมดอายุต้องไม่ก่อนวันเริ่มส่งรายงาน');
@@ -695,6 +695,8 @@ function staffParticipantSave_(req, staff, ua) {
     xr.setNumberFormat('@');
     xr.setValues([extra]);
     writeValidity_(sh, isNew ? sh.getLastRow() : existing.row, vf, vu);
+    // ผู้ใช้สิทธิ์ใหม่: เติมปี พ.ศ. จาก 2 หลักแรกของรหัส (เช่น 70xxxx → 2570)
+    if (isNew && /^\d{2}/.test(id)) sh.getRange(sh.getLastRow(), UCOL.YEAR + 1).setValue(2500 + Number(id.slice(0, 2)));
     // เปลี่ยนรหัส: ย้ายประวัติรายงานทั้งหมดไปรหัสใหม่
     const moved = renaming ? renameRecordsUser_(oldId, id) : 0;
 
@@ -726,7 +728,7 @@ function validDay_(v, label) {
 }
 // เขียนช่วงใช้สิทธิ์เป็นข้อความ yyyy-MM-dd (กันชีตแปลงรูปแบบ) และเติมหัวคอลัมน์ให้แผ่นงานเดิม
 function writeValidity_(sh, row, from, until) {
-  if (sh.getLastColumn() < UCOL.VALID_UNTIL + 1) [UCOL.VALID_FROM, UCOL.VALID_UNTIL].forEach(c => ensureHeader_(sh, c, U_HEADERS[c]));
+  if (sh.getLastColumn() < UCOL.VALID_UNTIL + 1) [UCOL.PREV_ID, UCOL.YEAR, UCOL.VALID_FROM, UCOL.VALID_UNTIL].forEach(c => ensureHeader_(sh, c, U_HEADERS[c]));
   const r = sh.getRange(row, UCOL.VALID_FROM + 1, 1, 2);
   r.setNumberFormat('@');
   r.setValues([[from || '', until || '']]);

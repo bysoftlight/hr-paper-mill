@@ -416,7 +416,7 @@ function findUser_(userId, includeInactive) {
         // หน้าบัญชีของผู้ใช้สิทธิ์ (v3.46)
         seq: plain_(r[UCOL.SEQ] === undefined ? '' : r[UCOL.SEQ]).trim(), caretaker: plain_(r[UCOL.CARETAKER] || '').trim(), products: productsList_(r[UCOL.PRODUCTS]),
         // ช่วงใช้สิทธิ์ (v3.48): หน้าเว็บใช้ปิดปุ่มส่ง/แสดงข้อความ · เซิร์ฟเวอร์ตรวจซ้ำตอนส่ง
-        validFrom: dayKey_(r[UCOL.VALID_FROM], 'start'), validUntil: dayKey_(r[UCOL.VALID_UNTIL], 'end'),
+        validFrom: validRange_(r).from, validUntil: validRange_(r).until,
         siteLat: lat !== null && lng !== null ? lat : null, siteLng: lat !== null && lng !== null ? lng : null };
     }
   }

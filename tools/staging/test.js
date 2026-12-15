@@ -160,6 +160,12 @@ const JPG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP/////////////////////
         out.f2 = post({ action: 'staff.participants.save', token, originalId: 'STG003', participant: base }); out.u4 = user();
         out.ov = post({ action: 'staff.overview', token });
         setV('', ''); out.u5 = user(); out.s5 = submit();
+        // คอลัมน์ prev_user_id / year (U–V): ปีอย่างเดียว = ทั้งปี · ตั้งช่วงวันที่แล้วไม่เขียนทับสองคอลัมน์นี้
+        const cell = js => rt.eval('(() => { const sh = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(SHEET.USERS); const d = sh.getDataRange().getValues(); const row = d.findIndex(r => r[0] === "STG003") + 1; ' + js + ' })()');
+        cell('sh.getRange(row, UCOL.PREV_ID + 1, 1, 2).setValues([["69OLD3", 2570]]);');
+        out.u6 = user();
+        setV(shift(-1), shift(30)); out.pv = cell('return sh.getRange(row, UCOL.PREV_ID + 1, 1, 2).getValues()[0].join("|");');
+        setV('', ''); cell('sh.getRange(row, UCOL.PREV_ID + 1, 1, 2).setValues([["", ""]]);');
         return out;
     });
     check(vr.bulk.success && vr.bulk.updated === 1, 'ตั้งช่วงใช้สิทธิ์หลายรหัส (staff.participants.validity) ' + (vr.bulk.message || ''));
@@ -170,6 +176,8 @@ const JPG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP/////////////////////
     check(vr.f1.success && vr.u3.validFrom === '2027-01-01' && vr.u3.validUntil === '2027-12-31', 'ฟอร์มรายคนรับวันที่ พ.ศ. แล้วเก็บเป็น ค.ศ. (ได้ ' + vr.u3.validFrom + ' – ' + vr.u3.validUntil + ')');
     check(vr.f2.success && vr.u4.validFrom === '2027-01-01', 'หน้าเว็บรุ่นเก่า (ไม่ส่งช่องวันที่) ไม่ล้างช่วงใช้สิทธิ์เดิม');
     check(vr.ov.success && !vr.ov.missing.some(m => m.id === 'STG003'), 'ภาพรวม: รหัสที่ยังไม่เริ่มไม่นับเป็น "ยังไม่ส่ง" (ไม่ถูกแจ้งเตือน)');
+    check(vr.u6.validFrom === '2027-01-01' && vr.u6.validUntil === '2027-12-31', 'คอลัมน์ year = 2570 → ช่วงใช้สิทธิ์ทั้งปี 2570 (ได้ ' + vr.u6.validFrom + ' – ' + vr.u6.validUntil + ')');
+    check(vr.pv === '69OLD3|2570', 'ตั้งช่วงวันที่แล้วไม่เขียนทับ prev_user_id / year (ได้ ' + vr.pv + ')');
     check(!vr.u5.validFrom && !vr.u5.validUntil && vr.s5.code !== 'NOT_STARTED' && vr.s5.code !== 'EXPIRED', 'ล้างช่วงใช้สิทธิ์ = ไม่จำกัด กลับมาส่งได้');
 
     console.log('3) เจ้าหน้าที่: เข้าสู่ระบบด้วยบัญชีทดสอบ (Dev)');
