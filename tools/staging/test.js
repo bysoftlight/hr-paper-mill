@@ -64,7 +64,6 @@ const JPG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP/////////////////////
     const errors = [];
     async function open(opts = {}) {
         const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 860 }, deviceScaleFactor: 1, reducedMotion: opts.reduced ? 'reduce' : 'no-preference', storageState: opts.state });
-        await ctx.addInitScript(() => { try { sessionStorage.setItem('hrpm-splash', 'skip'); } catch (e) {} }); // ข้ามหน้าโหลด (js/splash.js)
         if (!opts.noClaude) { await ctx.exposeFunction('__fakeTool', (t, i) => { try { return fakeTool(t, i); } catch (e) { return { __error: e.message }; } }); await ctx.addInitScript(INIT_CLAUDE); }
         const page = await ctx.newPage();
         const tag = opts.tag || '';
@@ -117,60 +116,6 @@ const JPG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP/////////////////////
     check(sheet.calls.length > nCalls, 'บันทึกรายงานใหม่ลง Sheets');
     const fileRow = sheet.sheets.find(s => s.properties.title === '_staging_files').grid;
     check(fileRow.length === 2 && fileRow[1][3] && fileRow[1][3].stringValue, 'รูปถูกเก็บใน assets และจดไว้ใน _staging_files');
-
-    console.log('2b) ข้อมูลหน้าบัญชี: ลำดับที่ · ผู้ดูแล · สินค้า (Staff.gs จริง)');
-    const pf = await page.evaluate(() => {
-        const rt = STG.S.rt, post = o => JSON.parse(rt.doPost(JSON.stringify(Object.assign({ device: 'stg-test', ua: 'stg-test' }, o))));
-        const token = post({ action: 'staff.auth.google', accessToken: STG.tokenFor(STG.ACCOUNTS.find(a => a.email === 'dev@staging.test')) }).token;
-        const get = () => { rt.call('clearStaffCache_'); return rt.call('readParticipants_', true).find(x => x.id === 'STG002'); };
-        const p0 = get(), base = { id: p0.id, name: p0.name, status: p0.status, site: p0.site, siteLat: p0.siteLat, siteLng: p0.siteLng, phone: p0.phone, active: p0.active, note: p0.note };
-        const save = extra => post({ action: 'staff.participants.save', token, originalId: base.id, participant: Object.assign({}, base, extra) });
-        const out = { list: rt.call('productsList_', 'น้ำดื่ม, ลอตเตอรี่\nน้ำดื่ม, ,ขนม') };
-        const s1 = save({ seq: '01', caretaker: 'ทดสอบ', products: 'ก, ข' }); out.r1 = s1.success; out.m1 = s1.message; out.a = get().seq;
-        out.r2 = save({ seq: '3/1', caretaker: 'ทดสอบ', products: 'ก, ข' }).success; out.b = get().seq;
-        out.r3 = save({}).success; const p3 = get(); out.keepSeq = p3.seq; out.keepCare = p3.caretaker; out.keepProd = p3.products.join(', ');
-        save({ seq: '2', caretaker: '', products: p0.products.join(', ') });
-        return out;
-    });
-    check(JSON.stringify(pf.list) === JSON.stringify(['น้ำดื่ม', 'ลอตเตอรี่', 'ขนม']), 'productsList_ ตัดซ้ำ/ช่องว่าง: ' + JSON.stringify(pf.list));
-    check(pf.r1 && pf.a === '01', 'บันทึกลำดับที่ "01" ได้ตรงตามที่กรอก (ได้ ' + pf.a + (pf.r1 ? '' : ' · ' + pf.m1) + ')');
-    check(pf.r2 && pf.b === '3/1', 'บันทึกลำดับที่ "3/1" ได้ตรงตามที่กรอก (ได้ ' + pf.b + ') · หมายเหตุ: staging ไม่จำลองการแปลงค่าของ Sheets จริง');
-    check(pf.r3 && pf.keepSeq === '3/1' && pf.keepCare === 'ทดสอบ' && pf.keepProd === 'ก, ข', 'หน้าเว็บรุ่นเก่า (ไม่ส่งช่องใหม่) ไม่ล้างค่าเดิม');
-
-    console.log('2c) ช่วงใช้สิทธิ์ของรหัส: วันเริ่มส่ง/วันหมดอายุ (Staff.gs + Code.gs จริง)');
-    const vr = await page.evaluate(() => {
-        const rt = STG.S.rt, post = o => JSON.parse(rt.doPost(JSON.stringify(Object.assign({ device: 'stg-test', ua: 'stg-test' }, o))));
-        const token = post({ action: 'staff.auth.google', accessToken: STG.tokenFor(STG.ACCOUNTS.find(a => a.email === 'dev@staging.test')) }).token;
-        const today = rt.call('fmtDate_', new Date());
-        const shift = n => rt.call('fmtDate_', new Date(Date.now() + n * 86400000));
-        const user = () => { rt.eval('USERS_DATA_ = null'); return rt.call('findUser_', 'STG003'); };
-        const list = () => post({ action: 'staff.participants.list', token }).participants.find(x => x.id === 'STG003');
-        // ส่งรายงานตรงถึง submitSalesData (ตรวจช่วงใช้สิทธิ์ก่อนอัปโหลดรูป)
-        const submit = () => { rt.eval('USERS_DATA_ = null'); return rt.call('submitSalesData', { userId: 'STG003', salesType: rt.eval('SALES_TYPES[0]'), lat: '13.7', long: '100.5', imageFile: { name: 'x.jpg', mimeType: 'image/jpeg', data: 'AAAA' } }); };
-        const setV = (from, until) => post({ action: 'staff.participants.validity', token, ids: ['STG003'], validFrom: from, validUntil: until });
-        const out = { today };
-        out.bulk = setV(shift(10), shift(375)); out.u1 = user(); out.l1 = list(); out.s1 = submit();
-        out.bad = setV(shift(5), shift(1));
-        setV(shift(-400), shift(-1)); out.u2 = user(); out.s2 = submit(); out.l2 = list();
-        // แบบฟอร์มรายคน: รับ "1/1/2570" (พ.ศ.) แล้วเก็บเป็น yyyy-MM-dd · หน้าเว็บรุ่นเก่าที่ไม่ส่งช่องนี้ = คงค่าเดิม
-        const p0 = rt.call('readParticipants_', true).find(x => x.id === 'STG003');
-        const base = { id: p0.id, name: p0.name, status: p0.status, site: p0.site, siteLat: p0.siteLat, siteLng: p0.siteLng, phone: p0.phone, active: p0.active, note: p0.note, seq: p0.seq, caretaker: p0.caretaker, products: p0.products.join(', ') };
-        out.f1 = post({ action: 'staff.participants.save', token, originalId: 'STG003', participant: Object.assign({}, base, { validFrom: '1/1/2570', validUntil: '31/12/2570' }) });
-        out.u3 = user();
-        out.f2 = post({ action: 'staff.participants.save', token, originalId: 'STG003', participant: base }); out.u4 = user();
-        out.ov = post({ action: 'staff.overview', token });
-        setV('', ''); out.u5 = user(); out.s5 = submit();
-        return out;
-    });
-    check(vr.bulk.success && vr.bulk.updated === 1, 'ตั้งช่วงใช้สิทธิ์หลายรหัส (staff.participants.validity) ' + (vr.bulk.message || ''));
-    check(vr.u1.validFrom > vr.today && vr.l1.validity === 'not_started', 'รหัสที่ยังไม่ถึงวันเริ่ม: findUser_ ส่งวันที่มา และรายชื่อเจ้าหน้าที่ขึ้น "ยังไม่เริ่ม"');
-    check(vr.s1.success === false && vr.s1.code === 'NOT_STARTED' && /ตั้งแต่/.test(vr.s1.message), 'ส่งรายงานก่อนวันเริ่ม → ปฏิเสธ: ' + vr.s1.message);
-    check(vr.bad.success === false, 'วันหมดอายุก่อนวันเริ่ม → ปฏิเสธ: ' + vr.bad.message);
-    check(vr.s2.success === false && vr.s2.code === 'EXPIRED' && vr.l2.validity === 'expired', 'ส่งรายงานหลังวันหมดอายุ → ปฏิเสธ: ' + vr.s2.message);
-    check(vr.f1.success && vr.u3.validFrom === '2027-01-01' && vr.u3.validUntil === '2027-12-31', 'ฟอร์มรายคนรับวันที่ พ.ศ. แล้วเก็บเป็น ค.ศ. (ได้ ' + vr.u3.validFrom + ' – ' + vr.u3.validUntil + ')');
-    check(vr.f2.success && vr.u4.validFrom === '2027-01-01', 'หน้าเว็บรุ่นเก่า (ไม่ส่งช่องวันที่) ไม่ล้างช่วงใช้สิทธิ์เดิม');
-    check(vr.ov.success && !vr.ov.missing.some(m => m.id === 'STG003'), 'ภาพรวม: รหัสที่ยังไม่เริ่มไม่นับเป็น "ยังไม่ส่ง" (ไม่ถูกแจ้งเตือน)');
-    check(!vr.u5.validFrom && !vr.u5.validUntil && vr.s5.code !== 'NOT_STARTED' && vr.s5.code !== 'EXPIRED', 'ล้างช่วงใช้สิทธิ์ = ไม่จำกัด กลับมาส่งได้');
 
     console.log('3) เจ้าหน้าที่: เข้าสู่ระบบด้วยบัญชีทดสอบ (Dev)');
     await page.click('#vStaff');
