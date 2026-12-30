@@ -9,6 +9,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
 const OUT = path.resolve(process.argv[2] || path.join(require('os').tmpdir(), 'hrpm-staging'));
 const SSID = process.argv[3] || process.env.STG_SSID || '';
+const BUILD_ID = Date.now().toString(36);
 
 // ลำดับไฟล์เหมือนโปรเจกต์ Apps Script (Code.gs ก่อน เพราะประกาศค่าคงที่ที่ไฟล์อื่นใช้)
 const GS_ORDER = ['Code', 'Schema', 'Auth', 'Staff', 'Admin', 'Export', 'Notify', 'Analytics', 'Threats', 'Feedback', 'Inbox', 'Billing'];
@@ -20,22 +21,30 @@ fs.mkdirSync(path.join(OUT, 'site'), { recursive: true });
 fs.mkdirSync(path.join(OUT, 'staging'), { recursive: true });
 
 const files = [];
+// ระยะหลบรอยบาก/แถบล่างของจอ (env(safe-area-inset-*)): หน้าเว็บอยู่ใน iframe กลางจอ ไม่ได้ชิดขอบจอ
+// แต่ Safari บน iPhone (เช่นในแอป Claude) ส่งค่าของทั้งหน้าจอให้ iframe ด้วย → หัวแอปถูกดันลง แถบเมนูล่างลอยกลางจอ
+// ใน staging แทนด้วยตัวแปร CSS ค่าเริ่มต้น 0 (หน้า staging ตั้งค่าได้เมื่อจำลอง iPhone)
+const noSafeArea = t => t.replace(/env\(\s*safe-area-inset-(top|right|bottom|left)\s*(?:,\s*([^()]*(?:\([^()]*\))?[^()]*))?\)/g, (m, side, fb) => 'var(--stg-safe-' + side + ', ' + (fb ? fb.trim() : '0px') + ')');
 function copy(src, rel) {
     const dst = path.join(OUT, rel);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
     if (/\.html$/.test(src) && rel.startsWith('site/')) {
         let html = fs.readFileSync(src, 'utf8');
-        const tag = '<script src="' + '../'.repeat(rel.split('/').length - 2) + '../staging/bridge.js"></script>';
+        const tag = '<script src="' + '../'.repeat(rel.split('/').length - 2) + '../staging/bridge.js?v=' + BUILD_ID + '"></script>';
         // ไว้หลัง <meta charset> (หรือหลัง <head>) ให้ทำงานก่อนสคริปต์ของหน้า
         if (/<meta charset[^>]*>/i.test(html)) html = html.replace(/(<meta charset[^>]*>)/i, '$1\n  ' + tag);
         else html = html.replace(/<head[^>]*>/i, m => m + '\n  ' + tag);
+        // ไม่ให้เบราว์เซอร์ใช้ CSS/JS เก่าที่จำไว้: ต่อท้ายเลขเวอร์ชันด้วยรหัส build ทุกครั้ง (เว็บจริงใช้ ?v= เดิม)
+        html = html.replace(/(\.(?:css|js|png|svg))\?v=([\w.-]+)/g, (m, ext, v) => (v === BUILD_ID ? m : ext + '?v=' + v + '-' + BUILD_ID));
         // ลิงก์ service worker / manifest ไม่ใช้ใน Artifact
         html = html.replace(/\s*<link rel="manifest"[^>]*>/gi, '');
-        fs.writeFileSync(dst, html);
+        fs.writeFileSync(dst, noSafeArea(html));
+    } else if (/\.css$/.test(src)) {
+        fs.writeFileSync(dst, noSafeArea(fs.readFileSync(src, 'utf8')));
     } else if (/\.js$/.test(src)) {
         // อักขระควบคุม (เช่น ESC ในตารางโค้ดเพจของ xlsx) อยู่ในสตริงเท่านั้น — เขียนเป็น \xNN แทน เพราะ Artifact ไม่รับไฟล์ที่มีอักขระเหล่านี้
         const js = fs.readFileSync(src, 'utf8').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, c => '\\x' + c.charCodeAt(0).toString(16).padStart(2, '0')).replace(/\ufffd/g, '\\ufffd');
-        fs.writeFileSync(dst, js);
+        fs.writeFileSync(dst, rel.startsWith('site/') ? noSafeArea(js) : js);
     } else fs.copyFileSync(src, dst);
     files.push(rel);
 }
@@ -66,6 +75,7 @@ files.push('staging/gas-src.js');
 // หน้าหลัก
 let shell = fs.readFileSync(path.join(__dirname, 'shell.html'), 'utf8');
 shell = shell.replace(/\/\*STAGING_CONFIG\*\/[\s\S]*?\/\*END\*\//, '/*STAGING_CONFIG*/' + JSON.stringify({ spreadsheetId: SSID, version: ver, builtAt: new Date().toISOString() }) + '/*END*/');
+shell = shell.replace(/src="staging\/([\w-]+\.js)"/g, 'src="staging/$1?v=' + BUILD_ID + '"');
 fs.writeFileSync(path.join(OUT, 'index.html'), shell);
 
 fs.writeFileSync(path.join(OUT, 'files.json'), JSON.stringify(Object.fromEntries(files.map(f => [f, f])), null, 1));
