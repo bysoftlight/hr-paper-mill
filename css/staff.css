@@ -239,7 +239,7 @@ button.feed-item, button.person { cursor: pointer; }
 
 /* --- Dialog forms --- */
 .sheet-form { display: flex; flex-direction: column; min-height: 0; flex: 1; max-height: inherit; }
-.sheet-form .sheet-body { flex: 1; }
+.sheet-form .sheet-body { flex: 1 1 auto; min-height: 0; }
 .form-grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 12px; }
 .form-grid-2 .span-2 { grid-column: 1 / -1; }
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
