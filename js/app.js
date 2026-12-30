@@ -357,10 +357,10 @@ function validityCopy(v = validityNow()) {
         : { title: `รหัสนี้หมดอายุแล้วเมื่อ ${dayLabel(u.validUntil)}`, text: 'ยังดูประวัติย้อนหลังได้ หากต้องการส่งรายงาน ให้เข้าสู่ระบบด้วยรหัสของปีปัจจุบัน หรือติดต่อเจ้าหน้าที่', chip: 'รหัสหมดอายุ' };
     return null;
 }
-// ปีของโครงการบนหน้าเว็บ: ปีของรหัสที่เข้าสู่ระบบ (ยังไม่เข้าสู่ระบบ = ปีปัจจุบัน)
+// ปีของโครงการบนหน้าเว็บ: ปีของรหัสที่เข้าสู่ระบบ (ยังไม่เข้าสู่ระบบ = ปีปัจจุบัน หรือปีของระเบียบถ้าใหม่กว่า)
 function renderEntitleYear() {
-    const k = (CURRENT_USER && (CURRENT_USER.validFrom || CURRENT_USER.validUntil)) || bkkDay();
-    const y = +k.slice(0, 4);
+    const k = CURRENT_USER && (CURRENT_USER.validFrom || CURRENT_USER.validUntil);
+    const y = k ? +k.slice(0, 4) : Math.max(+bkkDay().slice(0, 4), RULES_YEAR); // ยังไม่เข้าสู่ระบบ: ปีของระเบียบปัจจุบัน (2570) เป็นอย่างน้อย
     document.querySelectorAll('[data-entitle-year]').forEach(el => {
         const rules = el.dataset.entitleYear === 'rules', yy = rules ? RULES_YEAR : y;
         el.textContent = isEN() ? `Year ${yy}` : `${rules ? 'ประจำปี' : 'ปี'} ${yy + 543}`;
