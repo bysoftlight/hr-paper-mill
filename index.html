@@ -40,11 +40,11 @@
     /* กันไอคอนขยายเต็มจอ ถ้า stylesheet ยังโหลดไม่เสร็จหรือเป็นเวอร์ชันเก่า (:where = ไม่ทับขนาดใน style.css) */
     :where(svg.ic) { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
   </style>
-  <script src="js/settings.js?v=3.48.3"></script>
-  <link rel="stylesheet" href="css/style.css?v=3.48.3">
+  <script src="js/settings.js?v=3.49.0"></script>
+  <link rel="stylesheet" href="css/style.css?v=3.49.0">
 </head>
 <body>
-  <script src="js/splash.js?v=3.48.3"></script>
+  <script src="js/splash.js?v=3.49.0"></script>
 
   <!-- ===== Icons (stroke, 24×24) ===== -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -107,29 +107,63 @@
   <template id="rulesTemplate">
     <div class="rules">
       <h3>ประเภทการจัดสถานที่จำหน่ายสินค้าหรือบริการ</h3>
+      <p class="rules-intro">เพื่อให้การใช้สิทธิ์ตามมาตรา 35 ประเภทการจัดสถานที่จำหน่ายสินค้าหรือบริการ เป็นไปด้วยความเรียบร้อย บริษัทจึงกำหนดระเบียบและข้อปฏิบัติสำหรับผู้ใช้สิทธิ์ ต้องรับทราบและปฏิบัติตามเงื่อนไขดังต่อไปนี้</p>
+      <section class="rules-sum" aria-labelledby="rulesSumTitle">
+        <h4 id="rulesSumTitle"><svg class="ic ic-16" aria-hidden="true"><use href="#i-check-circle"/></svg>สรุปสิ่งที่ต้องปฏิบัติ</h4>
+        <ul>
+          <li>ส่งรายงานพร้อมรูปถ่ายทุกวัน รวมแล้วไม่น้อยกว่า 220 วันต่อปี<span class="rules-ref">ข้อ 1</span></li>
+          <li>วันที่หยุดขาย ต้องแจ้งเหตุผลและระยะเวลาให้บริษัททราบ<span class="rules-ref">ข้อ 1.2</span></li>
+          <li>ให้คนอื่นขายแทนได้ไม่เกิน 10 ครั้งต่อเดือน<span class="rules-ref">ข้อ 1.3</span></li>
+          <li>ผู้พิการเสียชีวิต ต้องแจ้งบริษัทภายใน 10 วัน<span class="rules-ref">ข้อ 2</span></li>
+          <li>ห้ามใช้สิทธิ์มาตรา 33 หรือ 35 กับที่อื่นซ้ำ<span class="rules-ref">ข้อ 3</span></li>
+          <li>เปลี่ยนสินค้าต้องขออนุมัติก่อน · ห้ามให้เช่าหรือโอนสถานที่<span class="rules-ref">ข้อ 4–5</span></li>
+        </ul>
+        <p>สรุปเพื่อความสะดวก โปรดอ่านรายละเอียดทั้งหมดด้านล่าง</p>
+      </section>
       <ol>
-        <li>ผู้ใช้สิทธิ์ ต้องส่งข้อมูลเข้าห้องรายงาน ใน Application WIX (หรืออาจมีการเปลี่ยนแปลง Application) เพื่อรายงานตัวทุกวัน โดยบริษัทจะนำข้อมูลไปประกอบการพิจารณาให้สิทธิ์ในปีถัดไป โดยมีเงื่อนไข การส่งข้อมูล ดังนี้
+        <li><b>การรายงานและยืนยันการใช้สิทธิ์ประจำวัน</b>
           <ul>
-            <li>1.1 ต้องถ่ายรูปให้เห็นบัตรประจำร้านค้าผู้พิการ ล็อคที่ขาย และผู้ที่ขาย</li>
-            <li>1.2 หากวันไหนไม่มาขาย ต้องแจ้งเหตุผลของการหยุดขาย และแจ้งกำหนดว่าจะหยุดขายกี่วัน</li>
-            <li>1.3 หากวันไหนให้ผู้อื่นเข้ามาขาย แจ้งเหตุผลของ และแจ้งว่าเป็นใครเข้ามาขายทดแทน ทั้งนี้หากตรวจสอบพบว่าให้ผู้อื่นเข้ามาขายแทนมากกว่าเดือนละ 10 ครั้ง จะพิจารณาไม่ให้สิทธิ์ในปีถัดไป</li>
+            <li><span class="rules-no">1.1</span>ผู้ใช้สิทธิ์ต้องรายงานการประกอบกิจการผ่านห้องรายงานใน Application WIX (หรือแอปพลิเคชันอื่นที่บริษัทกำหนดในภายหลัง) เป็นประจำทุกวัน โดยต้องถ่ายภาพประกอบการรายงานให้เห็นรายละเอียดอย่างชัดเจน ได้แก่
+              <ul class="rules-items">
+                <li>บัตรประจำร้านค้าผู้พิการ</li>
+                <li>สถานที่ หรือล็อกจำหน่ายสินค้า</li>
+                <li>บุคคลผู้ประกอบกิจการในวันดังกล่าว</li>
+              </ul>
+            </li>
+            <li><span class="rules-no">1.2</span>กรณีไม่สามารถมาประกอบกิจการได้ในวันใด ผู้ใช้สิทธิ์ต้องแจ้งเหตุผลของการหยุดประกอบกิจการ พร้อมระบุระยะเวลาที่คาดว่าจะหยุดประกอบกิจการให้บริษัททราบ</li>
+            <li><span class="rules-no">1.3</span>กรณีมีความจำเป็นต้องให้บุคคลอื่นเข้ามาประกอบกิจการแทน ต้องมีการแจ้งว่าใครจะเข้ามาเป็นผู้ขายแทน ทั้งนี้ หากตรวจสอบพบว่ามีการให้บุคคลอื่นเข้ามาประกอบกิจการแทน เกินกว่า 10 ครั้งต่อเดือน บริษัทจะนำข้อมูลดังกล่าวมาประกอบการพิจารณาไม่ต่ออายุการให้สิทธิ์ในปีถัดไป</li>
+            <li><span class="rules-no">1.4</span>ผู้ใช้สิทธิ์ต้องส่งรายงานยืนยันการมาขายของไม่น้อยกว่า 220 วันต่อปี โดยต้องมีหลักฐานการรายงานผ่านระบบตามที่บริษัทกำหนด หากมีจำนวนวันประกอบกิจการจริงไม่ครบตามเกณฑ์ที่กำหนด บริษัทจะนำข้อมูลดังกล่าวมาประกอบการพิจารณาไม่ต่ออายุการให้สิทธิ์ในปีถัดไป</li>
           </ul>
         </li>
-        <li>หากผู้พิการ เสียชีวิตลง ผู้ดูแลต้องแจ้งข้อมูลมาที่บริษัท ภายใน 10 วันหลังจากผู้พิการเสียชีวิต
-          <strong>หากไม่ปฏิบัติตามผู้ดูแลต้องชดใช้ค่าเสียหายทั้งหมดตามมูลค่าในสัญญาที่ได้รับไป</strong></li>
-        <li>หากได้ลงนามสัญญา เพื่อเข้าร่วมสัมปทานแล้ว ผู้พิการไม่สามารถใช้สิทธิ์ผู้พิการ ในการเข้าทำงานกับบริษัทอื่น หรือใช้สิทธิ์รูปแบบอื่นกับบริษัทใดได้อีก เนื่องจากจะเป็นการใช้สิทธิ์ผู้พิการซ้ำซ้อน
-          <strong>หากมีการใช้สิทธิ์ผู้พิการซ้ำซ้อนจนเกิดความเสียหายแก่บริษัท ทางผู้พิการ หรือผู้ดูแลต้องชดใช้ค่าเสียหายทั้งหมดตามมูลค่าในสัญญาที่ได้รับไป</strong></li>
-        <li>หากต้องการเปลี่ยนประเภทสินค้าที่ขาย ให้แจ้งข้อมูลกลับมาที่
+        <li><b>กรณีผู้พิการเสียชีวิต</b>
+          <p>กรณีผู้พิการซึ่งเป็นผู้ได้รับสิทธิ์เสียชีวิต ผู้ดูแลหรือผู้แทนของผู้ใช้สิทธิ์ต้องแจ้งให้บริษัททราบภายใน 10 วัน นับแต่วันที่ผู้พิการเสียชีวิต เพื่อให้บริษัทสามารถดำเนินการประสานงานและจัดหาผู้ใช้สิทธิ์รายใหม่ทดแทนได้ทันตามระยะเวลาที่หน่วยงานราชการกำหนด</p>
+          <p>หากผู้ดูแลหรือผู้แทนแจ้งให้บริษัททราบภายในระยะเวลาที่กำหนด บริษัทจะไม่เรียกเก็บค่าปรับจากผู้ดูแลหรือผู้แทนในกรณีดังกล่าว</p>
+          <div class="rules-warn"><span class="rules-warn-tag"><svg class="ic ic-16" aria-hidden="true"><use href="#i-alert"/></svg>หากไม่ปฏิบัติตาม</span><p>หากผู้ดูแลหรือผู้แทนไม่แจ้งให้บริษัททราบภายในระยะเวลาที่กำหนด จนเป็นเหตุให้บริษัทไม่สามารถดำเนินการจัดหาผู้ใช้สิทธิ์รายใหม่ทดแทนได้ทันตามกำหนด และส่งผลให้บริษัทถูกเรียกเก็บค่าปรับหรือดอกเบี้ยจากหน่วยงานราชการ ผู้ดูแลหรือผู้แทนที่มีส่วนรับผิดชอบต่อการไม่แจ้งดังกล่าวต้องรับผิดชอบชดใช้ค่าปรับและดอกเบี้ยที่บริษัทได้รับความเสียหายจริง ตามหลักฐานและเงื่อนไขความรับผิดที่กฎหมายกำหนด</p></div>
+        </li>
+        <li><b>การห้ามใช้สิทธิ์ตามมาตรา 33 และมาตรา 35 ซ้ำซ้อน</b>
+          <p>ภายหลังจากผู้พิการได้ลงนามในสัญญาเข้าร่วมโครงการกับบริษัทแล้ว ผู้พิการต้องไม่ใช้สิทธิ์ตามมาตรา 33 หรือมาตรา 35 กับบริษัทหรือสถานประกอบการอื่นอีกตลอดระยะเวลาที่สัญญากับบริษัทยังมีผลบังคับใช้</p>
+          <div class="rules-warn"><span class="rules-warn-tag"><svg class="ic ic-16" aria-hidden="true"><use href="#i-alert"/></svg>หากไม่ปฏิบัติตาม</span><p>หากตรวจพบว่าผู้พิการนำสิทธิ์ตามมาตรา 33 หรือมาตรา 35 ไปใช้กับบริษัทหรือสถานประกอบการอื่นซ้ำซ้อน จนเป็นเหตุให้บริษัทได้รับความเสียหายหรือถูกเรียกเก็บค่าปรับและดอกเบี้ยจากหน่วยงานราชการ ผู้พิการหรือผู้ดูแลที่มีส่วนรับผิดชอบต่อการกระทำดังกล่าวต้องรับผิดชอบชดใช้ค่าเสียหายที่เกิดขึ้นจริง ตามหลักฐานและเงื่อนไขความรับผิดที่กฎหมายกำหนด</p></div>
+        </li>
+        <li><b>การเปลี่ยนแปลงประเภทสินค้าหรือบริการ</b>
+          <p>กรณีผู้ใช้สิทธิ์ประสงค์จะเปลี่ยนแปลงประเภทสินค้าหรือบริการที่จำหน่ายจากที่ได้รับอนุมัติไว้เดิม ต้องแจ้งบริษัทเพื่อขอพิจารณาอนุมัติก่อนดำเนินการทุกครั้ง โดยสามารถติดต่อผู้ประสานงานได้ดังนี้</p>
           <div class="contacts">
             <a class="contact" href="tel:0858354911"><span class="icon-box"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span><span><span data-no-i18n>คุณศิวดลย์ (เต้)</span><small class="mono">085-835-4911</small></span></a>
             <a class="contact" href="tel:0858353663"><span class="icon-box"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span><span><span data-no-i18n>คุณศักดิพัฒน์ (อู๋)</span><small class="mono">085-835-3663</small></span></a>
           </div>
         </li>
-        <li>ผู้ใช้สิทธิ์ ต้องไม่ให้ผู้อื่นใช้สถานที่แทน หรือไม่นำไปปล่อยเช่าต่อ
-          <strong>หากไม่ปฏิบัติตาม บริษัทจะนำข้อมูลไปประกอบการพิจารณาให้สิทธิ์ในปีถัดไป</strong></li>
-        <li>ผู้ใช้สิทธิ์ต้องประกอบกิจการใดๆ ที่ไม่ผิดกฎหมาย และไม่ขัดต่อกฎระเบียบของผู้ให้สิทธิ์ตามที่ได้ตกลงกัน
-          <strong>หากไม่ปฏิบัติตาม ต้องชดใช้ค่าเสียหายทั้งหมดตามมูลค่าในสัญญาที่ได้รับไป และบริษัทจะนำข้อมูลไปประกอบการพิจารณาให้สิทธิ์ในปีถัดไป</strong></li>
+        <li><b>การใช้สถานที่จำหน่ายสินค้า</b>
+          <p>ผู้ใช้สิทธิ์ต้องเป็นผู้ใช้สถานที่และประกอบกิจการด้วยตนเองตามวัตถุประสงค์ของการได้รับสิทธิ์ ห้ามนำสถานที่ที่ได้รับสิทธิ์ไปให้บุคคลอื่นใช้ประโยชน์แทน ห้ามให้เช่า เช่าช่วง หรือโอนสิทธิ์การใช้สถานที่ให้แก่บุคคลอื่นโดยไม่ได้รับอนุญาตจากบริษัท</p>
+          <div class="rules-warn"><span class="rules-warn-tag"><svg class="ic ic-16" aria-hidden="true"><use href="#i-alert"/></svg>หากไม่ปฏิบัติตาม</span><p>หากตรวจพบการฝ่าฝืนเงื่อนไขดังกล่าว บริษัทจะนำข้อมูลไปประกอบการพิจารณาไม่ต่ออายุการให้สิทธิ์ในปีถัดไป และอาจดำเนินการตามเงื่อนไขที่กำหนดไว้ในสัญญา</p></div>
+        </li>
+        <li><b>การประกอบกิจการและการปฏิบัติตามกฎหมายและระเบียบของบริษัท</b>
+          <p>ผู้ใช้สิทธิ์ต้องประกอบกิจการโดยชอบด้วยกฎหมาย ไม่ดำเนินกิจกรรมที่ผิดกฎหมาย หรือขัดต่อกฎ ระเบียบ ข้อบังคับ และข้อกำหนดของบริษัท รวมถึงต้องปฏิบัติตามเงื่อนไขที่บริษัทกำหนดและที่ได้ตกลงไว้ในสัญญาอย่างเคร่งครัด</p>
+          <div class="rules-warn"><span class="rules-warn-tag"><svg class="ic ic-16" aria-hidden="true"><use href="#i-alert"/></svg>หากไม่ปฏิบัติตาม</span><p>หากผู้ใช้สิทธิ์ฝ่าฝืนหรือไม่ปฏิบัติตามเงื่อนไขดังกล่าว และก่อให้เกิดความเสียหายแก่บริษัท ผู้ใช้สิทธิ์หรือผู้ดูแลที่มีส่วนรับผิดชอบต้องรับผิดชอบชดใช้ค่าเสียหายที่เกิดขึ้นจริงตามเงื่อนไขในสัญญาและกฎหมายที่เกี่ยวข้อง ทั้งนี้ บริษัทขอสงวนสิทธิ์ในการนำประวัติการฝ่าฝืนดังกล่าวมาประกอบการพิจารณาไม่ต่ออายุการให้สิทธิ์ในปีถัดไป</p></div>
+        </li>
       </ol>
+      <div class="rules-ack">
+        <h3>การรับทราบและยอมรับเงื่อนไข</h3>
+        <p>ข้าพเจ้าได้อ่านและทำความเข้าใจระเบียบและข้อปฏิบัติสำหรับผู้ใช้สิทธิ์ตามมาตรา 35 ประเภทการจัดสถานที่จำหน่ายสินค้าหรือบริการข้างต้นครบถ้วนแล้ว และรับทราบถึงเงื่อนไข ตลอดจนผลที่อาจเกิดขึ้นจากการไม่ปฏิบัติตามระเบียบดังกล่าว โดยยินดีปฏิบัติตามเงื่อนไขที่บริษัทกำหนดทุกประการ</p>
+      </div>
     </div>
   </template>
 
@@ -138,8 +172,8 @@
     <div class="sheet-head">
       <div>
         <span class="sheet-tag"><svg class="ic ic-16" aria-hidden="true"><use href="#i-alert"/></svg> ต้องอ่านก่อนใช้งาน</span>
-        <h2 id="rulesTitle">ข้อปฏิบัติในการใช้สิทธิ์มาตรา 35</h2>
-        <p id="rulesDesc"><span data-entitle-year="rules">ประจำปี 2569</span> · โปรดอ่านให้ครบทุกข้อ</p>
+        <h2 id="rulesTitle">ระเบียบและข้อปฏิบัติ มาตรา 35</h2>
+        <p id="rulesDesc"><span data-entitle-year="rules">ประจำปี 2570</span> · โปรดอ่านให้ครบทุกข้อ</p>
       </div>
       <button type="button" class="icon-btn" data-close aria-label="ปิด" id="rulesClose" hidden><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
@@ -147,7 +181,7 @@
     <div class="sheet-foot" id="rulesFoot">
       <label class="check">
         <input type="checkbox" id="rulesAck">
-        <span>ข้าพเจ้าได้อ่านและรับทราบข้อปฏิบัติทั้งหมดแล้ว</span>
+        <span>ข้าพเจ้าได้อ่านและทำความเข้าใจครบถ้วนแล้ว และยินดีปฏิบัติตามเงื่อนไขทุกประการ</span>
       </label>
       <button type="button" class="btn btn-primary" id="rulesAccept" disabled>รับทราบและดำเนินการต่อ</button>
     </div>
@@ -212,7 +246,7 @@
 
   <dialog id="aboutModal" class="sheet" aria-labelledby="aboutTitle">
     <div class="sheet-head">
-      <div><h2 id="aboutTitle">เกี่ยวกับระบบ</h2><p class="mono">Version <span data-app-version>3.48.3</span> (2026)</p></div>
+      <div><h2 id="aboutTitle">เกี่ยวกับระบบ</h2><p class="mono">Version <span data-app-version>3.49.0</span> (2026)</p></div>
       <button type="button" class="icon-btn" data-close aria-label="ปิด"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="sheet-body">
@@ -366,8 +400,8 @@
   <!-- ===== Login ===== -->
   <div id="loginView" class="login">
     <section class="login-intro" aria-labelledby="loginTitle">
-      <div class="brand"><img class="logo" src="img/logo.png?v=3.48.3" alt="" width="36" height="36"><span>HR Paper Mill</span></div>
-      <p class="eyebrow">โครงการใช้สิทธิ์สัมปทานผู้พิการตามมาตรา 35 · <span data-entitle-year="short">ปี 2569</span></p>
+      <div class="brand"><img class="logo" src="img/logo.png?v=3.49.0" alt="" width="36" height="36"><span>HR Paper Mill</span></div>
+      <p class="eyebrow">โครงการใช้สิทธิ์สัมปทานผู้พิการตามมาตรา 35 · <span data-entitle-year="short">ปี 2570</span></p>
       <h1 id="loginTitle">รายงานการขายประจำวัน<br>ส่งได้ในไม่กี่ขั้นตอน</h1>
       <ol class="intro-steps">
         <li><span class="mono">1</span><div><b>ยืนยันตำแหน่ง</b><small>ระบบอ่านพิกัด GPS ให้อัตโนมัติ</small></div></li>
@@ -400,7 +434,7 @@
       </form>
 
       <footer class="login-footer site-foot">
-        <img class="foot-logo" src="img/logo.png?v=3.48.3" alt="" width="28" height="28" aria-hidden="true">
+        <img class="foot-logo" src="img/logo.png?v=3.49.0" alt="" width="28" height="28" aria-hidden="true">
         <nav class="foot-links" aria-label="ข้อมูลระบบ">
           <button type="button" data-open="aboutModal">เกี่ยวกับระบบ</button>
           <a href="faq.html">คำถามที่พบบ่อย</a>
@@ -417,12 +451,12 @@
   <!-- ===== App ===== -->
   <div id="appContainer" class="app is-syncing" hidden>
     <header class="topbar">
-      <a class="brand" href="#form" data-home aria-label="HR Paper Mill — หน้าแรก"><img class="logo" src="img/logo.png?v=3.48.3" alt="" width="36" height="36"><span>HR Paper Mill</span></a>
+      <a class="brand" href="#form" data-home aria-label="HR Paper Mill — หน้าแรก"><img class="logo" src="img/logo.png?v=3.49.0" alt="" width="36" height="36"><span>HR Paper Mill</span></a>
       <div class="topbar-actions"><span class="chip" data-today>&nbsp;</span></div>
     </header>
 
     <nav class="sidenav" id="sideNav" aria-label="เมนูหลัก">
-      <div class="side-head"><a class="brand" href="#form" data-home aria-label="HR Paper Mill — หน้าแรก"><img class="logo" src="img/logo.png?v=3.48.3" alt="" width="36" height="36"><span class="brand-text">HR Paper Mill</span></a><button type="button" class="icon-btn side-toggle" data-side-toggle aria-label="ย่อแถบเมนู" title="ย่อแถบเมนู (Ctrl/⌘ + B)"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button></div>
+      <div class="side-head"><a class="brand" href="#form" data-home aria-label="HR Paper Mill — หน้าแรก"><img class="logo" src="img/logo.png?v=3.49.0" alt="" width="36" height="36"><span class="brand-text">HR Paper Mill</span></a><button type="button" class="icon-btn side-toggle" data-side-toggle aria-label="ย่อแถบเมนู" title="ย่อแถบเมนู (Ctrl/⌘ + B)"><svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg></button></div>
       <div class="nav-items">
         <button type="button" class="nav-item" data-tab="form" aria-current="page"><svg class="ic ic-22" aria-hidden="true"><use href="#i-send"/></svg><span>ส่งรายงาน</span></button>
         <button type="button" class="nav-item" data-tab="history"><svg class="ic ic-22" aria-hidden="true"><use href="#i-history"/></svg><span>ประวัติ</span></button>
@@ -683,6 +717,7 @@
               <button type="button" class="mc2-stat" data-goto-history data-month="days"><small>ส่งเดือนนี้</small><b><span class="mono" data-month="sent">0</span> <span class="of">/<span data-month="total">0</span> วัน</span></b></button>
               <div class="mc2-stat" data-month="agent"><small>ตัวแทน</small><b><span class="mono" data-month="agentUsed">0</span> <span class="of">/<span data-month="agentLimit">10</span></span></b></div>
               <div class="mc2-stat"><small>ส่งล่าสุด</small><b><span class="mono" data-month="lastTime">-</span> <span class="of" data-month="lastDay"></span></b></div>
+              <button type="button" class="mc2-stat mc2-year" data-goto-history data-year="row"><span class="mc2-year-head"><small data-year="label">ส่งรายงานปี 2570</small><b><span class="mono" data-year="sent">0</span> <span class="of">/ <span data-year="goal">220</span> วัน</span></b></span><span class="meter" aria-hidden="true"><span class="meter-bar" data-year="bar"></span></span><small class="mc2-year-note" data-year="note">&nbsp;</small></button>
             </div>
             <div class="mc2-foot">
               <span data-no-i18n>Quick Action</span>
@@ -722,7 +757,7 @@
             <li><button type="button" data-open="aboutModal"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>เกี่ยวกับระบบ</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
             </ul>
           </section>
-          <p class="footnote">HR Paper Mill v<span data-app-version>3.48.3</span><br>Copyright © 2026 <a class="credit" href="https://www.instagram.com/softlight.labs/" target="_blank" rel="noopener">softlight.labs</a>. All rights reserved.</p>
+          <p class="footnote">HR Paper Mill v<span data-app-version>3.49.0</span><br>Copyright © 2026 <a class="credit" href="https://www.instagram.com/softlight.labs/" target="_blank" rel="noopener">softlight.labs</a>. All rights reserved.</p>
         </div>
       </div>
     </main>
@@ -735,20 +770,20 @@
     </nav>
   </div>
 
-  <script src="js/consent.js?v=3.48.3"></script>
-  <script src="js/config.js?v=3.48.3"></script>
-  <script src="js/utils.js?v=3.48.3"></script>
-  <script src="js/glass.js?v=3.48.3"></script>
-  <script src="js/analytics.js?v=3.48.3"></script>
-  <script src="js/api.js?v=3.48.3"></script>
-  <script src="js/notify.js?v=3.48.3"></script>
-  <script src="js/outbox.js?v=3.48.3"></script>
-  <script src="js/camera.js?v=3.48.3"></script>
-  <script src="js/charts.js?v=3.48.3"></script>
-  <script src="js/feedback.js?v=3.48.3"></script>
-  <script src="js/inbox.js?v=3.48.3"></script>
-  <script src="js/app.js?v=3.48.3"></script>
-  <script src="js/report.js?v=3.48.3"></script>
-  <script src="js/reveal.js?v=3.48.3"></script>
+  <script src="js/consent.js?v=3.49.0"></script>
+  <script src="js/config.js?v=3.49.0"></script>
+  <script src="js/utils.js?v=3.49.0"></script>
+  <script src="js/glass.js?v=3.49.0"></script>
+  <script src="js/analytics.js?v=3.49.0"></script>
+  <script src="js/api.js?v=3.49.0"></script>
+  <script src="js/notify.js?v=3.49.0"></script>
+  <script src="js/outbox.js?v=3.49.0"></script>
+  <script src="js/camera.js?v=3.49.0"></script>
+  <script src="js/charts.js?v=3.49.0"></script>
+  <script src="js/feedback.js?v=3.49.0"></script>
+  <script src="js/inbox.js?v=3.49.0"></script>
+  <script src="js/app.js?v=3.49.0"></script>
+  <script src="js/report.js?v=3.49.0"></script>
+  <script src="js/reveal.js?v=3.49.0"></script>
 </body>
 </html>

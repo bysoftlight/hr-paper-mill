@@ -522,6 +522,14 @@ dialog::backdrop { background: var(--scrim); }
 .rules ol > li::marker { font-family: var(--mono); font-weight: 500; color: var(--accent); }
 .rules ul { list-style: none; padding: 6px 0 0; color: var(--ink-2); }
 .rules strong { display: block; margin-top: 4px; color: var(--bad); font-weight: 600; }
+.rules-intro { font-size: 14px; color: var(--ink-2); margin: 0 0 12px; }
+.rules ol > li > b { display: block; font-weight: 600; }
+.rules ol > li > p { margin: 4px 0 0; color: var(--ink-2); }
+.rules ul li + li { margin-top: 6px; }
+.rules ul.rules-items { list-style: disc; padding: 4px 0 0 20px; }
+.rules ul.rules-items li + li { margin-top: 2px; }
+.rules-ack { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line-soft); font-size: 14px; }
+.rules-ack p { margin: 0; color: var(--ink-2); }
 
 .steps-list { padding-left: 22px; display: flex; flex-direction: column; gap: 12px; font-size: 14px; }
 .steps-list li::marker { font-family: var(--mono); font-weight: 500; color: var(--accent); }
@@ -1426,6 +1434,10 @@ dialog.onboard[open] { animation: pop .2s ease-out; }
     .sheet.is-dragging::backdrop { opacity: calc(1 - var(--sheet-drag, 0)); }
     .sheet::backdrop { transition: opacity .3s; }
     [data-motion="reduce"] .sheet[open] { animation: none; }
+    /* ลากขึ้น/แตะแถบจับ = ขยายเต็มจอ เพื่ออ่านเนื้อหายาว (เช่น ระเบียบ) */
+    .sheet { transition: max-height .36s cubic-bezier(.32, .72, 0, 1), border-radius .36s; }
+    .sheet.is-full { max-height: 100dvh; height: 100dvh; border-radius: 0; padding-top: env(safe-area-inset-top); }
+    [data-motion="reduce"] .sheet { transition: none; }
 }
 
 /* กราฟ: กดค้าง/ลากนิ้วดูค่าแล้วไม่เลือกข้อความหรือขึ้นเมนู Copy/Translate ของ iOS */
@@ -2261,3 +2273,44 @@ html.splash-on dialog[open], html.splash-on dialog[open]::backdrop { visibility:
     #splash .sp-inner, .sp-bar i { animation: none; }
     .sp-skip { animation: none; opacity: 1; }
 }
+
+/* หน้าบัญชี › ส่งรายงานปีนี้ เทียบเกณฑ์ 220 วัน (ระเบียบข้อ 1.4) */
+.mc2-panel .mc2-year { grid-column: 1 / -1; width: 100%; display: grid; justify-content: stretch; align-items: stretch; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); border-radius: 0; text-align: left; }
+.mc2-year-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.mc2-year-head b { margin-top: 0; }
+.mc2-year .meter { display: block; background: var(--line); }
+.mc2-year .meter-bar { display: block; }
+.mc2-year[data-level="warn"] .meter-bar { background: var(--warn); }
+.mc2-year[data-level="bad"] .meter-bar { background: var(--bad); }
+.mc2-year[data-level="warn"] b > .mono:first-child { color: var(--warn); }
+.mc2-year[data-level="bad"] b > .mono:first-child { color: var(--bad); }
+.mc2-panel .mc2-year-note { font-size: 12.5px; }
+
+/* ===== ระเบียบ: จัดวางให้อ่านง่าย (สรุปย่อ · หัวข้อมีเลขวงกลม · กล่องผลหากไม่ปฏิบัติตาม) ===== */
+.rules { line-height: 1.7; }
+.rules > h3 { font-size: 16px; margin-bottom: 6px; }
+.rules-intro { font-size: 14px; }
+.rules-sum { margin: 0 0 20px; padding: 14px 16px; border-radius: 14px; background: var(--field); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.rules-sum h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 14.5px; font-weight: 600; color: var(--accent); }
+.rules .rules-sum ul { list-style: none; padding: 0; color: var(--ink); font-size: 14px; }
+.rules .rules-sum li { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-left: 16px; line-height: 1.5; }
+.rules .rules-sum li + li { margin-top: 7px; }
+.rules-sum li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.rules-ref { flex: none; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.rules-sum > p { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+.rules ol { list-style: none; padding: 0; counter-reset: rule; font-size: 14.5px; }
+.rules ol > li { counter-increment: rule; position: relative; margin: 0; padding: 16px 0 16px 38px; border-top: 1px solid var(--line-soft); }
+.rules ol > li::before { content: counter(rule); position: absolute; left: 0; top: 16px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent, #fff); font: 600 13px var(--mono); line-height: 1; }
+.rules ol > li > b { font-size: 15.5px; line-height: 1.45; margin-top: 1px; color: var(--ink); }
+.rules ol > li > p { margin: 6px 0 0; }
+.rules ol > li > ul { padding-top: 4px; }
+.rules ol > li > ul > li { position: relative; padding-left: 34px; margin-top: 10px; }
+.rules ol > li > ul > li + li { margin-top: 10px; }
+.rules-no { position: absolute; left: 0; top: 0; font: 600 13px/1.7 var(--mono); color: var(--accent); }
+.rules ul.rules-items { padding: 4px 0 0 18px; color: var(--ink); }
+.rules-warn { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--bad-soft); }
+.rules-warn-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--bad); }
+.rules-warn p { margin: 2px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--ink); }
+.rules .contacts { margin-top: 10px; }
+.rules-ack { margin-top: 4px; padding: 14px 16px; border: 0; border-radius: 14px; background: var(--field); }
+.rules-ack h3 { font-size: 14.5px; margin-bottom: 4px; }

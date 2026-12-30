@@ -28,6 +28,12 @@ const userStore = {
 const SELF_TYPE = 'ทำการขายด้วยตัวเอง';
 const AGENT_TYPE = 'ทำการขายโดยตัวแทน';
 const AGENT_LIMIT = 10;     // ข้อ 1.3: ให้ผู้อื่นขายแทนได้ไม่เกินเดือนละ 10 ครั้ง
+// ฉบับของระเบียบ: เปลี่ยนเมื่อแก้เนื้อหาใน #rulesTemplate → ผู้ที่เข้าสู่ระบบค้างไว้จะต้องอ่านและกดรับทราบฉบับใหม่อีกครั้ง
+// ระเบียบข้อ 1.4: ต้องส่งรายงานไม่น้อยกว่า 220 วันต่อปี (นับวันละครั้ง ตามปีปฏิทิน · เริ่มปี 2570 = RULES_YEAR)
+const YEAR_GOAL = 220;
+const RULES_KEY = 'HRPM_RULES_ACK';
+const RULES_VERSION = '2570';
+const RULES_YEAR = 2027; // ระเบียบฉบับนี้ใช้กับปี 2570 (ค.ศ. 2027) · หัวหน้าระเบียบแสดงปีนี้เสมอ
 let TODAY_RECORD = null;    // รายการที่ส่งแล้ววันนี้ (ระบบรับวันละ 1 ครั้ง)
 let SESSION = 0;            // เพิ่มทุกครั้งที่ออกจากระบบ: ผลของคำขอที่ค้างจาก session เก่าจะถูกทิ้ง
 const MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
@@ -93,7 +99,7 @@ function initRules() {
 
     const dlg = $('rulesModal');
     $('rulesAck').addEventListener('change', (e) => { $('rulesAccept').disabled = !e.target.checked; });
-    $('rulesAccept').addEventListener('click', () => { delete dlg.dataset.locked; dlg.close(); $('loginId').focus(); });
+    $('rulesAccept').addEventListener('click', () => { store.set(RULES_KEY, RULES_VERSION); delete dlg.dataset.locked; dlg.close(); if (!CURRENT_USER.id) $('loginId').focus(); });
     // ห้ามกด Esc ปิด ตอนที่ต้องยืนยันการรับทราบ
     dlg.addEventListener('cancel', (e) => { if (dlg.dataset.locked) e.preventDefault(); });
     // เบราว์เซอร์ยอมให้ยกเลิก cancel ได้ครั้งเดียว: ถ้ายังถูกปิดโดยไม่ได้รับทราบ ให้เปิดกลับ
@@ -234,6 +240,8 @@ async function performLogin(userId, isAuto, background = false) {
         if (Array.isArray(res.inbox)) Inbox.setServer(res.inbox);
         if (res.inboxState) Inbox.setState(res.inboxState);
         if (!isAuto) maybeOnboard();
+        // ระเบียบฉบับใหม่: ผู้ที่เข้าสู่ระบบค้างไว้ (ไม่ได้ผ่านหน้าเข้าสู่ระบบ) ต้องรับทราบก่อนใช้งานต่อ
+        else if (store.get(RULES_KEY) !== RULES_VERSION) showRulesModal(true);
         if (!background) return setupApp(res.history);
         renderUser();
         if (Array.isArray(res.history)) applyHistory(res.history); else loadHistoryData(true);
@@ -349,14 +357,14 @@ function validityCopy(v = validityNow()) {
         : { title: `รหัสนี้หมดอายุแล้วเมื่อ ${dayLabel(u.validUntil)}`, text: 'ยังดูประวัติย้อนหลังได้ หากต้องการส่งรายงาน ให้เข้าสู่ระบบด้วยรหัสของปีปัจจุบัน หรือติดต่อเจ้าหน้าที่', chip: 'รหัสหมดอายุ' };
     return null;
 }
-// ปีของโครงการบนหน้าเว็บ: ปีของรหัสที่เข้าสู่ระบบ (ยังไม่เข้าสู่ระบบ = ปีปัจจุบัน)
+// ปีของโครงการบนหน้าเว็บ: ปีของรหัสที่เข้าสู่ระบบ (ยังไม่เข้าสู่ระบบ = ปีปัจจุบัน หรือปีของระเบียบถ้าใหม่กว่า)
 function renderEntitleYear() {
-    const k = (CURRENT_USER && (CURRENT_USER.validFrom || CURRENT_USER.validUntil)) || bkkDay();
-    const y = +k.slice(0, 4);
+    const k = CURRENT_USER && (CURRENT_USER.validFrom || CURRENT_USER.validUntil);
+    const y = k ? +k.slice(0, 4) : Math.max(+bkkDay().slice(0, 4), RULES_YEAR); // ยังไม่เข้าสู่ระบบ: ปีของระเบียบปัจจุบัน (2570) เป็นอย่างน้อย
     document.querySelectorAll('[data-entitle-year]').forEach(el => {
-        const rules = el.dataset.entitleYear === 'rules';
-        el.textContent = isEN() ? `Year ${y}` : `${rules ? 'ประจำปี' : 'ปี'} ${y + 543}`;
-        el.dataset.en = `Year ${y}`;
+        const rules = el.dataset.entitleYear === 'rules', yy = rules ? RULES_YEAR : y;
+        el.textContent = isEN() ? `Year ${yy}` : `${rules ? 'ประจำปี' : 'ปี'} ${yy + 543}`;
+        el.dataset.en = `Year ${yy}`;
     });
 }
 function renderValidity() {
@@ -1130,6 +1138,7 @@ function renderMonthSummary() {
     q('agentLimit').forEach(el => { el.textContent = AGENT_LIMIT; });
     q('agentBar').forEach(el => { el.style.width = Math.min(100, ratio * 100) + '%'; });
     q('agent').forEach(el => { el.dataset.level = ratio >= 0.8 ? 'bad' : ratio >= 0.5 ? 'warn' : 'ok'; });
+    renderYearGoal(now);
     // ส่งล่าสุด: เวลา + วันนี้/เมื่อวาน/วันที่
     const last = ALL_HISTORY.reduce((m, h) => { const d = new Date(h.timestamp); return !isNaN(d) && (!m || d > m) ? d : m; }, null);
     const pad = n => String(n).padStart(2, '0');
@@ -1142,6 +1151,36 @@ function renderMonthSummary() {
     // ป้ายตัวเลขบนปุ่มประวัติ = รายงานที่รอส่ง (บันทึกไว้ตอนออฟไลน์)
     if (typeof Outbox !== 'undefined' && Outbox.count) Outbox.count().then(n => document.querySelectorAll('[data-info="queued"]').forEach(b => { b.hidden = !n; b.textContent = n; b.title = n ? 'รอส่ง ' + n + ' รายการ' : ''; })).catch(() => {});
     q('agentNote').forEach(el => { el.textContent = agent > AGENT_LIMIT ? `เกินโควตา ${agent - AGENT_LIMIT} ครั้ง` : agent === AGENT_LIMIT ? 'ใช้ครบโควตาแล้ว' : `เหลืออีก ${AGENT_LIMIT - agent} ครั้ง`; });
+}
+
+// หน้าบัญชี › ส่งรายงานปีนี้ เทียบเกณฑ์ข้อ 1.4 (220 วัน/ปี) · เป้าตามเวลา = 220 × (วันที่ผ่านไปของปี ÷ จำนวนวันในปี)
+// ประวัติที่โหลดมีไม่เกิน 400 รายการ (HISTORY_LIMIT ฝั่ง Apps Script) พอสำหรับวันละ 1–2 รายการทั้งปี
+function renderYearGoal(now = new Date()) {
+    const y = now.getFullYear(), days = new Set();
+    const q = sel => document.querySelectorAll(`[data-year="${sel}"]`);
+    q('label').forEach(el => { el.textContent = 'ส่งรายงานปี ' + (Math.max(y, RULES_YEAR) + 543); });
+    if (y < RULES_YEAR) { // ก่อนปี 2570: ยังไม่เริ่มนับ
+        q('sent').forEach(el => { el.textContent = 0; });
+        q('goal').forEach(el => { el.textContent = YEAR_GOAL; });
+        q('bar').forEach(el => { el.style.width = '0%'; });
+        q('row').forEach(el => { el.dataset.level = 'ok'; el.setAttribute('aria-label', `เกณฑ์ ${YEAR_GOAL} วัน เริ่มนับ 1 ม.ค. ${RULES_YEAR + 543} · ดูประวัติ`); });
+        q('note').forEach(el => { el.textContent = `เริ่มนับ 1 ม.ค. ${RULES_YEAR + 543}`; });
+        return;
+    }
+    ALL_HISTORY.forEach(h => { const d = new Date(h.timestamp); if (!isNaN(d) && d.getFullYear() === y) days.add(d.getMonth() * 32 + d.getDate()); });
+    const sent = days.size;
+    const start = new Date(y, 0, 1), end = new Date(y + 1, 0, 1);
+    const yearDays = Math.round((end - start) / 86400000);
+    const passed = Math.round((new Date(y, now.getMonth(), now.getDate()) - start) / 86400000) + 1; // รวมวันนี้
+    const left = yearDays - passed;                                  // วันที่เหลือหลังวันนี้
+    const need = Math.max(0, YEAR_GOAL - sent);
+    const pace = Math.floor(YEAR_GOAL * (passed - 1) / yearDays);    // เป้าถึงเมื่อวาน (วันนี้ยังส่งได้)
+    const level = !need ? 'ok' : need > left + 1 ? 'bad' : sent < pace ? 'warn' : 'ok';
+    q('sent').forEach(el => { el.textContent = sent; });
+    q('goal').forEach(el => { el.textContent = YEAR_GOAL; });
+    q('bar').forEach(el => { el.style.width = Math.min(100, sent / YEAR_GOAL * 100) + '%'; });
+    q('row').forEach(el => { el.dataset.level = level; el.setAttribute('aria-label', `ส่งรายงานปีนี้ ${sent} จาก ${YEAR_GOAL} วัน · ดูประวัติ`); });
+    q('note').forEach(el => { el.textContent = !need ? 'ครบเกณฑ์ 220 วันของปีนี้แล้ว' : `ต้องส่งอีก ${need} วัน · ปีนี้เหลือ ${left + 1} วัน`; });
 }
 
 // ---------- ปฏิทินของฉัน: วันที่ส่ง (ขายเอง/ตัวแทน) / ขาด ----------
