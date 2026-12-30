@@ -1434,6 +1434,10 @@ dialog.onboard[open] { animation: pop .2s ease-out; }
     .sheet.is-dragging::backdrop { opacity: calc(1 - var(--sheet-drag, 0)); }
     .sheet::backdrop { transition: opacity .3s; }
     [data-motion="reduce"] .sheet[open] { animation: none; }
+    /* ลากขึ้น/แตะแถบจับ = ขยายเต็มจอ เพื่ออ่านเนื้อหายาว (เช่น ระเบียบ) */
+    .sheet { transition: max-height .36s cubic-bezier(.32, .72, 0, 1), border-radius .36s; }
+    .sheet.is-full { max-height: 100dvh; height: 100dvh; border-radius: 0; padding-top: env(safe-area-inset-top); }
+    [data-motion="reduce"] .sheet { transition: none; }
 }
 
 /* กราฟ: กดค้าง/ลากนิ้วดูค่าแล้วไม่เลือกข้อความหรือขึ้นเมนู Copy/Translate ของ iOS */

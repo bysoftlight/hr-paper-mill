@@ -193,10 +193,16 @@ const Glass = (() => {
         setTimeout(() => { closeSheet(dlg); dlg.style.transition = dlg.style.transform = ''; dlg.style.removeProperty('--sheet-drag'); dlg.classList.remove('is-dragging'); }, reduce() ? 0 : 240);
     }
     function springBack(dlg) {
-        dlg.style.transition = reduce() ? 'none' : `transform .42s ${EASE}`;
+        dlg.style.transition = reduce() ? 'none' : `transform .42s ${EASE}, max-height .36s ${EASE}, border-radius .36s`;
         dlg.style.transform = '';
         dlg.style.removeProperty('--sheet-drag');
         setTimeout(() => { dlg.style.transition = ''; dlg.classList.remove('is-dragging'); }, 430);
+    }
+    function setFull(dlg, on) {
+        dlg.classList.toggle('is-full', on);
+        if (!on) return;
+        const off = () => { if (!dlg.open) { dlg.classList.remove('is-full'); dlg.removeEventListener('close', off); } };
+        dlg.addEventListener('close', off);
     }
     function attach(dlg) {
         if (dlg._glass) return;
@@ -218,7 +224,7 @@ const Glass = (() => {
             const fromTop = b && b.contains(t) && b.scrollTop <= 0;
             if (!onHandle && !fromTop) return;
             if (t.closest('input, textarea, select, button, a, [contenteditable], .leaflet-container')) return;
-            start = { y: e.touches[0].clientY, t: performance.now(), dy: 0, last: e.touches[0].clientY, lt: performance.now(), v: 0, active: false, fromTop: !onHandle };
+            start = { y: e.touches[0].clientY, t: performance.now(), dy: 0, last: e.touches[0].clientY, lt: performance.now(), v: 0, active: false, fromTop: !onHandle, full: dlg.classList.contains('is-full') };
         }, { passive: true });
         dlg.addEventListener('touchmove', e => {
             if (!start) return;
@@ -226,7 +232,11 @@ const Glass = (() => {
             let dy = y - start.y;
             if (!start.active) {
                 if (Math.abs(dy) < 6) return;
-                if (dy < 0) { start = null; return; } // ลากขึ้น = เลื่อนเนื้อหาตามปกติ
+                if (dy < 0) { // ลากขึ้น: ขยายเต็มจอ (ถ้าเนื้อหายาวกว่าแผ่น) · เต็มจอแล้ว = เลื่อนเนื้อหาตามปกติ
+                    const b = body();
+                    if (!start.full && b && b.scrollHeight > b.clientHeight + 8) { if (e.cancelable) e.preventDefault(); setFull(dlg, true); }
+                    start = null; return;
+                }
                 start.active = true;
                 dlg.classList.add('is-dragging');
                 dlg.style.transition = 'none';
@@ -245,10 +255,14 @@ const Glass = (() => {
             const s = start; start = null;
             if (!s.active) return;
             const h = dlg.offsetHeight || 400;
+            // เต็มจออยู่: ลากลงครั้งแรก = ย่อกลับขนาดปกติ (ยังไม่ปิด)
+            if (s.full && (s.dy > 60 || (s.v > 0.5 && s.dy > 20))) { setFull(dlg, false); springBack(dlg); return; }
             if (canDismiss(dlg) && (s.dy > Math.max(90, Math.min(160, h * 0.33)) || (s.v > 0.6 && s.dy > 24))) animateOut(dlg);
             else springBack(dlg);
         };
         dlg.addEventListener('touchend', end);
+        // แตะแถบจับ = สลับเต็มจอ/ขนาดปกติ
+        dlg.querySelector(':scope > .sheet-grip').addEventListener('click', () => { if (mobile()) setFull(dlg, !dlg.classList.contains('is-full')); });
         dlg.addEventListener('touchcancel', end);
     }
     function initSheets() {
