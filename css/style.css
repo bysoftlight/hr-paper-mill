@@ -2269,3 +2269,15 @@ html.splash-on dialog[open], html.splash-on dialog[open]::backdrop { visibility:
     #splash .sp-inner, .sp-bar i { animation: none; }
     .sp-skip { animation: none; opacity: 1; }
 }
+
+/* หน้าบัญชี › ส่งรายงานปีนี้ เทียบเกณฑ์ 220 วัน (ระเบียบข้อ 1.4) */
+.mc2-panel .mc2-year { grid-column: 1 / -1; width: 100%; display: grid; justify-content: stretch; align-items: stretch; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); border-radius: 0; text-align: left; }
+.mc2-year-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.mc2-year-head b { margin-top: 0; }
+.mc2-year .meter { display: block; background: var(--line); }
+.mc2-year .meter-bar { display: block; }
+.mc2-year[data-level="warn"] .meter-bar { background: var(--warn); }
+.mc2-year[data-level="bad"] .meter-bar { background: var(--bad); }
+.mc2-year[data-level="warn"] b > .mono:first-child { color: var(--warn); }
+.mc2-year[data-level="bad"] b > .mono:first-child { color: var(--bad); }
+.mc2-panel .mc2-year-note { font-size: 12.5px; }
