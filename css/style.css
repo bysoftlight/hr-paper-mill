@@ -510,7 +510,8 @@ dialog::backdrop { background: var(--scrim); }
 .sheet-head h2 { font-size: 19px; line-height: 1.35; }
 .sheet-head p { font-size: 13px; color: var(--muted); }
 .sheet-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--warn); margin-bottom: 4px; }
-.sheet-body { flex: 1; overflow-y: auto; padding: 16px 20px; overscroll-behavior: contain; }
+.sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px 20px; overscroll-behavior: contain; }
+.sheet-head, .sheet-foot, .sheet-grip { flex-shrink: 0; } /* Safari (iPad): flex-basis 0% ในแผ่นที่มีแค่ max-height ทำให้เนื้อหาหดเหลือบรรทัดเดียว → ใช้ auto + min-height 0 */
 .sheet-body:focus-visible { outline-offset: -2px; }
 .sheet-body > p + p { margin-top: 8px; }
 .sheet-foot { display: flex; flex-direction: column; gap: 14px; padding: 14px 20px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line-soft); }
