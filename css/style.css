@@ -522,6 +522,14 @@ dialog::backdrop { background: var(--scrim); }
 .rules ol > li::marker { font-family: var(--mono); font-weight: 500; color: var(--accent); }
 .rules ul { list-style: none; padding: 6px 0 0; color: var(--ink-2); }
 .rules strong { display: block; margin-top: 4px; color: var(--bad); font-weight: 600; }
+.rules-intro { font-size: 14px; color: var(--ink-2); margin: 0 0 12px; }
+.rules ol > li > b { display: block; font-weight: 600; }
+.rules ol > li > p { margin: 4px 0 0; color: var(--ink-2); }
+.rules ul li + li { margin-top: 6px; }
+.rules ul.rules-items { list-style: disc; padding: 4px 0 0 20px; }
+.rules ul.rules-items li + li { margin-top: 2px; }
+.rules-ack { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line-soft); font-size: 14px; }
+.rules-ack p { margin: 0; color: var(--ink-2); }
 
 .steps-list { padding-left: 22px; display: flex; flex-direction: column; gap: 12px; font-size: 14px; }
 .steps-list li::marker { font-family: var(--mono); font-weight: 500; color: var(--accent); }

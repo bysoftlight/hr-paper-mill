@@ -28,6 +28,9 @@ const userStore = {
 const SELF_TYPE = 'ทำการขายด้วยตัวเอง';
 const AGENT_TYPE = 'ทำการขายโดยตัวแทน';
 const AGENT_LIMIT = 10;     // ข้อ 1.3: ให้ผู้อื่นขายแทนได้ไม่เกินเดือนละ 10 ครั้ง
+// ฉบับของระเบียบ: เปลี่ยนเมื่อแก้เนื้อหาใน #rulesTemplate → ผู้ที่เข้าสู่ระบบค้างไว้จะต้องอ่านและกดรับทราบฉบับใหม่อีกครั้ง
+const RULES_KEY = 'HRPM_RULES_ACK';
+const RULES_VERSION = '2569-12';
 let TODAY_RECORD = null;    // รายการที่ส่งแล้ววันนี้ (ระบบรับวันละ 1 ครั้ง)
 let SESSION = 0;            // เพิ่มทุกครั้งที่ออกจากระบบ: ผลของคำขอที่ค้างจาก session เก่าจะถูกทิ้ง
 const MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
@@ -93,7 +96,7 @@ function initRules() {
 
     const dlg = $('rulesModal');
     $('rulesAck').addEventListener('change', (e) => { $('rulesAccept').disabled = !e.target.checked; });
-    $('rulesAccept').addEventListener('click', () => { delete dlg.dataset.locked; dlg.close(); $('loginId').focus(); });
+    $('rulesAccept').addEventListener('click', () => { store.set(RULES_KEY, RULES_VERSION); delete dlg.dataset.locked; dlg.close(); if (!CURRENT_USER.id) $('loginId').focus(); });
     // ห้ามกด Esc ปิด ตอนที่ต้องยืนยันการรับทราบ
     dlg.addEventListener('cancel', (e) => { if (dlg.dataset.locked) e.preventDefault(); });
     // เบราว์เซอร์ยอมให้ยกเลิก cancel ได้ครั้งเดียว: ถ้ายังถูกปิดโดยไม่ได้รับทราบ ให้เปิดกลับ
@@ -234,6 +237,8 @@ async function performLogin(userId, isAuto, background = false) {
         if (Array.isArray(res.inbox)) Inbox.setServer(res.inbox);
         if (res.inboxState) Inbox.setState(res.inboxState);
         if (!isAuto) maybeOnboard();
+        // ระเบียบฉบับใหม่: ผู้ที่เข้าสู่ระบบค้างไว้ (ไม่ได้ผ่านหน้าเข้าสู่ระบบ) ต้องรับทราบก่อนใช้งานต่อ
+        else if (store.get(RULES_KEY) !== RULES_VERSION) showRulesModal(true);
         if (!background) return setupApp(res.history);
         renderUser();
         if (Array.isArray(res.history)) applyHistory(res.history); else loadHistoryData(true);
