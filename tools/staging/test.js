@@ -148,14 +148,15 @@ const JPG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP/////////////////////
         // ส่งรายงานตรงถึง submitSalesData (ตรวจช่วงใช้สิทธิ์ก่อนอัปโหลดรูป)
         const submit = () => { rt.eval('USERS_DATA_ = null'); return rt.call('submitSalesData', { userId: 'STG003', salesType: rt.eval('SALES_TYPES[0]'), lat: '13.7', long: '100.5', imageFile: { name: 'x.jpg', mimeType: 'image/jpeg', data: 'AAAA' } }); };
         const setV = (from, until) => post({ action: 'staff.participants.validity', token, ids: ['STG003'], validFrom: from, validUntil: until });
-        const out = { today };
+        const NY = +today.slice(0, 4) + 1; // ปีหน้า (ค.ศ.) — รหัสที่ยังไม่เริ่มต้องเป็นปีถัดไปเสมอ ไม่ผูกกับปีตายตัว
+        const out = { today, NY };
         out.bulk = setV(shift(10), shift(375)); out.u1 = user(); out.l1 = list(); out.s1 = submit();
         out.bad = setV(shift(5), shift(1));
         setV(shift(-400), shift(-1)); out.u2 = user(); out.s2 = submit(); out.l2 = list();
         // แบบฟอร์มรายคน: รับ "1/1/2570" (พ.ศ.) แล้วเก็บเป็น yyyy-MM-dd · หน้าเว็บรุ่นเก่าที่ไม่ส่งช่องนี้ = คงค่าเดิม
         const p0 = rt.call('readParticipants_', true).find(x => x.id === 'STG003');
         const base = { id: p0.id, name: p0.name, status: p0.status, site: p0.site, siteLat: p0.siteLat, siteLng: p0.siteLng, phone: p0.phone, active: p0.active, note: p0.note, seq: p0.seq, caretaker: p0.caretaker, products: p0.products.join(', ') };
-        out.f1 = post({ action: 'staff.participants.save', token, originalId: 'STG003', participant: Object.assign({}, base, { validFrom: '1/1/2570', validUntil: '31/12/2570' }) });
+        out.f1 = post({ action: 'staff.participants.save', token, originalId: 'STG003', participant: Object.assign({}, base, { validFrom: '1/1/' + (NY + 543), validUntil: '31/12/' + (NY + 543) }) });
         out.u3 = user();
         out.f2 = post({ action: 'staff.participants.save', token, originalId: 'STG003', participant: base }); out.u4 = user();
         out.ov = post({ action: 'staff.overview', token });
@@ -173,8 +174,8 @@ const JPG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP/////////////////////
     check(vr.s1.success === false && vr.s1.code === 'NOT_STARTED' && /ตั้งแต่/.test(vr.s1.message), 'ส่งรายงานก่อนวันเริ่ม → ปฏิเสธ: ' + vr.s1.message);
     check(vr.bad.success === false, 'วันหมดอายุก่อนวันเริ่ม → ปฏิเสธ: ' + vr.bad.message);
     check(vr.s2.success === false && vr.s2.code === 'EXPIRED' && vr.l2.validity === 'expired', 'ส่งรายงานหลังวันหมดอายุ → ปฏิเสธ: ' + vr.s2.message);
-    check(vr.f1.success && vr.u3.validFrom === '2027-01-01' && vr.u3.validUntil === '2027-12-31', 'ฟอร์มรายคนรับวันที่ พ.ศ. แล้วเก็บเป็น ค.ศ. (ได้ ' + vr.u3.validFrom + ' – ' + vr.u3.validUntil + ')');
-    check(vr.f2.success && vr.u4.validFrom === '2027-01-01', 'หน้าเว็บรุ่นเก่า (ไม่ส่งช่องวันที่) ไม่ล้างช่วงใช้สิทธิ์เดิม');
+    check(vr.f1.success && vr.u3.validFrom === vr.NY + '-01-01' && vr.u3.validUntil === vr.NY + '-12-31', 'ฟอร์มรายคนรับวันที่ พ.ศ. แล้วเก็บเป็น ค.ศ. (ได้ ' + vr.u3.validFrom + ' – ' + vr.u3.validUntil + ')');
+    check(vr.f2.success && vr.u4.validFrom === vr.NY + '-01-01', 'หน้าเว็บรุ่นเก่า (ไม่ส่งช่องวันที่) ไม่ล้างช่วงใช้สิทธิ์เดิม');
     check(vr.ov.success && !vr.ov.missing.some(m => m.id === 'STG003'), 'ภาพรวม: รหัสที่ยังไม่เริ่มไม่นับเป็น "ยังไม่ส่ง" (ไม่ถูกแจ้งเตือน)');
     check(vr.u6.validFrom === '2027-01-01' && vr.u6.validUntil === '2027-12-31', 'คอลัมน์ year = 2570 → ช่วงใช้สิทธิ์ทั้งปี 2570 (ได้ ' + vr.u6.validFrom + ' – ' + vr.u6.validUntil + ')');
     check(vr.pv === '69OLD3|2570', 'ตั้งช่วงวันที่แล้วไม่เขียนทับ prev_user_id / year (ได้ ' + vr.pv + ')');
