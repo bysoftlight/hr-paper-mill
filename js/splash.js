@@ -75,8 +75,8 @@
     el.setAttribute('role', 'status');
     el.setAttribute('aria-label', T.label);
     const N = en
-        ? { hi: 'Happy New Year', wish: staff ? 'Thank you for taking care of every participant this past year. Wishing you a year full of joy and success.' : 'Wishing you great sales, happiness, good health and every success this year.', from: 'From the HR Paper Mill team', chip: 'Tap to start the new year' }
-        : { hi: 'สวัสดีปีใหม่', wish: staff ? 'ขอบคุณที่ดูแลผู้ใช้สิทธิ์ทุกคนตลอดปีที่ผ่านมา ขอให้ปีใหม่นี้มีแต่ความสุขและความสำเร็จ' : 'ขอให้ปีนี้ขายดี มีความสุข สุขภาพแข็งแรง และสมหวังทุกประการ', from: 'จากทีมงาน HR Paper Mill', chip: 'แตะเพื่อเริ่มปีใหม่' };
+        ? { hi: 'Happy New Year', wish: staff ? 'Thank you for taking care of every participant this past year. Wishing you a year full of joy and success.' : 'Wishing you great sales, happiness, good health and every success this year.', from: 'From the HR Paper Mill team', chip: 'Tap to enter the site' }
+        : { hi: 'สวัสดีปีใหม่', wish: staff ? 'ขอบคุณที่ดูแลผู้ใช้สิทธิ์ทุกคนตลอดปีที่ผ่านมา ขอให้ปีใหม่นี้มีแต่ความสุขและความสำเร็จ' : 'ขอให้ปีนี้ขายดี มีความสุข สุขภาพแข็งแรง และสมหวังทุกประการ', from: 'จากทีมงาน HR Paper Mill', chip: 'แตะเพื่อเข้าสู่เว็บไซต์' };
     if (NY.on) el.classList.add('is-ny');
     el.innerHTML = NY.on ? `
         <div class="ny2" aria-hidden="true">
