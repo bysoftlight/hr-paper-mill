@@ -2316,42 +2316,100 @@ html.splash-on dialog[open], html.splash-on dialog[open]::backdrop { visibility:
 .rules-ack { margin-top: 4px; padding: 14px 16px; border: 0; border-radius: 14px; background: var(--field); }
 .rules-ack h3 { font-size: 14.5px; margin-bottom: 4px; }
 
-/* ===== ปีใหม่: การ์ดอวยพรแทนหน้าโหลด (js/splash.js) + กิมมิกในแอป (js/newyear.js) ===== */
-#splash.is-ny { background: radial-gradient(120% 80% at 50% 0%, #1B3A8A 0%, #0B1638 55%, #070C22 100%); color: #fff; overflow: hidden; }
-.ny-sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#splash .ny-inner { position: relative; z-index: 1; max-width: 380px; }
-#splash.is-ny .sp-brand { color: #fff; opacity: .9; }
-.ny-card { width: 100%; margin: 22px 0 20px; padding: 26px 22px 22px; border-radius: 26px; text-align: center;
-    background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.04)); border: 1px solid rgba(255,255,255,.18);
-    box-shadow: 0 20px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.2); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    animation: ny-card .8s cubic-bezier(.2,.9,.2,1.2) both .1s; }
-.ny-hi { display: block; font-size: 17px; font-weight: 600; letter-spacing: .02em; color: #FFE7A3; }
-.ny-year { display: flex; justify-content: center; gap: 2px; margin: 4px 0 10px; font: 800 clamp(64px, 22vw, 92px)/1 var(--font); letter-spacing: -.02em; }
-.ny-year i { font-style: normal; display: inline-block; background: linear-gradient(180deg, #FFF6D6 0%, #FFC83D 55%, #F08A24 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 4px 14px rgba(255,180,60,.35)); animation: ny-digit .7s cubic-bezier(.2,.9,.25,1.3) both; animation-delay: calc(.35s + var(--i) * .09s); }
-.ny-wish { margin: 0; font-size: 15px; line-height: 1.65; color: rgba(255,255,255,.92); }
-.ny-from { display: block; margin-top: 12px; font-size: 12.5px; color: rgba(255,255,255,.6); }
-#splash.is-ny .sp-chip { background: rgba(255,200,61,.16); color: #FFD76A; }
-#splash.is-ny .sp-bar { background: rgba(255,255,255,.14); }
-#splash.is-ny .sp-bar i { background: #FFC83D; }
-@keyframes ny-card { from { opacity: 0; transform: translateY(18px) scale(.94); } }
-@keyframes ny-digit { from { opacity: 0; transform: translateY(26px) scale(.6) rotate(-8deg); } }
+/* ===== ปีใหม่: การ์ดอวยพรแทนหน้าโหลด (js/splash.js) + กิมมิกในแอป (js/newyear.js) =====
+   โทนแดง-ครีม · ลายคลื่นเซไกฮะ · สายไฟประดับแกว่ง · แกะน้อยปีมะแมโผล่จากเนินครีม · ประกายดาวทอง · หิมะโปรย */
+:root { --ny-red: #C3262C; --ny-red-2: #CF3A3F; --ny-cream: #FFF4E2; --ny-cream-2: #F6E6CC; --ny-gold: #FFC542; --ny-ink: #9E1C22; }
+.ny-wavebg, .ny-waves, .ny-banner { background-color: var(--ny-red);
+    background-image:
+      radial-gradient(circle at 100% 150%, var(--ny-red) 24%, var(--ny-red-2) 24% 28%, var(--ny-red) 28% 36%, var(--ny-red-2) 36% 40%, transparent 40%),
+      radial-gradient(circle at 0 150%, var(--ny-red) 24%, var(--ny-red-2) 24% 28%, var(--ny-red) 28% 36%, var(--ny-red-2) 36% 40%, transparent 40%),
+      radial-gradient(circle at 50% 100%, var(--ny-red-2) 10%, var(--ny-red) 10% 23%, var(--ny-red-2) 23% 30%, var(--ny-red) 30% 43%, var(--ny-red-2) 43% 50%, var(--ny-red) 50% 63%, var(--ny-red-2) 63% 71%, transparent 71%),
+      radial-gradient(circle at 100% 50%, var(--ny-red-2) 5%, var(--ny-red) 5% 15%, var(--ny-red-2) 15% 20%, var(--ny-red) 20% 29%, var(--ny-red-2) 29% 34%, var(--ny-red) 34% 44%, var(--ny-red-2) 44% 49%, transparent 49%),
+      radial-gradient(circle at 0 50%, var(--ny-red-2) 5%, var(--ny-red) 5% 15%, var(--ny-red-2) 15% 20%, var(--ny-red) 20% 29%, var(--ny-red-2) 29% 34%, var(--ny-red) 34% 44%, var(--ny-red-2) 44% 49%, transparent 49%);
+    background-size: 72px 36px; }
 
+#splash.is-ny { padding: 0; background: var(--ny-red); overflow: hidden; display: block; }
+.ny2 { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+.ny-waves { position: absolute; inset: -40px; }
+/* ลายคลื่นเลื่อนช้าๆ */
+.ny-waves { animation: ny-drift 18s linear infinite; }
+@keyframes ny-drift { to { transform: translate(72px, 36px); } }
+
+/* สายไฟประดับ */
+.ny-lights { position: absolute; top: env(safe-area-inset-top); left: 0; width: 100%; height: 90px; z-index: 2; overflow: visible; transform-origin: 50% 0; animation: ny-sway 4.5s ease-in-out infinite alternate; }
+.ny-wire { fill: none; stroke: #5B0E12; stroke-width: 2; }
+.ny-bulb rect { fill: #5B0E12; }
+.ny-bulb path { transform-origin: 0 4px; animation: ny-glow 1.6s ease-in-out infinite alternate, ny-swing 2.6s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.37s), calc(var(--i) * -.6s); }
+.ny-b0 path { fill: #FFE7A8; --glow: #FFE7A8; } .ny-b1 path { fill: #B9D4F5; --glow: #B9D4F5; } .ny-b2 path { fill: #FFC542; --glow: #FFC542; } .ny-b3 path { fill: #FFFFFF; --glow: #FFF4E2; }
+@keyframes ny-glow { from { opacity: .55; filter: none; } to { opacity: 1; filter: drop-shadow(0 0 6px var(--glow)); } }
+@keyframes ny-swing { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes ny-sway { from { transform: rotate(-1.2deg) translateY(-2px); } to { transform: rotate(1.2deg) translateY(2px); } }
+
+/* หิมะ */
+.ny-snow { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.ny-snow i { position: absolute; top: -10px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: var(--ny-cream); opacity: var(--o); animation: ny-fall var(--d) linear infinite; animation-delay: var(--dl); }
+@keyframes ny-fall { to { transform: translate3d(24px, 105vh, 0); } }
+
+/* ส่วนบน: แบรนด์ · ตัวหนังสือโค้ง · ปี */
+.ny-top { position: relative; z-index: 3; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: calc(70px + env(safe-area-inset-top)) 16px 8px; }
+.ny-brand { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 6px; border-radius: 999px; background: rgba(255, 244, 226, .14); color: var(--ny-cream); font-size: 13px; font-weight: 600; animation: ny-rise .6s cubic-bezier(.2,.8,.2,1) both; }
+.ny-brand img { border-radius: 50%; background: #fff; }
+.ny-arch { width: min(86vw, 360px); height: auto; margin-top: 6px; overflow: visible; animation: ny-rise .7s cubic-bezier(.2,.8,.2,1) both .15s; }
+.ny-arch text { fill: var(--ny-cream); font: 800 30px var(--font); letter-spacing: .1em; }
+.ny-year { position: relative; display: flex; gap: 2px; margin-top: -6px; font: 900 clamp(84px, 27vw, 128px)/1 var(--font); letter-spacing: -.03em; color: var(--ny-cream); text-shadow: 0 5px 0 var(--ny-ink); }
+.ny-year i { font-style: normal; display: inline-block; animation: ny-digit .8s cubic-bezier(.2,1.4,.35,1) both, ny-bob 2.8s ease-in-out infinite; animation-delay: calc(.45s + var(--i) * .1s), calc(1.4s + var(--i) * .18s); }
+@keyframes ny-digit { from { opacity: 0; transform: translateY(40px) scale(.4) rotate(-14deg); } }
+@keyframes ny-bob { 50% { transform: translateY(-5px); } }
+@keyframes ny-rise { from { opacity: 0; transform: translateY(14px); } }
+.ny-spark { position: absolute; width: 22px; height: 22px; fill: var(--ny-gold); filter: drop-shadow(0 0 4px rgba(255,197,66,.7)); animation: ny-twinkle 1.8s ease-in-out infinite; }
+.ny-sp1 { left: -26px; top: 6px; } .ny-sp2 { right: -22px; top: -8px; width: 30px; height: 30px; animation-delay: -.6s; } .ny-sp3 { right: -34px; bottom: 6px; width: 14px; height: 14px; animation-delay: -1.1s; } .ny-sp4 { left: -12px; bottom: -6px; width: 12px; height: 12px; animation-delay: -1.4s; }
+@keyframes ny-twinkle { 0%, 100% { transform: scale(.5) rotate(0); opacity: .5; } 50% { transform: scale(1.1) rotate(45deg); opacity: 1; } }
+
+.ny-zodiac { margin-top: 14px; padding: 4px 14px; border-radius: 999px; background: var(--ny-gold); color: var(--ny-ink); font-size: 13px; font-weight: 700; letter-spacing: .04em; animation: ny-rise .6s ease both .95s; }
+/* เนินครีม + แกะน้อย + คำอวยพร */
+.ny-hill { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 118px 28px calc(30px + env(safe-area-inset-bottom)); animation: ny-hill .9s cubic-bezier(.2,.9,.25,1) both .25s; }
+.ny-hill::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 70px; width: max(170%, 900px); height: 140%; transform: translateX(-50%); border-radius: 50%; background: var(--ny-cream); box-shadow: 0 -6px 0 rgba(255, 244, 226, .25); }
+@keyframes ny-hill { from { transform: translateY(60%); } }
+.ny-sheep { position: absolute; top: -6px; left: 50%; width: 150px; height: auto; margin-left: -75px; overflow: visible; animation: ny-peek 1s cubic-bezier(.2,1.3,.4,1) both .7s; }
+@keyframes ny-peek { from { transform: translateY(70px); } }
+.ny-wool circle { fill: #FFFBF3; stroke: #EBDCC2; stroke-width: 2; }
+.ny-wool { transform-origin: 100px 90px; animation: ny-fluff 3s ease-in-out infinite; }
+@keyframes ny-fluff { 50% { transform: scale(1.03, .98); } }
+.ny-face { fill: #EDD6B6; } .ny-ear ellipse { fill: #E3C49C; }
+.ny-tuft { fill: #FFFBF3; }
+.ny-ear-l { transform-origin: 74px 82px; animation: ny-ear 3.2s ease-in-out infinite; } .ny-ear-r { transform-origin: 126px 82px; animation: ny-ear 3.2s ease-in-out infinite reverse; }
+@keyframes ny-ear { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(-12deg); } 90% { transform: rotate(6deg); } }
+.ny-eyes circle { fill: #2B211C; } .ny-eyes { transform-origin: 100px 94px; animation: ny-blink 4s infinite; }
+@keyframes ny-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.ny-cheek { fill: #F4A6A6; opacity: .7; } .ny-nose { fill: #E98A95; } .ny-mouth { fill: none; stroke: #B8706F; stroke-width: 2; stroke-linecap: round; }
+.ny-wish { max-width: 330px; margin: 0; font-size: 16px; font-weight: 600; line-height: 1.7; color: var(--ny-ink); animation: ny-rise .6s ease both 1s; }
+.ny-from { margin-top: 8px; font-size: 13px; color: #B5655F; animation: ny-rise .6s ease both 1.15s; }
+.ny-chip { margin-top: 18px; padding: 9px 18px; border-radius: 999px; border: 1.5px solid var(--ny-ink); color: var(--ny-ink); font-size: 14px; font-weight: 600; animation: ny-rise .6s ease both 1.3s, ny-pulse 2s ease-in-out infinite 2s; }
+@keyframes ny-pulse { 50% { transform: scale(1.05); } }
+#splash.is-ny.is-out .ny-hill { transform: translateY(40%); transition: transform .45s ease-in; }
+#splash.is-ny.is-out .ny-top { transform: translateY(-30px); opacity: 0; transition: .4s ease-in; }
+@media (max-height: 640px) { .ny-top { padding-top: calc(62px + env(safe-area-inset-top)); } .ny-year { font-size: clamp(64px, 14vh, 100px); } .ny-hill { padding-top: 100px; } .ny-sheep { width: 120px; margin-left: -60px; } }
+
+/* พลุกระดาษ */
 .ny-confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2147482000; pointer-events: none; }
-.ny-banner { position: relative; display: flex; align-items: center; padding: 0; overflow: hidden; color: #fff; border: 0;
-    background: linear-gradient(120deg, #0B1E5B 0%, #1747B8 60%, #2F6BF0 100%); transition: opacity .25s, transform .25s; }
-.ny-banner::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(circle at 88% 20%, rgba(255,200,61,.35) 0 2px, transparent 3px), radial-gradient(circle at 76% 70%, rgba(255,255,255,.5) 0 1.5px, transparent 2.5px), radial-gradient(circle at 94% 64%, rgba(255,155,210,.5) 0 1.5px, transparent 2.5px), radial-gradient(circle at 66% 28%, rgba(124,224,181,.5) 0 1.5px, transparent 2.5px); }
+
+/* การ์ดบนหน้าส่งรายงาน */
+.ny-banner { position: relative; display: flex; align-items: center; padding: 0; overflow: hidden; color: var(--ny-cream); border: 0; transition: opacity .25s, transform .25s; }
 .ny-banner.is-out { opacity: 0; transform: scale(.97); }
-.ny-b-main { all: unset; box-sizing: border-box; flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 14px 4px 14px 16px; cursor: pointer; }
-.ny-b-main:focus-visible { outline: 2px solid #FFC83D; outline-offset: -4px; border-radius: inherit; }
-.ny-b-year { flex: none; font: 800 26px/1 var(--font); letter-spacing: -.02em; background: linear-gradient(180deg, #FFF6D6, #FFC83D 60%, #F08A24); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.ny-banner.is-pop .ny-b-year { animation: ny-pop .5s cubic-bezier(.2,.9,.25,1.4); }
-.ny-b-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.ny-b-text b { font-size: 15px; font-weight: 600; }
-.ny-b-text small { font-size: 12.5px; color: rgba(255,255,255,.78); }
-.ny-b-x { position: relative; z-index: 1; flex: none; width: 44px; height: 44px; margin-right: 6px; display: grid; place-items: center; border: 0; border-radius: 12px; background: transparent; color: rgba(255,255,255,.8); cursor: pointer; }
-.ny-b-x:hover { background: rgba(255,255,255,.12); }
-@keyframes ny-pop { 40% { transform: scale(1.25) rotate(-6deg); } }
-@media (prefers-reduced-motion: reduce) { .ny-card, .ny-year i, .ny-banner.is-pop .ny-b-year { animation: none; } }
-[data-motion="reduce"] .ny-card, [data-motion="reduce"] .ny-year i { animation: none; }
+.ny-b-main { all: unset; box-sizing: border-box; position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 4px 10px 10px; cursor: pointer; }
+.ny-b-main:focus-visible { outline: 2px solid var(--ny-gold); outline-offset: -4px; border-radius: inherit; }
+.ny-b-sheep { flex: none; width: 62px; height: 62px; display: grid; place-items: center; border-radius: 50%; background: var(--ny-cream); box-shadow: 0 3px 0 var(--ny-ink); }
+.ny-b-sheep svg { width: 54px; height: auto; margin-top: 6px; overflow: visible; }
+.ny-banner.is-pop .ny-b-sheep svg { animation: ny-hop .6s cubic-bezier(.3,1.6,.5,1); }
+@keyframes ny-hop { 40% { transform: translateY(-12px) rotate(-8deg); } }
+.ny-b-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ny-b-text b { font-size: 16px; font-weight: 700; }
+.ny-b-text b span { color: var(--ny-gold); }
+.ny-b-text small { font-size: 12.5px; color: rgba(255, 244, 226, .85); }
+.ny-banner .ny-spark { width: 14px; height: 14px; }
+.ny-banner .ny-bs1 { right: 54px; top: 10px; } .ny-banner .ny-bs2 { right: 70px; bottom: 12px; width: 9px; height: 9px; animation-delay: -.8s; }
+.ny-b-x { position: relative; z-index: 1; flex: none; width: 44px; height: 44px; margin-right: 6px; display: grid; place-items: center; border: 0; border-radius: 12px; background: transparent; color: rgba(255, 244, 226, .85); cursor: pointer; }
+.ny-b-x:hover { background: rgba(255, 244, 226, .14); }
+
+@media (prefers-reduced-motion: reduce) { .ny2 *, .ny-banner * { animation: none !important; } }
+[data-motion="reduce"] .ny2 *, [data-motion="reduce"] .ny-banner * { animation: none !important; }

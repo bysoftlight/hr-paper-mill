@@ -11,6 +11,23 @@
         const year = md === '12-31' ? y + 1 : y; // คืนส่งท้ายปี = อวยพรปีถัดไป
         return { on: force || md === '12-31' || md <= '01-15', year, be: year + 543 };
     })();
+    // กราฟิกปีใหม่ (ใช้ร่วมกับ js/newyear.js): แกะน้อยปีมะแม · ประกายดาว · สายไฟประดับ
+    NY.sheep = cls => `<svg class="${cls}" viewBox="0 0 200 150"><g class="ny-wool">
+        ${[[100,38,30],[70,46,24],[130,46,24],[52,70,22],[148,70,22],[60,98,22],[140,98,22],[100,60,40]].map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}"/>`).join('')}</g>
+        <g class="ny-ear ny-ear-l"><ellipse cx="58" cy="86" rx="22" ry="11" transform="rotate(-28 58 86)"/></g><g class="ny-ear ny-ear-r"><ellipse cx="142" cy="86" rx="22" ry="11" transform="rotate(28 142 86)"/></g>
+        <ellipse class="ny-face" cx="100" cy="96" rx="34" ry="38"/>
+        <path class="ny-tuft" d="M76 66c4-12 14-16 24-12 10-4 20 0 24 12-8-4-16-4-24 0-8-4-16-4-24 0z"/>
+        <g class="ny-eyes"><circle cx="86" cy="94" r="4.6"/><circle cx="114" cy="94" r="4.6"/></g>
+        <circle class="ny-cheek" cx="78" cy="108" r="6"/><circle class="ny-cheek" cx="122" cy="108" r="6"/>
+        <path class="ny-nose" d="M94 108h12l-6 6z"/><path class="ny-mouth" d="M100 114v4m0 0c-2 3-6 3-7 1m7-1c2 3 6 3 7 1"/></svg>`;
+    NY.spark = cls => `<svg class="ny-spark ${cls}" viewBox="-12 -12 24 24"><path d="M0-11C1-3 3-1 11 0 3 1 1 3 0 11-1 3-3 1-11 0-3-1-1-3 0-11z"/></svg>`;
+    NY.lights = () => { // ลายยาว 900 หน่วย · สูงคงที่ ตัดซ้ายขวาตามความกว้างจอ (จอกว้างไม่ขยายหลอดไฟจนใหญ่เกิน)
+        const pts = [];
+        for (let x = -80; x <= 940; x += 60) pts.push([x, (x - 100) % 120 === 0 ? 34 : Math.abs((x - 160) / 120) % 2 === 0 ? 22 : 46]);
+        let d = 'M-140 34Q-80 10 -20 34'; for (let x = 100; x <= 1000; x += 120) d += 'T' + x + ' 34';
+        return `<svg class="ny-lights" viewBox="0 0 900 90" preserveAspectRatio="xMidYMin slice"><path class="ny-wire" d="${d}"/>
+            ${pts.map((p, i) => `<g class="ny-bulb ny-b${i % 4}" style="--i:${i}" transform="translate(${p[0]} ${p[1]})"><rect x="-3.5" y="-1" width="7" height="6" rx="1.5"/><path d="M0 4c-7 3-10 12-7 19 2 4 12 4 14 0 3-7 0-16-7-19z"/></g>`).join('')}</svg>`;
+    };
     window.HRPM_NY = NY;
     if (NY.on && /[?&]ny=1\b/.test(location.search)) try { sessionStorage.removeItem(KEY); } catch (e) {}
     // แสดงครั้งเดียวต่อการเปิดแท็บ · ไม่ขึ้นซ้ำเมื่อรีเฟรช, เปลี่ยนหน้า หรือแอปโหลดหน้าใหม่เอง (หลังล็อกอิน/ออกจากระบบ/เปลี่ยนภาษา)
@@ -62,17 +79,23 @@
         : { hi: 'สวัสดีปีใหม่', wish: staff ? 'ขอบคุณที่ดูแลผู้ใช้สิทธิ์ทุกคนตลอดปีที่ผ่านมา ขอให้ปีใหม่นี้มีแต่ความสุขและความสำเร็จ' : 'ขอให้ปีนี้ขายดี มีความสุข สุขภาพแข็งแรง และสมหวังทุกประการ', from: 'จากทีมงาน HR Paper Mill', chip: 'แตะเพื่อเริ่มปีใหม่' };
     if (NY.on) el.classList.add('is-ny');
     el.innerHTML = NY.on ? `
-        <canvas class="ny-sky" aria-hidden="true"></canvas>
-        <div class="sp-inner ny-inner" aria-hidden="true">
-            <div class="sp-brand"><img src="img/favicon.svg" alt="" width="28" height="28"><span>HR Paper Mill</span></div>
-            <div class="ny-card">
-                <span class="ny-hi">${esc(N.hi)}</span>
-                <span class="ny-year">${(en ? NY.year : NY.be).toString().split('').map((c, i) => `<i style="--i:${i}">${c}</i>`).join('')}</span>
+        <div class="ny2" aria-hidden="true">
+            <div class="ny-waves"></div>
+            ${NY.lights()}
+            <div class="ny-snow">${Array.from({ length: 22 }, () => `<i style="--x:${(Math.random() * 100).toFixed(1)}%;--s:${(3 + Math.random() * 5).toFixed(1)}px;--d:${(6 + Math.random() * 6).toFixed(1)}s;--dl:-${(Math.random() * 10).toFixed(1)}s;--o:${(.35 + Math.random() * .5).toFixed(2)}"></i>`).join('')}</div>
+            <div class="ny-top">
+                <div class="ny-brand"><img src="img/favicon.svg" alt="" width="22" height="22"><span>HR Paper Mill</span></div>
+                <svg class="ny-arch" viewBox="0 0 320 90"><path id="nyArc" d="M20 82 Q160 -8 300 82" fill="none"/><text><textPath href="#nyArc" startOffset="50%" text-anchor="middle">${esc(en ? 'HAPPY NEW YEAR' : N.hi)}</textPath></text></svg>
+                <div class="ny-year">${(en ? NY.year : NY.be).toString().split('').map((c, i) => `<i style="--i:${i}">${c}</i>`).join('')}
+                    ${NY.spark('ny-sp1')}${NY.spark('ny-sp2')}${NY.spark('ny-sp3')}${NY.spark('ny-sp4')}</div>
+                <span class="ny-zodiac">${esc(en ? 'Year of the Goat' : 'ปีมะแม')}</span>
+            </div>
+            <div class="ny-hill">
+                ${NY.sheep('ny-sheep')}
                 <p class="ny-wish">${esc(N.wish)}</p>
                 <span class="ny-from">${esc(N.from)}</span>
+                <span class="ny-chip">${esc(N.chip)}</span>
             </div>
-            <span class="sp-chip ny-chip">${esc(N.chip)}</span>
-            <div class="sp-bar"><i></i></div>
         </div>` : `
         <div class="sp-inner" aria-hidden="true">
             <div class="sp-brand"><img src="img/favicon.svg" alt="" width="28" height="28"><span>HR Paper Mill</span></div>
@@ -104,34 +127,7 @@
         place(jumped);
     };
     if (!reduce && cards.length) timer = setInterval(step, STEP_MS);
-    // พลุบนท้องฟ้า (การ์ดปีใหม่) · ปิดเมื่อผู้ใช้ตั้งค่าลดการเคลื่อนไหว
-    let fwStop = () => {};
-    const sky = el.querySelector('.ny-sky');
-    if (sky && !reduce) {
-        const cx = sky.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1), parts = [];
-        const COLORS = ['#FFC83D', '#FF6B6B', '#4FA3FF', '#7CE0B5', '#FF9BD2', '#FFFFFF'];
-        const size = () => { sky.width = innerWidth * dpr; sky.height = innerHeight * dpr; };
-        size(); addEventListener('resize', size);
-        const burst = () => {
-            const x = innerWidth * (.15 + Math.random() * .7), y = innerHeight * (.12 + Math.random() * .3);
-            const c = COLORS[Math.random() * COLORS.length | 0], n = 46;
-            for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, v = 1.6 + Math.random() * 2.2; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c }); }
-        };
-        let raf = 0, last = 0, next = 0;
-        const tick = t => {
-            if (t > next) { burst(); next = t + 650 + Math.random() * 500; }
-            const dt = Math.min(2, (t - (last || t)) / 16.7); last = t;
-            cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, innerWidth, innerHeight);
-            for (let i = parts.length - 1; i >= 0; i--) {
-                const p = parts[i]; p.vy += .035 * dt; p.vx *= .985; p.vy *= .985; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= .012 * dt;
-                if (p.life <= 0) { parts.splice(i, 1); continue; }
-                cx.globalAlpha = p.life; cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, 2.2, 0, 7); cx.fill();
-            }
-            raf = requestAnimationFrame(tick);
-        };
-        raf = requestAnimationFrame(tick);
-        fwStop = () => { cancelAnimationFrame(raf); removeEventListener('resize', size); };
-    }
+    const fwStop = () => {};
 
     // dialog แบบ modal ทำให้ทุกอย่างนอก dialog กดไม่ได้ (รวมถึงหน้าโหลด) → พักคำสั่ง showModal ไว้จนหน้าโหลดปิด
     const DP = window.HTMLDialogElement && HTMLDialogElement.prototype, showModal = DP && DP.showModal, waiting = [];

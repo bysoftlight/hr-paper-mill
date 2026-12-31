@@ -19,7 +19,7 @@
         document.body.appendChild(cv);
         const cx = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
         cv.width = W * dpr; cv.height = H * dpr; cx.scale(dpr, dpr);
-        const COLORS = ['#FFC83D', '#FF6B6B', '#4FA3FF', '#7CE0B5', '#FF9BD2', '#0850D1'];
+        const COLORS = ['#C3262C', '#FFC542', '#FFF4E2', '#B9D4F5', '#E98A95', '#2E7D4F'];
         const r = fromEl && fromEl.getBoundingClientRect();
         const ox = r ? r.left + r.width / 2 : W / 2, oy = r ? r.top + r.height / 2 : H * .35;
         const parts = Array.from({ length: 140 }, () => {
@@ -58,12 +58,13 @@
         b.setAttribute('aria-label', en() ? `Happy New Year ${y}` : `สวัสดีปีใหม่ ${y}`);
         b.innerHTML = `
             <button type="button" class="ny-b-main" data-ny-pop>
-                <span class="ny-b-year" aria-hidden="true">${y}</span>
-                <span class="ny-b-text"><b>${en() ? 'Happy New Year' : 'สวัสดีปีใหม่'} ${y}</b><small>${en() ? 'Wishing you great sales all year · tap for fireworks' : 'ขอให้ขายดีตลอดปี · แตะเพื่อจุดพลุ'}</small></span>
+                <span class="ny-b-sheep" aria-hidden="true">${NY.sheep('')}</span>
+                <span class="ny-b-text"><b>${en() ? 'Happy New Year' : 'สวัสดีปีใหม่'} <span>${y}</span></b><small>${en() ? 'Wishing you great sales all year · tap to celebrate' : 'ขอให้ขายดีตลอดปี · แตะเพื่อฉลอง'}</small></span>
             </button>
+            ${NY.spark('ny-bs1')}${NY.spark('ny-bs2')}
             <button type="button" class="ny-b-x" aria-label="${en() ? 'Close' : 'ปิด'}"><svg class="ic ic-16" aria-hidden="true"><use href="#i-x"/></svg></button>`;
         top.prepend(b);
-        b.querySelector('[data-ny-pop]').addEventListener('click', e => { confetti(e.currentTarget.querySelector('.ny-b-year')); b.classList.remove('is-pop'); void b.offsetWidth; b.classList.add('is-pop'); });
+        b.querySelector('[data-ny-pop]').addEventListener('click', e => { confetti(e.currentTarget.querySelector('.ny-b-sheep')); b.classList.remove('is-pop'); void b.offsetWidth; b.classList.add('is-pop'); });
         b.querySelector('.ny-b-x').addEventListener('click', () => { set(HIDE, String(NY.year)); b.classList.add('is-out'); setTimeout(() => b.remove(), 260); });
     }
 
